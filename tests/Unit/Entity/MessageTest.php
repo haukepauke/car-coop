@@ -63,7 +63,6 @@ class MessageTest extends TestCase
         $message->setPhotos(['manual.pdf', 'photo1.jpg']);
 
         $reflection = new \ReflectionProperty(Message::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($message, 42);
 
         $this->assertSame([

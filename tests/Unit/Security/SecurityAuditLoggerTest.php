@@ -55,7 +55,6 @@ class SecurityAuditLoggerTest extends TestCase
         $user->setPassword('hashed');
 
         $reflection = new \ReflectionProperty(User::class, 'id');
-        $reflection->setAccessible(true);
         $reflection->setValue($user, 42);
 
         $logger = new InMemoryLogger();

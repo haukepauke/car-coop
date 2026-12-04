@@ -8,6 +8,8 @@ Every user pays per distance driven. Expenses such as fuel, regular servicing, t
 
 The app can assist you with finding the right rate per kilometer/mile after you've used it for a while, creating enough trips and expenses for the app to work with.
 
+**Minimum PHP version:** 8.3. The Docker images use PHP 8.5; manual installations can use PHP 8.3 or newer. CI tests PHP 8.3 and 8.5.
+
 ## Features
 
 * **📅 Calendar** — book the vehicle and see when other users have upcoming reservations
@@ -74,6 +76,7 @@ Optional variables:
 | `DB_USER` | Custom database user name |
 | `MAILER_FROM_NAME` | Sender display name for emails sent by the application |
 | `SENTRY_DSN` | Sentry DSN for error monitoring |
+| `CORS_ALLOW_ORIGIN` | Allowed origin pattern for cross-origin API clients; defaults to localhost only |
 | `SUPERADMIN` | Comma-separated list of email addresses that receive the super-admin role. Users are promoted automatically when they register or log in with a matching address. Super admins can delete inactive users and cars, which is mainly useful for cleaning up spam accounts. |
 
 ### 3. Build and start
@@ -83,9 +86,9 @@ docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 This will:
-1. Build the application image (installs PHP dependencies, compiles frontend assets)
+1. Build the application image and install PHP dependencies
 2. Start MariaDB and wait until it is healthy
-3. Run all pending database migrations
+3. Run pending database migrations and compile frontend assets
 4. Start Apache on the configured port
 5. Start the Symfony Messenger worker for background job processing
 
@@ -141,7 +144,7 @@ docker compose -f docker-compose.prod.yml down -v
 
 ## Manual Production Deployment (without Docker)
 
-To run the app on a VM with a web server of your choice (PHP 8.3+ required), clone the repository and run:
+To run the app on a VM with a web server of your choice, use PHP 8.3 or newer for the web server, CLI, and Messenger worker. PHP 8.5 is recommended. Install the PHP extensions required by Composer, plus the image and database extensions used by the app (`gd`, `intl`, `pdo_mysql`, and `imagick`).
 
 ```bash
 deploy/manual-deploy.sh
@@ -151,9 +154,9 @@ The script runs the standard production steps:
 
 1. `composer install --no-dev --optimize-autoloader`
 2. `php bin/console cache:clear --no-warmup`
-3. `php bin/console cache:warmup`
-4. `php bin/console lexik:jwt:generate-keypair --skip-if-exists`
-5. `php bin/console doctrine:migrations:migrate --allow-no-migration`
+3. `php bin/console lexik:jwt:generate-keypair --skip-if-exists`
+4. `php bin/console doctrine:migrations:migrate --allow-no-migration`
+5. `php bin/console cache:warmup`
 6. `php bin/console asset-map:compile`
 
 Useful options:
@@ -172,7 +175,7 @@ These steps should also be run after pulling updated code.
 
 The Symfony Messenger component handles background jobs asynchronously and requires a persistent worker process. Use [Supervisor](http://supervisord.org) to manage it — an example configuration is provided in `deploy/supervisor/`.
 
-After [installing Supervisor](http://supervisord.org/installing.html), copy the config file to `/etc/supervisor/conf.d/` and update the path to point to your project root, then run:
+After [installing Supervisor](http://supervisord.org/installing.html), copy the config file to `/etc/supervisor/conf.d/`, update the project path, and set its PHP binary path to your installed CLI version (8.3 or newer). The example uses PHP 8.5. Then run:
 
 ```bash
 supervisorctl reread

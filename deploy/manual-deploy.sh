@@ -145,12 +145,13 @@ if (( RUN_COMPOSER )); then
 fi
 
 run "$PHP_BIN" bin/console cache:clear --no-warmup
-run "$PHP_BIN" bin/console cache:warmup
 run "$PHP_BIN" bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
 
 if (( RUN_MIGRATIONS )); then
     run "$PHP_BIN" bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 fi
+
+run "$PHP_BIN" bin/console cache:warmup
 
 if (( RUN_ASSETS )); then
     run "$PHP_BIN" bin/console asset-map:compile

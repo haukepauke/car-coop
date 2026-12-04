@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.5-apache-bookworm
 
 # ── Apache document root ─────────────────────────────────────
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
@@ -40,24 +40,16 @@ RUN a2enconf caldav
 # ── Application source ───────────────────────────────────────
 WORKDIR /var/www/html
 COPY . .
+# Apache's PHP process reads APP_ENV from this file; Compose supplies secrets.
+RUN printf 'APP_ENV=prod\n' > .env
 
 # ── PHP dependencies (no dev, optimized autoloader) ──────────
 RUN APP_ENV=prod composer install \
     --no-dev \
+    --no-scripts \
     --optimize-autoloader \
     --no-interaction \
     --no-progress
-
-# ── Compile AssetMapper assets ───────────────────────────────
-# A dummy APP_SECRET is used only for the DI container compile;
-# it is not embedded in the compiled assets.
-RUN APP_ENV=prod APP_SECRET=buildsecret \
-    php bin/console asset-map:compile --no-interaction
-
-# ── Warm Symfony DI container cache ──────────────────────────
-RUN APP_ENV=prod APP_SECRET=buildsecret \
-    DATABASE_URL="mysql://x:x@localhost/x" \
-    php bin/console cache:warmup --no-interaction || true
 
 # ── Persistent directories & permissions ─────────────────────
 RUN mkdir -p public/uploads/cars public/uploads/users public/media/cache var/cache var/log var/uploads/messages var/uploads/handbooks \

@@ -37,7 +37,7 @@ class UserTest extends TestCase
         $prop->setValue($entity, $id);
     }
 
-    private function makeExpense(float $amount, string $date, Car $car = null): Expense
+    private function makeExpense(float $amount, string $date, ?Car $car = null): Expense
     {
         $e = new Expense();
         $e->setName('Fuel');
@@ -50,7 +50,7 @@ class UserTest extends TestCase
         return $e;
     }
 
-    private function makePayment(float $amount, string $date, Car $car = null): Payment
+    private function makePayment(float $amount, string $date, ?Car $car = null): Payment
     {
         $p = new Payment();
         $p->setAmount($amount);
@@ -62,7 +62,7 @@ class UserTest extends TestCase
         return $p;
     }
 
-    private function makeTrip(int $startMileage, int $endMileage, float $costs, Car $car = null): Trip
+    private function makeTrip(int $startMileage, int $endMileage, float $costs, ?Car $car = null): Trip
     {
         $trip = new Trip();
         $trip->setStartMileage($startMileage);

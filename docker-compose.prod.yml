@@ -16,6 +16,10 @@ services:
       MAILER_FROM_NAME: "${MAILER_FROM_NAME:-Car Coop}"
       APP_HOMEPAGE_URL: "${APP_HOMEPAGE_URL:-http://localhost}"
       SENTRY_DSN: "${SENTRY_DSN:-}"
+      JWT_PASSPHRASE: "${JWT_PASSPHRASE}"
+      JWT_SECRET_KEY: "%kernel.project_dir%/config/jwt/private.pem"
+      JWT_PUBLIC_KEY: "%kernel.project_dir%/config/jwt/public.pem"
+      CORS_ALLOW_ORIGIN: "${CORS_ALLOW_ORIGIN:-^https?://localhost$}"
       MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
       DB_HOST: db
       DB_PORT: "3306"
@@ -46,6 +50,10 @@ services:
       MAILER_FROM_NAME: "${MAILER_FROM_NAME:-Car Coop}"
       APP_HOMEPAGE_URL: "${APP_HOMEPAGE_URL:-http://localhost}"
       SENTRY_DSN: "${SENTRY_DSN:-}"
+      JWT_PASSPHRASE: "${JWT_PASSPHRASE}"
+      JWT_SECRET_KEY: "%kernel.project_dir%/config/jwt/private.pem"
+      JWT_PUBLIC_KEY: "%kernel.project_dir%/config/jwt/public.pem"
+      CORS_ALLOW_ORIGIN: "${CORS_ALLOW_ORIGIN:-^https?://localhost$}"
       MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
       DB_HOST: db
       DB_PORT: "3306"

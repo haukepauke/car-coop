@@ -53,5 +53,10 @@ php bin/console doctrine:migrations:migrate \
     --no-interaction \
     --allow-no-migration
 
+if [ "$1" = "apache2-foreground" ]; then
+    php bin/console asset-map:compile --no-interaction
+    php bin/console cache:warmup --no-interaction
+fi
+
 # ── Hand off to CMD (apache2-foreground) ─────────────────────────────────────
 exec "$@"

@@ -476,7 +476,7 @@ class Car
         return $distance;
     }
 
-    public function getMoneySpent(DateTime $start = null, DateTime $end = null, string $type = null): int
+    public function getMoneySpent(?DateTime $start = null, ?DateTime $end = null, ?string $type = null): int
     {
         $moneySpent = 0;
 
