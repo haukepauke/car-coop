@@ -51,6 +51,19 @@ RUN APP_ENV=prod composer install \
     --no-interaction \
     --no-progress
 
+# --no-scripts above skips the auto-script importmap:install, so assets/vendor/ (driver.js, Stimulus, ...) would be
+# missing and the entrypoint's asset-map:compile fails, restart-looping the container. Install the vendor assets here.
+# The prod kernel resolves every env var its config names at boot, so this one command gets build-only placeholders
+# (nothing connects to them; APP_SECRET is random and thrown away) and the cache it leaves is removed.
+RUN APP_ENV=prod SENTRY_DSN= MAILER_DSN=null://null MAILER_FROM_EMAIL=build@localhost MAILER_FROM_NAME=build \
+    APP_HOMEPAGE_URL=http://localhost CORS_ALLOW_ORIGIN='^$' MESSENGER_TRANSPORT_DSN='doctrine://default?auto_setup=0' \
+    DATABASE_URL='mysql://build@127.0.0.1:1/build?serverVersion=11.4.0-MariaDB' \
+    JWT_SECRET_KEY=/nonexistent JWT_PUBLIC_KEY=/nonexistent JWT_PASSPHRASE=unused \
+    APP_SECRET="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" \
+    php bin/console importmap:install --no-interaction \
+ && test -d assets/vendor \
+ && rm -rf var/cache/prod
+
 # ── Persistent directories & permissions ─────────────────────
 RUN mkdir -p public/uploads/cars public/uploads/users public/media/cache var/cache var/log var/uploads/messages var/uploads/handbooks \
  && chown -R www-data:www-data var/ public/uploads/ public/media/cache/ \
