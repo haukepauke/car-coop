@@ -108,26 +108,6 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 The app applies pending migrations automatically at startup. Compose waits for Apache to start before launching the Messenger worker.
 
-#### Membership and account security upgrade
-
-Deploy the membership, record permission and account changes together. Back up the database and verify mail delivery before switching versions. Pause traffic and workers during the upgrade. Run the normal migration step once with the complete release, then restart all web and worker processes on that version.
-
-`Version20261215010000` follows `Version20261215000000` and adds email confirmation and credential tracking. Existing API access tokens need to be refreshed. Valid refresh tokens for active, verified users continue to work. Review the addresses in `SUPERADMIN` against their owners, since earlier versions allowed profile email changes without confirmation. Stored admin roles no longer grant server access.
-
-Members can read shared records. Edits and deletions require the booking owner, expense editor, payment sender or recipient, or trip editor or listed driver. Ended bookings are read-only apart from deletion by their owner. Only the latest trip by end mileage can be deleted. Deleting it restores its starting mileage.
-
-#### Automatic recovery of car administrators
-
-Migration `Version20261215020000` checks each car once. A member counts if their account is verified and enabled and their group is active.
-
-- If any member is already an administrator, the car keeps its permissions.
-- Otherwise, every regular group with a qualifying member becomes an admin group. If only occasional groups have qualifying members, those groups become admin groups instead.
-- Cars without qualifying members stay unchanged. Empty and inactive groups receive no new rights.
-
-Admin rights apply to the entire group, including future members. On recovered cars, the upgrade expires pending invitations to newly promoted groups and existing active admin groups. This prevents old invitations from granting admin rights after the upgrade. Administrators can send new invitations after checking the destination group. Ordinary invitations to groups that remain unprivileged stay valid.
-
-The upgrade preserves prices, membership assignments and server permissions. The recovery migration is irreversible. Restore the pre-upgrade backup if a rollback is needed.
-
 ### Persistent data
 
 | What | Where |
