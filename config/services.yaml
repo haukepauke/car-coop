@@ -11,6 +11,8 @@ parameters:
     app.mailer_from_name: '%env(MAILER_FROM_NAME)%'
     app.homepage_url: '%env(APP_HOMEPAGE_URL)%'
     app.superadmin_emails: '%env(default::SUPERADMIN)%'
+    # Locale for displayed dates and money (e.g. en_US). Empty keeps the d.m.Y / "1,234.56 €" formats.
+    app.format_locale: '%env(default::APP_FORMAT_LOCALE)%'
     app.api_refresh_token_ttl: 2592000
 
 services:

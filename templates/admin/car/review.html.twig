@@ -32,7 +32,7 @@
                 <tr>
                     <td data-label="{{ 'user.user'|trans }}">{{ entry.user.name }}</td>
                     <td data-label="{{ 'money.balance'|trans }}" class="text-end fw-semibold {% if entry.balance > 0 %}text-success{% elseif entry.balance < 0 %}text-danger{% endif %}">
-                        {{ entry.balance|format_currency(car.currency, locale=app.user.locale) }}
+                        {{ entry.balance|format_currency(car.currency, locale=format_locale(app.user.locale)) }}
                     </td>
                 </tr>
                 {% endfor %}
@@ -41,7 +41,7 @@
                 <tr class="table-secondary">
                     <td><strong>{{ 'car.review.balances.total'|trans }}</strong></td>
                     <td class="text-end fw-semibold {% if totalBalance > 0 %}text-success{% elseif totalBalance < 0 %}text-danger{% endif %}">
-                        {{ totalBalance|format_currency(car.currency, locale=app.user.locale) }}
+                        {{ totalBalance|format_currency(car.currency, locale=format_locale(app.user.locale)) }}
                     </td>
                 </tr>
             </tfoot>
@@ -50,7 +50,7 @@
     <div class="mobile-table-total d-lg-none mb-3">
         <div class="mobile-table-total__label">{{ 'car.review.balances.total'|trans }}</div>
         <div class="mobile-table-total__value {% if totalBalance > 0 %}text-success{% elseif totalBalance < 0 %}text-danger{% endif %}">
-            {{ totalBalance|format_currency(car.currency, locale=app.user.locale) }}
+            {{ totalBalance|format_currency(car.currency, locale=format_locale(app.user.locale)) }}
         </div>
     </div>
 
@@ -69,7 +69,7 @@
                     <strong>{{ proposal.to.name }}</strong>
                 </span>
                 <span class="badge bg-primary rounded-pill fs-6">
-                    {{ proposal.amount|format_currency(car.currency, locale=app.user.locale) }}
+                    {{ proposal.amount|format_currency(car.currency, locale=format_locale(app.user.locale)) }}
                 </span>
             </li>
             {% endfor %}
@@ -90,7 +90,7 @@
                 '%current%': priceAdjustment.crewCurrent|number_format(2, '.', ','),
                 '%suggested%': priceAdjustment.crewSuggested|number_format(2, '.', ','),
                 '%percent%': priceAdjustment.adjustmentPercent|number_format(1, '.', ','),
-                '%balance%': priceAdjustment.regularBalanceTotal|format_currency(car.currency, locale=app.user.locale),
+                '%balance%': priceAdjustment.regularBalanceTotal|format_currency(car.currency, locale=format_locale(app.user.locale)),
                 '%unit%': car.milageUnit
             }) }}
         </div>
@@ -101,7 +101,7 @@
                 '%current%': priceAdjustment.crewCurrent|number_format(2, '.', ','),
                 '%suggested%': priceAdjustment.crewSuggested|number_format(2, '.', ','),
                 '%percent%': priceAdjustment.adjustmentPercent|abs|number_format(1, '.', ','),
-                '%balance%': priceAdjustment.regularBalanceTotal|format_currency(car.currency, locale=app.user.locale),
+                '%balance%': priceAdjustment.regularBalanceTotal|format_currency(car.currency, locale=format_locale(app.user.locale)),
                 '%unit%': car.milageUnit
             }) }}
         </div>
@@ -118,10 +118,10 @@
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <span>{{ ut.name }}</span>
                 <span>
-                    {{ ut.pricePerUnit|number_format(2, '.', ',') }} {{ car.currencySymbol }}/{{ car.milageUnit }}
+                    {{ ut.pricePerUnit|app_money(car.currency) }}/{{ car.milageUnit }}
                     {% if entry is not null %}
                         &rarr;
-                        <strong>{{ entry.suggested|number_format(2, '.', ',') }} {{ car.currencySymbol }}/{{ car.milageUnit }}</strong>
+                        <strong>{{ entry.suggested|app_money(car.currency) }}/{{ car.milageUnit }}</strong>
                     {% endif %}
                 </span>
             </li>

@@ -191,17 +191,17 @@
                             </div>
                             <div class="stat-card">
                                 <span class="stat-card__label">{{ 'car.season.spent'|trans }} {{ "now"|date("Y") }}</span>
-                                <span class="stat-card__value">{{ carData.moneySpent }} {{ carData.car.currencySymbol }}
-                                    <small class="fw-normal text-muted">({{ 'car.season.fuel'|trans }} {{ carData.moneySpentFuel }} {{ carData.car.currencySymbol }})</small>
+                                <span class="stat-card__value">{{ carData.moneySpent|app_money(carData.car.currency, null) }}
+                                    <small class="fw-normal text-muted">({{ 'car.season.fuel'|trans }} {{ carData.moneySpentFuel|app_money(carData.car.currency, null) }})</small>
                                 </span>
                             </div>
                             <div class="stat-card">
                                 <span class="stat-card__label">{{ 'car.costs.calculated_for_year'|trans({'%year%': 'now'|date('Y')}) }}</span>
-                                <span class="stat-card__value">{{ carData.calculatedCostsPerUnit|number_format(3, '.', ',') }} {{ carData.car.currencySymbol }} / {{ carData.car.milageUnit }}</span>
+                                <span class="stat-card__value">{{ carData.calculatedCostsPerUnit|app_money(carData.car.currency, 3) }} / {{ carData.car.milageUnit }}</span>
                             </div>
                             <div class="stat-card">
                                 <span class="stat-card__label">{{ 'car.costs.calculated_all_years'|trans }}</span>
-                                <span class="stat-card__value">{{ carData.calculatedCostsPerUnitAllYears|number_format(3, '.', ',') }} {{ carData.car.currencySymbol }} / {{ carData.car.milageUnit }}</span>
+                                <span class="stat-card__value">{{ carData.calculatedCostsPerUnitAllYears|app_money(carData.car.currency, 3) }} / {{ carData.car.milageUnit }}</span>
                             </div>
                             {% if carData.car.fuelType %}
                             <div class="stat-card">
@@ -237,8 +237,8 @@
                                     <tbody>
                                     {% for booking in carData.bookings %}
                                         <tr>
-                                            <td data-label="{{ 'date.start'|trans }}">{{ booking.getStartDate()|date("d.m.Y") }}</td>
-                                            <td data-label="{{ 'date.end'|trans }}">{{ booking.getEndDate()|date("d.m.Y") }}</td>
+                                            <td data-label="{{ 'date.start'|trans }}">{{ booking.getStartDate()|app_date }}</td>
+                                            <td data-label="{{ 'date.end'|trans }}">{{ booking.getEndDate()|app_date }}</td>
                                             <td data-label="{{ 'user.user'|trans }}">{{ booking.getUser().getName() }}</td>
                                             <td data-label="{{ 'booking.form.title'|trans }}">{{ booking.getTitle() }}</td>
                                             <td data-label="{{ 'booking.form.status'|trans }}">{{ booking.getStatus()|trans }}</td>
@@ -282,7 +282,7 @@
                                             </div>
                                         </div>
                                         <div class="mobile-balance-overview__amount {% if entry.balance > 0 %}is-positive{% elseif entry.balance < 0 %}is-negative{% endif %}">
-                                            {{ entry.balance|format_currency(carData.car.currency, locale=app.user.locale) }}
+                                            {{ entry.balance|format_currency(carData.car.currency, locale=format_locale(app.user.locale)) }}
                                         </div>
                                     </div>
                                 {% endfor %}
