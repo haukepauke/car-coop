@@ -119,8 +119,8 @@
                             <i class="fas fa-times text-danger"></i>
                         {% endif %}
                     </td>
-                    <td data-label="{{ 'user.first_login'|trans }}" class="align-middle text-center">{{ user.firstLogin ? user.firstLogin|format_datetime(locale=app.request.locale) : '-' }}</td>
-                    <td data-label="{{ 'user.last_login'|trans }}" class="align-middle text-center">{{ user.lastLogin ? user.lastLogin|format_datetime(locale=app.request.locale) : '-' }}</td>
+                    <td data-label="{{ 'user.first_login'|trans }}" class="align-middle text-center">{{ user.firstLogin ? user.firstLogin|format_datetime(locale=format_locale(app.request.locale)) : '-' }}</td>
+                    <td data-label="{{ 'user.last_login'|trans }}" class="align-middle text-center">{{ user.lastLogin ? user.lastLogin|format_datetime(locale=format_locale(app.request.locale)) : '-' }}</td>
                     <td data-label="{{ 'superadmin.cars'|trans }}" class="align-middle text-center">
                         {% for car in user.cars %}
                             {{ car.name }}{% if not loop.last %}, {% endif %}
