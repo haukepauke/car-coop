@@ -50,6 +50,29 @@ class AuthTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(401);
     }
 
+    public function testLoginOfUnverifiedUserReturns401(): void
+    {
+        $em = static::em();
+        $user = $em->getRepository(\App\Entity\User::class)->findOneBy(['email' => static::otherTestEmail()]);
+        $user->setIsVerified(false);
+        $em->flush();
+
+        try {
+            static::createClient()->request('POST', '/api/login', [
+                'json' => [
+                    'email'    => static::otherTestEmail(),
+                    'password' => static::testPassword(),
+                ],
+            ]);
+
+            $this->assertResponseStatusCodeSame(401);
+        } finally {
+            $user = $em->getRepository(\App\Entity\User::class)->findOneBy(['email' => static::otherTestEmail()]);
+            $user->setIsVerified(true);
+            $em->flush();
+        }
+    }
+
     public function testProtectedEndpointWithoutTokenReturns401(): void
     {
         static::createClient()->request('GET', '/api/cars');
