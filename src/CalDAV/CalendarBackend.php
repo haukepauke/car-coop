@@ -161,8 +161,8 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         }
 
         $currentUser = $this->authBackend->getCurrentUser();
-        if (!$currentUser || !$booking->getCar()->hasUser($currentUser)) {
-            throw new Forbidden('You are not a member of this car.');
+        if (!$currentUser || !$booking->canEdit($currentUser)) {
+            throw new Forbidden('This booking cannot be edited.');
         }
 
         $vcalendar = Reader::read($calendarData);
@@ -185,18 +185,11 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         }
 
         $currentUser = $this->authBackend->getCurrentUser();
-        if (!$currentUser || !$booking->getCar()->hasUser($currentUser)) {
-            throw new Forbidden('You are not a member of this car.');
+        if (!$currentUser || !$booking->canModify($currentUser)) {
+            throw new Forbidden('This booking cannot be deleted.');
         }
 
-        $event = new BookingDeletedEvent(
-            $booking->getCar()->getId(),
-            (string) $booking->getTitle(),
-            $booking->getUser()->getName(),
-            $booking->getStartDate()->format('Y-m-d H:i'),
-            $booking->getEndDate()->format('Y-m-d H:i'),
-        );
-
+        $event = BookingDeletedEvent::fromBooking($booking);
         $this->em->remove($booking);
         $this->em->flush();
 

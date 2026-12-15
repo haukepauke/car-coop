@@ -28,11 +28,11 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: PaymentStateProcessor::class,
         ),
         new Put(
-            security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)',
-            securityPostDenormalize: 'object.getCar().hasUser(user)',
+            security: 'is_granted("ROLE_USER") and object.canModify(user)',
+            securityPostDenormalize: 'object.getCar() === previous_object.getCar()',
             processor: PaymentStateProcessor::class,
         ),
-        new Delete(security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)'),
+        new Delete(security: 'is_granted("ROLE_USER") and object.canModify(user)'),
     ],
     normalizationContext: ['groups' => ['payment:read', 'user:read']],
     denormalizationContext: ['groups' => ['payment:write']],
@@ -84,6 +84,11 @@ class Payment
     #[Assert\NotBlank()]
     #[Groups(['payment:read', 'payment:write'])]
     private $car;
+
+    public function canModify(User $user): bool
+    {
+        return $this->getCar()->hasUser($user) && ($this->getFromUser() === $user || $this->getToUser() === $user);
+    }
 
     public function getId(): ?int
     {

@@ -10,6 +10,7 @@ use App\Message\Event\InvitationCreatedEvent;
 use App\Message\Event\UserRemovedEvent;
 use App\Repository\InvitationRepository;
 use App\Repository\UserRepository;
+use App\Security\EmailChangeService;
 use App\Security\SecurityAuditLogger;
 use App\Service\ActiveCarService;
 use App\Service\FileUploaderService;
@@ -17,7 +18,9 @@ use App\Service\InvitationMailerService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -204,15 +207,35 @@ class UserAdminController extends AbstractController
     }
 
     #[Route('/admin/user/edit', name: 'app_user_edit')]
-    public function edit(EntityManagerInterface $em, Request $request, FileUploaderService $fileUploader, TranslatorInterface $translator): Response
+    public function edit(
+        EntityManagerInterface $em,
+        Request $request,
+        FileUploaderService $fileUploader,
+        TranslatorInterface $translator,
+        UserPasswordHasherInterface $hasher,
+        UserRepository $users,
+        EmailChangeService $changes,
+    ): Response
     {
         /** @var User */
         $user = $this->getUser();
         $form = $this->createForm(UserFormType::class, $user);
 
         $form->handleRequest($request);
+        $email = $form->get('email')->getData();
+        $changingEmail = $email !== $user->getEmail();
+        if ($form->isSubmitted() && $form->isValid() && $changingEmail) {
+            if (!$hasher->isPasswordValid($user, (string) $form->get('currentPassword')->getData())) {
+                $form->get('currentPassword')->addError(new FormError($translator->trans('email_change.wrong_password')));
+            } elseif ($users->findOneBy(['email' => $email])) {
+                $form->get('email')->addError(new FormError($translator->trans('user.email_taken', [], 'validators')));
+            }
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $user = $form->getData();
+            if ($changingEmail) {
+                $user->requestEmailChange($email);
+            }
 
             /** @var UploadedFile $picture */
             $picture = $form->get('picture')->getData();
@@ -227,6 +250,12 @@ class UserAdminController extends AbstractController
             // Update session locale immediately so the UI switches language without requiring re-login
             if ($user->getLocale()) {
                 $request->getSession()->set('_locale', $user->getLocale());
+            }
+
+            if ($changingEmail) {
+                $changes->sendConfirmation($user);
+                $this->addFlash('success', $translator->trans('email_change.sent'));
+                return $this->redirectToRoute('app_user_edit');
             }
 
             $this->addFlash('success', $translator->trans('user.updated'));

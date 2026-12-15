@@ -42,7 +42,7 @@ class UserLocaleSubscriber implements EventSubscriberInterface
 
         // Skip stateless firewalls (e.g. the JWT API firewall).
         // Symfony sets _stateless=true on the request for stateless firewall contexts.
-        if ($request->attributes->getBoolean('_stateless')) {
+        if ($event->getFirewallName() === 'api' || $request->attributes->getBoolean('_stateless')) {
             return;
         }
 

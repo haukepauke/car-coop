@@ -91,6 +91,9 @@ class ExpenseAdminController extends AbstractController
     public function edit(EntityManagerInterface $em, Request $request, Expense $expense, TranslatorInterface $translator, ActiveCarService $activeCarService): Response
     {
         $this->denyUnlessActiveCarScope($activeCarService, $expense->getCar());
+        if (!$expense->canModify($this->getCurrentUserOrDeny())) {
+            throw $this->createAccessDeniedException();
+        }
 
         $car = $expense->getCar();
         $form = $this->createForm(
@@ -135,7 +138,7 @@ class ExpenseAdminController extends AbstractController
             return $this->redirectToRoute('app_expense_edit', ['expense' => $expense->getId()]);
         }
 
-        if ($this->getUser() !== $expense->getEditor()) {
+        if (!$expense->canModify($this->getCurrentUserOrDeny())) {
             $securityAuditLogger->authorizationDenied('app_expense_delete', [
                 'target_expense_id' => $expense->getId(),
                 'reason' => 'expense_editor_mismatch',

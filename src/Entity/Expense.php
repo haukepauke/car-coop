@@ -28,11 +28,11 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: ExpenseStateProcessor::class,
         ),
         new Put(
-            security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)',
-            securityPostDenormalize: 'object.getCar().hasUser(user)',
+            security: 'is_granted("ROLE_USER") and object.canModify(user)',
+            securityPostDenormalize: 'object.getCar() === previous_object.getCar()',
             processor: ExpenseStateProcessor::class,
         ),
-        new Delete(security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)'),
+        new Delete(security: 'is_granted("ROLE_USER") and object.canModify(user)'),
     ],
     normalizationContext: ['groups' => ['expense:read', 'user:read']],
     denormalizationContext: ['groups' => ['expense:write']],
@@ -89,6 +89,11 @@ class Expense
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['expense:read'])]
     private $editor;
+
+    public function canModify(User $user): bool
+    {
+        return $this->getCar()->hasUser($user) && $this->getEditor() === $user;
+    }
 
     public function getId(): ?int
     {

@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use App\Repository\TripRepository;
+use App\State\TripDeleteProcessor;
 use App\State\TripStateProcessor;
 use App\Validator\IsValidTripDate;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -32,11 +33,14 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: TripStateProcessor::class,
         ),
         new Put(
-            security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)',
-            securityPostDenormalize: 'object.getCar().hasUser(user)',
+            security: 'is_granted("ROLE_USER") and object.canModify(user)',
+            securityPostDenormalize: 'object.getCar() === previous_object.getCar()',
             processor: TripStateProcessor::class,
         ),
-        new Delete(security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)'),
+        new Delete(
+            security: 'is_granted("ROLE_USER") and object.canModify(user)',
+            processor: TripDeleteProcessor::class,
+        ),
     ],
     normalizationContext: ['groups' => ['trip:read', 'user:read']],
     denormalizationContext: ['groups' => ['trip:write']],
@@ -120,6 +124,11 @@ class Trip
             $this->getStartMileage().
             ', '.
             $this->getEndMileage();
+    }
+
+    public function canModify(User $user): bool
+    {
+        return $this->getCar()->hasUser($user) && ($this->getEditor() === $user || $this->getUsers()->contains($user));
     }
 
     public function getId(): ?int

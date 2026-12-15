@@ -91,6 +91,9 @@ class PaymentAdminController extends AbstractController
     public function edit(Request $request, PaymentService $paymentService, Payment $payment, TranslatorInterface $translator, ActiveCarService $activeCarService): Response
     {
         $this->denyUnlessActiveCarScope($activeCarService, $payment->getCar());
+        if (!$payment->canModify($this->getCurrentUserOrDeny())) {
+            throw $this->createAccessDeniedException();
+        }
 
         $car = $payment->getCar();
         $form = $this->createForm(
@@ -138,7 +141,7 @@ class PaymentAdminController extends AbstractController
 
         /** @var User $user */
         $user = $this->getUser();
-        if ($payment->getFromUser() !== $user && $payment->getToUser() !== $user) {
+        if (!$payment->canModify($user)) {
             $securityAuditLogger->authorizationDenied('app_payment_delete', [
                 'target_payment_id' => $payment->getId(),
                 'reason' => 'payment_participant_mismatch',

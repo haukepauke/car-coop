@@ -32,13 +32,7 @@ class BookingService
 
     public function deleteBooking(Booking $booking): void
     {
-        $event = new BookingDeletedEvent(
-            $booking->getCar()->getId(),
-            (string) $booking->getTitle(),
-            $booking->getUser()->getName(),
-            $booking->getStartDate()->format('Y-m-d H:i'),
-            $booking->getEndDate()->format('Y-m-d H:i'),
-        );
+        $event = BookingDeletedEvent::fromBooking($booking);
 
         $this->em->remove($booking);
         $this->em->flush();

@@ -18,6 +18,9 @@ class LocaleSubscriber implements EventSubscriberInterface
     public function onKernelRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
+        if ($request->attributes->getBoolean('_stateless') || str_starts_with($request->getPathInfo(), '/api/')) {
+            return;
+        }
 
         // try to see if the locale has been set as a _locale routing parameter
         if ($locale = $request->attributes->get('_locale')) {

@@ -30,13 +30,13 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: BookingStateProcessor::class,
         ),
         new Put(
-            security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)',
-            securityPostDenormalize: 'object.getCar().hasUser(user)',
+            security: 'is_granted("ROLE_USER") and object.canEdit(user)',
+            securityPostDenormalize: 'object.getCar() === previous_object.getCar()',
             validationContext: ['groups' => ['Default', 'booking:update']],
             processor: BookingStateProcessor::class,
         ),
         new Delete(
-            security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user)',
+            security: 'is_granted("ROLE_USER") and object.canModify(user)',
             processor: BookingDeleteProcessor::class,
         ),
     ],
@@ -90,6 +90,16 @@ class Booking
     #[ORM\JoinColumn(nullable: true)]
     #[Groups(['booking:read'])]
     private $editor;
+
+    public function canModify(User $user): bool
+    {
+        return $this->getCar()->hasUser($user) && $this->getUser() === $user;
+    }
+
+    public function canEdit(User $user): bool
+    {
+        return $this->canModify($user) && $this->getEndDate() >= new \DateTimeImmutable();
+    }
 
     public function getId(): ?int
     {

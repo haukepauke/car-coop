@@ -26,6 +26,21 @@ class TripService
         $this->messageBus->dispatch(new TripAddedEvent($trip->getId()));
     }
 
+    public function deleteLatestTrip(Trip $trip): bool
+    {
+        $car = $trip->getCar();
+        $last = $this->em->getRepository(Trip::class)->findLastByEndMileage($car);
+        if ($last !== $trip) {
+            return false;
+        }
+
+        $car->setMileage($trip->getStartMileage());
+        $this->em->remove($trip);
+        $this->em->flush();
+
+        return true;
+    }
+
     public function updateTrip(Trip $trip): void
     {
         $this->prepareTrip($trip);

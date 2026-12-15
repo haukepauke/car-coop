@@ -10,7 +10,6 @@ use App\Security\SecurityAuditLogger;
 use App\Service\ActiveCarService;
 use App\Service\ParkingLocationService;
 use App\Service\TripService;
-use Doctrine\ORM\EntityManagerInterface;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -108,6 +107,9 @@ class TripAdminController extends AbstractController
     public function edit(TripService $tripService, TripRepository $tripRepo, Request $request, Trip $trip, TranslatorInterface $translator, ActiveCarService $activeCarService): Response
     {
         $this->denyUnlessActiveCarScope($activeCarService, $trip->getCar());
+        if (!$trip->canModify($this->getCurrentUserOrDeny())) {
+            throw $this->createAccessDeniedException();
+        }
 
         $car  = $trip->getCar();
         $form = $this->createForm(
@@ -145,6 +147,9 @@ class TripAdminController extends AbstractController
     public function split(TripService $tripService, TripRepository $tripRepo, Request $request, Trip $trip, TranslatorInterface $translator, ActiveCarService $activeCarService): Response
     {
         $this->denyUnlessActiveCarScope($activeCarService, $trip->getCar());
+        if (!$trip->canModify($this->getCurrentUserOrDeny())) {
+            throw $this->createAccessDeniedException();
+        }
 
         if ($trip->getMileage() <= 1) {
             $this->addFlash('error', $translator->trans('trips.split.not_possible'));
@@ -203,9 +208,12 @@ class TripAdminController extends AbstractController
     }
 
     #[Route('/admin/trip/delete/{trip}', name: 'app_trip_delete', methods: ['POST'])]
-    public function delete(Request $request, EntityManagerInterface $em, TripRepository $tripRepo, Trip $trip, TranslatorInterface $translator, ActiveCarService $activeCarService, SecurityAuditLogger $securityAuditLogger): Response
+    public function delete(Request $request, TripService $tripService, Trip $trip, TranslatorInterface $translator, ActiveCarService $activeCarService, SecurityAuditLogger $securityAuditLogger): Response
     {
         $this->denyUnlessActiveCarScope($activeCarService, $trip->getCar());
+        if (!$trip->canModify($this->getCurrentUserOrDeny())) {
+            throw $this->createAccessDeniedException();
+        }
 
         if (!$this->isCsrfTokenValid('trip_delete_' . $trip->getId(), $request->request->get('_token'))) {
             $securityAuditLogger->csrfFailure('app_trip_delete', [
@@ -216,15 +224,7 @@ class TripAdminController extends AbstractController
             return $this->redirectToRoute('app_trip_edit', ['trip' => $trip->getId()]);
         }
 
-        $car      = $trip->getCar();
-        $lastTrip = $tripRepo->findLastByEndMileage($car);
-
-        if ($lastTrip !== null && $lastTrip->getId() === $trip->getId()) {
-            $car->setMileage($trip->getStartMileage());
-            $em->persist($car);
-            $em->remove($trip);
-            $em->flush();
-
+        if ($tripService->deleteLatestTrip($trip)) {
             $this->addFlash('success', $translator->trans('trips.deleted'));
         } else {
             $this->addFlash('error', $translator->trans('trips.delete_blocked'));

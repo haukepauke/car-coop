@@ -1,0 +1,18 @@
+{% extends 'blank.html.twig' %}
+
+{% block content_body %}
+<div class="card p-4 mx-auto my-5">
+    {% if invalid|default(false) %}
+        <p role="alert">{{ 'email_change.invalid'|trans }}</p>
+    {% elseif complete|default(false) %}
+        <p>{{ 'email_change.changed'|trans }}</p>
+    {% else %}
+        <p>{{ account.pendingEmail }}</p>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('email_change_' ~ account.id) }}">
+            <button type="submit" class="btn btn-primary">{{ 'email_change.confirm'|trans }}</button>
+        </form>
+    {% endif %}
+    <a class="mt-3" href="{{ path('app_login') }}">{{ 'log.in'|trans }}</a>
+</div>
+{% endblock %}

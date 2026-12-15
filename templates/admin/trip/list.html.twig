@@ -58,7 +58,9 @@
                         <td class="text-center" data-label="{{ 'costs'|trans }}">{{ trip.costs|format_currency(car.currency, locale=app.user.locale)}}</td>
                         <td class="text-center" data-label="{{ 'comment'|trans }}">{{ trip.comment }}</td>
                         <td class="text-center table-actions-cell" data-label="{{ 'actions'|trans }}">
-                            <a href='{{ path('app_trip_edit', {trip: trip.id}) }}' class="btn btn-outline-primary" title="{{ 'edit'|trans }}" aria-label="{{ 'edit'|trans }}"><i class="fas fa-edit"></i></a>
+                            {% if trip.canModify(app.user) %}
+                                <a href='{{ path('app_trip_edit', {trip: trip.id}) }}' class="btn btn-outline-primary" title="{{ 'edit'|trans }}" aria-label="{{ 'edit'|trans }}"><i class="fas fa-edit"></i></a>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}

@@ -756,3 +756,11 @@ form:
 error:
   csrf_invalid: Nieprawidłowy token CSRF.
   invalid_request: Nieprawidłowe żądanie.
+
+email_change:
+  password: "Aktualne hasło (wymagane do zmiany adresu e-mail)"
+  wrong_password: "Aktualne hasło jest nieprawidłowe."
+  sent: "Link potwierdzający został wysłany na nowy adres e-mail. Dotychczasowy adres pozostaje aktywny do czasu potwierdzenia."
+  confirm: "Potwierdź nowy adres e-mail"
+  changed: "Twój adres e-mail został zmieniony. Zaloguj się przy użyciu nowego adresu. Jeśli nie zgłaszałeś zmiany, skontaktuj się z administratorem serwera."
+  invalid: "Link wygasł, jest nieprawidłowy lub adres jest już używany. Poproś o nowy link w swoim profilu."

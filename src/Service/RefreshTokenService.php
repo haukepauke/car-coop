@@ -42,6 +42,12 @@ class RefreshTokenService
             return null;
         }
 
+        $user = $refreshToken->getUser();
+        if (!$user->isVerified() || !$user->isActive()) {
+            $this->revokeAllForUser($user);
+            return null;
+        }
+
         $refreshToken->markUsed($now);
         $refreshToken->revoke($now);
 

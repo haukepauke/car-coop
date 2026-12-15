@@ -756,3 +756,11 @@ form:
 error:
   csrf_invalid: Token CSRF no válido.
   invalid_request: Solicitud no válida.
+
+email_change:
+  password: "Contraseña actual (necesaria para cambiar tu correo electrónico)"
+  wrong_password: "La contraseña actual es incorrecta."
+  sent: "Hemos enviado un enlace de confirmación a tu nueva dirección. La dirección actual seguirá activa hasta que confirmes el cambio."
+  confirm: "Confirmar tu nueva dirección de correo electrónico"
+  changed: "Tu dirección de correo ha cambiado. Inicia sesión con la nueva dirección. Si no solicitaste este cambio, contacta con la administración del servidor."
+  invalid: "El enlace ha caducado, no es válido o la dirección ya está en uso. Solicita un nuevo enlace desde tu perfil."

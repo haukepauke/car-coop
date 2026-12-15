@@ -166,9 +166,25 @@ class TripTest extends ApiTestCase
 
     // ── DELETE ────────────────────────────────────────────────────────────────
 
-    public function testDeleteTrip(): void
+    public function testOnlyLatestTripCanBeDeletedAndMileageIsRestored(): void
     {
+        $em = static::em();
+        $car = $em->find(\App\Entity\Car::class, static::$carId);
+        $user = $em->find(\App\Entity\User::class, static::$userId);
+        $latest = (new Trip())->setCar($car)->setEditor($user)->addUser($user)
+            ->setStartMileage(30000)->setEndMileage(30100)->setType('other')
+            ->setStartDate(new \DateTime('-2 days'))->setEndDate(new \DateTime('-1 day'));
+        $car->setMileage(30100);
+        $em->persist($latest);
+        $em->flush();
+
         static::authClient()->request('DELETE', $this->tripIri());
+        $this->assertResponseStatusCodeSame(403);
+        self::assertSame(30100, static::em()->find(\App\Entity\Car::class, static::$carId)->getMileage());
+        static::authClient()->request('DELETE', '/api/trips/'.$latest->getId());
         $this->assertResponseStatusCodeSame(204);
+        static::em()->clear();
+        self::assertSame(30000, static::em()->find(\App\Entity\Car::class, static::$carId)->getMileage());
+        self::assertNotNull(static::em()->find(Trip::class, static::$tripId));
     }
 }

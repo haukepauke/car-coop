@@ -77,7 +77,7 @@ Optional variables:
 | `MAILER_FROM_NAME` | Sender display name for emails sent by the application |
 | `SENTRY_DSN` | Sentry DSN for error monitoring |
 | `CORS_ALLOW_ORIGIN` | Allowed origin pattern for cross-origin API clients; defaults to localhost only |
-| `SUPERADMIN` | Comma-separated list of email addresses that receive the super-admin role. Users are promoted automatically when they register or log in with a matching address. Super admins can delete inactive users and cars, which is mainly useful for cleaning up spam accounts. |
+| `SUPERADMIN` | Comma-separated list of server administrators. Each authorization check requires an active account with a verified address matching a configured entry exactly. Reload the application after changing the environment. |
 
 ### 3. Build and start
 
@@ -108,7 +108,15 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 Migrations run automatically on every startup, so the database schema is always kept in sync with the new code.
 
-#### Upgrading existing memberships
+#### Membership and account security upgrade
+
+Deploy the membership, record permission and account changes together. Back up the database, check the administrators below and verify mail delivery before switching versions. Pause traffic and workers during the upgrade. Run the normal migration step once with the complete release, then restart all web and worker processes on that version.
+
+`Version20261215010000` follows `Version20261215000000` and adds email confirmation and credential tracking. Existing API access tokens need to be refreshed. Valid refresh tokens for active, verified users continue to work. Review the addresses in `SUPERADMIN` against their owners, since earlier versions allowed profile email changes without confirmation. Stored admin roles no longer grant server access.
+
+Members can read shared records. Edits and deletions require the booking owner, expense editor, payment sender or recipient, or trip editor or listed driver. Ended bookings are read-only apart from deletion by their owner. Only the latest trip by end mileage can be deleted. Deleting it restores its starting mileage.
+
+#### Checking existing memberships
 
 Migration `Version20261215000000` keeps accounts with only inactive memberships deactivated and clears admin rights on inactive groups. It preserves existing active group permissions. Before upgrading, review which groups should have admin rights. The following query lists cars without an administrator in an active group.
 

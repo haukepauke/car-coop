@@ -42,7 +42,7 @@ class InvitationMailerServiceTest extends TestCase
     }
 
     #[DataProvider('templateProvider')]
-    public function testSendUsesExpectedTemplateBasedOnCurrentUserExistence(?User $existingUser, string $expectedTemplate): void
+    public function testSendUsesExpectedTemplateBasedOnVerification(?User $existingUser, string $expectedTemplate): void
     {
         $invitation = $this->createInvitation();
         $sentEmail = null;
@@ -92,7 +92,9 @@ class InvitationMailerServiceTest extends TestCase
         $existingUser->setPassword('hashed');
 
         yield 'new user invitation' => [null, 'admin/user/email/invite.html.twig'];
-        yield 'existing user invitation' => [$existingUser, 'admin/user/email/invite_existing.html.twig'];
+        yield 'unverified user invitation' => [clone $existingUser, 'admin/user/email/invite.html.twig'];
+        $existingUser->setIsVerified(true);
+        yield 'verified user invitation' => [$existingUser, 'admin/user/email/invite_existing.html.twig'];
     }
 
     private function createInvitation(): Invitation

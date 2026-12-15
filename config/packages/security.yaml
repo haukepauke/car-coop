@@ -1,6 +1,4 @@
 security:
-    role_hierarchy:
-        ROLE_ADMIN: [ROLE_USER]
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
@@ -24,6 +22,7 @@ security:
         api:
             pattern: ^/api
             stateless: true
+            user_checker: App\Security\UserChecker
             provider: app_user_provider
             json_login:
                 check_path: /api/login

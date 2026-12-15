@@ -766,3 +766,11 @@ form:
 error:
   csrf_invalid: Ungültiges CSRF-Token.
   invalid_request: Ungültige Anfrage.
+
+email_change:
+  password: "Aktuelles Passwort (für die Änderung der E-Mail-Adresse erforderlich)"
+  wrong_password: "Das aktuelle Passwort ist falsch."
+  sent: "Wir haben einen Bestätigungslink an deine neue E-Mail-Adresse gesendet. Bis zur Bestätigung bleibt die bisherige Adresse aktiv."
+  confirm: "Neue E-Mail-Adresse bestätigen"
+  changed: "Deine E-Mail-Adresse wurde geändert. Melde dich mit der neuen Adresse an. Falls du die Änderung nicht veranlasst hast, kontaktiere die Serververwaltung."
+  invalid: "Der Link ist abgelaufen oder ungültig oder die Adresse ist bereits vergeben. Fordere in deinem Profil einen neuen Link an."

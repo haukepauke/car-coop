@@ -18,6 +18,9 @@ class RefreshToken
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?User $user = null;
 
+    #[ORM\Column(options: ['default' => 0])]
+    private int $credentialVersion;
+
     #[ORM\Column(length: 64, unique: true)]
     private string $tokenHash;
 
@@ -39,6 +42,7 @@ class RefreshToken
     public function __construct(User $user, string $tokenHash, \DateTimeImmutable $createdAt, \DateTimeImmutable $expiresAt, ?string $deviceName = null)
     {
         $this->user = $user;
+        $this->credentialVersion = $user->getCredentialVersion();
         $this->tokenHash = $tokenHash;
         $this->createdAt = $createdAt;
         $this->expiresAt = $expiresAt;
@@ -92,7 +96,8 @@ class RefreshToken
 
     public function isActiveAt(\DateTimeImmutable $now): bool
     {
-        return null === $this->revokedAt && !$this->isExpiredAt($now);
+        return null === $this->revokedAt && !$this->isExpiredAt($now)
+            && $this->credentialVersion === $this->user->getCredentialVersion();
     }
 
     public function markUsed(\DateTimeImmutable $usedAt): void

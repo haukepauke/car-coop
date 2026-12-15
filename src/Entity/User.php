@@ -45,6 +45,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read'])]
     private $email;
 
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $pendingEmail = null;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $emailChangeNonce = null;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $credentialVersion = 0;
+
     #[ORM\Column(type: 'string', length: 50)]
     #[Assert\NotBlank()]
     #[Assert\Length(max: 50)]
@@ -148,9 +157,40 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setEmail(string $email): self
     {
+        if ($this->email !== $email) {
+            $this->invalidateCredentials();
+        }
         $this->email = $email;
 
         return $this;
+    }
+
+    public function requestEmailChange(string $email): void
+    {
+        $this->pendingEmail = $email;
+        $this->emailChangeNonce = bin2hex(random_bytes(32));
+    }
+
+    public function getPendingEmail(): ?string
+    {
+        return $this->pendingEmail;
+    }
+
+    public function getEmailChangeNonce(): ?string
+    {
+        return $this->emailChangeNonce;
+    }
+
+    public function getCredentialVersion(): int
+    {
+        return $this->credentialVersion;
+    }
+
+    private function invalidateCredentials(): void
+    {
+        ++$this->credentialVersion;
+        $this->pendingEmail = null;
+        $this->emailChangeNonce = null;
     }
 
     public function getName(): ?string
@@ -180,7 +220,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getRoles(): array
     {
-        $roles = $this->roles;
+        // Server administration now comes exclusively from SuperAdminVoter.
+        $roles = array_values(array_diff($this->roles, ['ROLE_ADMIN']));
         // guarantee every user at least has ROLE_USER
         $roles[] = 'ROLE_USER';
 
@@ -204,6 +245,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setPassword(string $password): self
     {
+        $this->invalidateCredentials();
         $this->password = $password;
 
         return $this;
@@ -651,6 +693,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         foreach ($this->getCars() as $car) {
             $this->retireFrom($car);
         }
+        $this->invalidateCredentials();
         $this->deactivated = true;
     }
 

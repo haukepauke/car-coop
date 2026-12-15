@@ -93,12 +93,16 @@ class BookingAdminController extends AbstractController
     #[Route('/admin/booking/edit/{booking}', name: 'app_booking_edit')]
     public function edit(Request $request, BookingRepository $bookingRepo, BookingService $bookingService, TranslatorInterface $translator, ActiveCarService $activeCarService, $booking): Response
     {
-        $booking = $bookingRepo->find($booking);
+        $booking = $bookingRepo->find($booking) ?? throw $this->createNotFoundException();
         $this->denyUnlessActiveCarScope($activeCarService, $booking->getCar());
         $car = $booking->getCar();
-        $isPastBooking = $booking->getEndDate() < new \DateTimeImmutable();
+        $currentUser = $this->getCurrentUserOrDeny();
+        if ($request->isMethod('POST') && !$booking->canModify($currentUser)) {
+            throw $this->createAccessDeniedException();
+        }
+        $readOnly = !$booking->canEdit($currentUser);
 
-        if ($isPastBooking && $request->isMethod('POST')) {
+        if ($readOnly && $request->isMethod('POST')) {
             return $this->redirectToRoute('app_booking_edit', ['booking' => $booking->getId()]);
         }
 
@@ -107,7 +111,7 @@ class BookingAdminController extends AbstractController
             $booking,
             [
                 'car' => $car,
-                'read_only' => $isPastBooking,
+                'read_only' => $readOnly,
                 'validation_groups' => ['Default', 'booking:update'],
             ]
         );
@@ -136,7 +140,7 @@ class BookingAdminController extends AbstractController
                 'booking' => $booking,
                 'car' => $car,
                 'overlappingBookings' => $overlappingBookings,
-                'isPastBooking' => $isPastBooking,
+                'readOnly' => $readOnly,
             ]
         );
     }
@@ -144,7 +148,7 @@ class BookingAdminController extends AbstractController
     #[Route('/admin/booking/delete/{booking}', name: 'app_booking_delete', methods: ['POST'])]
     public function delete(Request $request, BookingRepository $bookingRepo, BookingService $bookingService, TranslatorInterface $translator, ActiveCarService $activeCarService, SecurityAuditLogger $securityAuditLogger, $booking): Response
     {
-        $booking = $bookingRepo->find($booking);
+        $booking = $bookingRepo->find($booking) ?? throw $this->createNotFoundException();
         $this->denyUnlessActiveCarScope($activeCarService, $booking->getCar());
 
         if (!$this->isCsrfTokenValid('booking_delete_' . $booking->getId(), $request->request->get('_token'))) {
@@ -156,7 +160,7 @@ class BookingAdminController extends AbstractController
             return $this->redirectToRoute('app_booking_edit', ['booking' => $booking->getId()]);
         }
 
-        if ($this->getUser() !== $booking->getUser()) {
+        if (!$booking->canModify($this->getCurrentUserOrDeny())) {
             $securityAuditLogger->authorizationDenied('app_booking_delete', [
                 'target_booking_id' => $booking->getId(),
                 'reason' => 'booking_owner_mismatch',

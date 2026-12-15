@@ -756,3 +756,11 @@ form:
 error:
   csrf_invalid: Jeton CSRF invalide.
   invalid_request: Requête invalide.
+
+email_change:
+  password: "Mot de passe actuel (requis pour changer votre adresse e-mail)"
+  wrong_password: "Le mot de passe actuel est incorrect."
+  sent: "Un lien de confirmation a été envoyé à votre nouvelle adresse. Votre adresse actuelle reste active jusqu’à la confirmation."
+  confirm: "Confirmer votre nouvelle adresse e-mail"
+  changed: "Votre adresse e-mail a changé. Connectez-vous avec la nouvelle adresse. Si vous n’avez pas demandé ce changement, contactez l’administration du serveur."
+  invalid: "Ce lien est invalide ou expiré, ou cette adresse est déjà utilisée. Demandez un nouveau lien dans votre profil."

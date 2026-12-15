@@ -28,7 +28,7 @@ Each car you are a member of appears as a separate calendar. All bookings for th
 | Status (`fixed` / `maybe`) | STATUS (`CONFIRMED` / `TENTATIVE`) |
 | Booking owner | ORGANIZER |
 
-Creating or deleting an event in your calendar app creates or deletes the corresponding booking in Car Coop. Editing the title, dates, or status of an event updates the booking.
+Events created in your calendar app belong to you. You can delete your own bookings and change their title, dates or status until they end. After a booking ends you can still delete it. Other members’ bookings are read-only.
 
 ## Notes
 

@@ -5,8 +5,9 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\RegistrationFormType;
 use App\Message\Event\InvitationAcceptedEvent;
-use App\Repository\CarRepository;
 use App\Repository\InvitationRepository;
+use App\Repository\RefreshTokenRepository;
+use App\Repository\ResetPasswordRequestRepository;
 use App\Repository\UserRepository;
 use App\Security\EmailVerifier;
 use Doctrine\ORM\EntityManagerInterface;
@@ -159,7 +160,8 @@ class RegistrationController extends AbstractController
         UserPasswordHasherInterface $userPasswordHasher,
         EntityManagerInterface $entityManager,
         InvitationRepository $inviteRepo,
-        CarRepository $carRepo,
+        RefreshTokenRepository $refreshTokens,
+        ResetPasswordRequestRepository $resetRequests,
         UserRepository $userRepository,
         MessageBusInterface $messageBus,
         UserAuthenticatorInterface $userAuthenticator,
@@ -176,17 +178,20 @@ class RegistrationController extends AbstractController
             return $this->redirectToRoute('app_homepage');
         }
 
-        if (null !== $userRepository->findOneBy(['email' => $invite->getEmail()])) {
+        $existing = $userRepository->findOneBy(['email' => $invite->getEmail()]);
+        if ($existing?->isVerified()) {
             return $this->redirectToRoute('app_invite_accept', ['hash' => $hash]);
         }
 
         $userType = $invite->getUserType();
 
         $car = $userType->getCar();
-        $carObj = $carRepo->find($car);
+        // Only unfinished registrations can be completed using mailbox proof.
+        if ($existing && (!$existing->isActive() || !$existing->getUserTypes()->isEmpty() || $existing->hasEntries())) {
+            throw $this->createAccessDeniedException();
+        }
 
-        $user = new User();
-        $user->addUserType($userType);
+        $user = $existing ?? new User();
         $user->setEmail($invite->getEmail());
         $user->setLocale($uiLocale);
         $form = $this->createForm(RegistrationFormType::class, $user, ['email_locked' => true]);
@@ -216,7 +221,13 @@ class RegistrationController extends AbstractController
             $user->setColor('#'.str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT));
             $user->setNotifiedOnEvents(false);
             $user->setNotifiedOnOwnEvents(false);
-            // invited users are trusted — mark as verified immediately
+            if ($existing) {
+                $user->setRoles([]);
+                $resetRequests->removeRequests($user);
+                $refreshTokens->revokeAllActiveForUser($user, new \DateTimeImmutable());
+            }
+            $user->addUserType($userType);
+            // The email-locked form replaces any previously chosen password.
             $user->setIsVerified(true);
 
             $carId = $car->getId();
@@ -236,7 +247,7 @@ class RegistrationController extends AbstractController
 
         return $this->render('registration/register.html.twig', [
             'registrationForm' => $form->createView(),
-            'car' => $carObj,
+            'car' => $car,
         ]);
     }
 
@@ -245,6 +256,7 @@ class RegistrationController extends AbstractController
         string $hash,
         Request $request,
         InvitationRepository $inviteRepo,
+        UserRepository $userRepository,
         EntityManagerInterface $entityManager,
         MessageBusInterface $messageBus,
         TranslatorInterface $translator,
@@ -253,6 +265,10 @@ class RegistrationController extends AbstractController
         if (null === $invite || !$invite->isAuthorized()) {
             $this->addFlash('error', $translator->trans('registration.invitation_not_found'));
             return $this->redirectToRoute('app_login');
+        }
+
+        if (!$userRepository->findOneBy(['email' => $invite->getEmail()])?->isVerified()) {
+            return $this->redirectToRoute('app_register_invited', ['hash' => $hash]);
         }
 
         if (!$this->isGranted('IS_AUTHENTICATED_REMEMBERED')) {

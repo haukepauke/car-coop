@@ -6,7 +6,8 @@
 
     {{ form_start(userForm)}}
         {{ form_row(userForm.email) }}
-        {% if is_granted('ROLE_ADMIN') %}
+        {{ form_row(userForm.currentPassword) }}
+        {% if is_granted('SERVER_ADMIN') %}
         <div class="alert alert-warning" role="alert">
             <i class="fas fa-triangle-exclamation"></i>
             {{ 'user.profile.email_admin_warning'|trans }}

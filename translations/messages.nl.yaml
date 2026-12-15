@@ -756,3 +756,11 @@ form:
 error:
   csrf_invalid: Ongeldig CSRF-token.
   invalid_request: Ongeldig verzoek.
+
+email_change:
+  password: "Huidig wachtwoord (vereist om je e-mailadres te wijzigen)"
+  wrong_password: "Het huidige wachtwoord is onjuist."
+  sent: "Er is een bevestigingslink naar je nieuwe e-mailadres gestuurd. Je huidige adres blijft actief tot je de wijziging bevestigt."
+  confirm: "Bevestig je nieuwe e-mailadres"
+  changed: "Je e-mailadres is gewijzigd. Log in met je nieuwe adres. Heb je dit niet aangevraagd? Neem dan contact op met de serverbeheerder."
+  invalid: "De link is verlopen of ongeldig, of het adres is al in gebruik. Vraag een nieuwe link aan via je profiel."

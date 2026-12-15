@@ -108,8 +108,9 @@ class UserTest extends TestCase
     public function testGetRolesIncludesExtraRoles(): void
     {
         $user = $this->makeUser();
-        $user->setRoles(['ROLE_ADMIN']);
-        $this->assertContains('ROLE_ADMIN', $user->getRoles());
+        $user->setRoles(['ROLE_ADMIN', 'ROLE_OTHER']);
+        $this->assertNotContains('ROLE_ADMIN', $user->getRoles());
+        $this->assertContains('ROLE_OTHER', $user->getRoles());
         $this->assertContains('ROLE_USER', $user->getRoles());
     }
 

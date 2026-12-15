@@ -757,3 +757,11 @@ form:
 error:
   csrf_invalid: Invalid CSRF token.
   invalid_request: Invalid request.
+
+email_change:
+  password: "Current password (required to change your email)"
+  wrong_password: "The current password is incorrect."
+  sent: "Check your new email address for a confirmation link. Your current address remains active until you confirm."
+  confirm: "Confirm your new email address"
+  changed: "Your email address has changed. Sign in with your new address. If you did not make this change, contact the server administrator."
+  invalid: "This link has expired, is invalid, or the address is already in use. Request a new link from your profile."

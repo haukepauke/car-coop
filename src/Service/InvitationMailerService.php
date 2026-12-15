@@ -25,7 +25,7 @@ class InvitationMailerService
     public function send(Invitation $invitation, string $locale): void
     {
         $existingUser = $this->userRepository->findOneBy(['email' => $invitation->getEmail()]);
-        $template = null !== $existingUser
+        $template = $existingUser?->isVerified()
             ? 'admin/user/email/invite_existing.html.twig'
             : 'admin/user/email/invite.html.twig';
 
