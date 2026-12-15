@@ -654,6 +654,7 @@ trips:
   split.date.end_max: Data zakończenia drugiego przejazdu nie może być późniejsza niż data rozpoczęcia następnego przejazdu.
   delete_blocked: "Usuwanie przejazdu anulowane. Istnieją nowsze przejazdy dla tego pojazdu. Można usunąć tylko ostatni przejazd."
 registration:
+  rate_limited: Zbyt wiele prób. Odczekaj godzinę i spróbuj ponownie.
   form:
     headline: Rejestracja
     no_account: Nie masz jeszcze konta?

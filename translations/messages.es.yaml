@@ -654,6 +654,7 @@ trips:
   split.date.end_max: La fecha de fin del segundo trayecto no puede ser posterior a la fecha de inicio del trayecto siguiente.
   delete_blocked: "Eliminación del trayecto cancelada. Existen trayectos más recientes para este vehículo. Solo se puede eliminar el último trayecto."
 registration:
+  rate_limited: Demasiados intentos. Espera una hora e inténtalo de nuevo.
   form:
     headline: Registro
     no_account: "¿Aún no tienes una cuenta?"
