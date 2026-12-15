@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\Put;
 use App\Repository\BookingRepository;
 use App\State\BookingDeleteProcessor;
 use App\State\BookingStateProcessor;
+use App\Validator\BookingNotInBlackout;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -44,6 +45,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     denormalizationContext: ['groups' => ['booking:write']],
     order: ['startDate' => 'DESC', 'id' => 'DESC'],
 )]
+#[BookingNotInBlackout(groups: ['booking:create', 'booking:update'])]
 class Booking
 {
     public const STATUS = ['fixed', 'maybe'];

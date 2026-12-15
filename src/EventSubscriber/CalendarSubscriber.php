@@ -4,6 +4,7 @@ namespace App\EventSubscriber;
 
 use App\Entity\User;
 use App\Repository\BookingRepository;
+use App\Repository\CarBlackoutRepository;
 use App\Service\ActiveCarService;
 use CalendarBundle\CalendarEvents;
 use CalendarBundle\Entity\Event;
@@ -15,17 +16,20 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class CalendarSubscriber implements EventSubscriberInterface
 {
     private BookingRepository $bookingRepository;
+    private CarBlackoutRepository $blackouts;
     private UrlGeneratorInterface $router;
     private Security $security;
     private ActiveCarService $activeCarService;
 
     public function __construct(
         BookingRepository $bookingRepository,
+        CarBlackoutRepository $blackouts,
         UrlGeneratorInterface $router,
         Security $security,
         ActiveCarService $activeCarService
     ) {
         $this->bookingRepository = $bookingRepository;
+        $this->blackouts = $blackouts;
         $this->router = $router;
         $this->security = $security;
         $this->activeCarService = $activeCarService;
@@ -98,6 +102,17 @@ class CalendarSubscriber implements EventSubscriberInterface
 
             // finally, add the event to the CalendarEvent to fill the calendar
             $calendar->addEvent($bookingEvent);
+        }
+
+        // "Not available" periods as grey background bands
+        foreach ($this->blackouts->findOverlapping($car, $start, $end) as $blackout) {
+            $band = new Event($blackout->getReason() ?? '', $blackout->getStartDate(), $blackout->getEndDate());
+            $band->setOptions([
+                'display' => 'background',
+                'backgroundColor' => '#6c757d',
+                'classNames' => ['car-blackout'],
+            ]);
+            $calendar->addEvent($band);
         }
     }
 }
