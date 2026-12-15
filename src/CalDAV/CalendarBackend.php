@@ -7,6 +7,7 @@ use App\Message\Event\BookingAddedEvent;
 use App\Message\Event\BookingDeletedEvent;
 use App\Message\Event\BookingUpdatedEvent;
 use App\Repository\BookingRepository;
+use App\Repository\CarBlackoutRepository;
 use App\Repository\CarRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,6 +26,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly BookingRepository $bookingRepository,
+        private readonly CarBlackoutRepository $blackouts,
         private readonly CarRepository $carRepository,
         private readonly UserRepository $userRepository,
         private readonly AuthBackend $authBackend,
@@ -142,6 +144,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $booking->setStatus('fixed');
 
         $this->applyVEventToBooking($booking, $vevent);
+        $this->assertNotInBlackout($booking, $currentUser);
 
         $this->em->persist($booking);
         $this->em->flush();
@@ -149,6 +152,18 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $this->messageBus->dispatch(new BookingAddedEvent($booking->getId()));
 
         return null;
+    }
+
+    /** Same rule as the web and API validator (CalDAV does not run it): members cannot book into a blackout, admins can. */
+    private function assertNotInBlackout(Booking $booking, \App\Entity\User $actor): void
+    {
+        $car = $booking->getCar();
+        if ($car->isAdminUser($actor)) {
+            return;
+        }
+        if ([] !== $this->blackouts->findOverlapping($car, $booking->getStartDate(), $booking->getEndDate())) {
+            throw new Forbidden('The car is not available then.');
+        }
     }
 
     public function updateCalendarObject($calendarId, $objectUri, $calendarData)
@@ -165,8 +180,13 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
             throw new Forbidden('This booking cannot be edited.');
         }
 
+        $oldStart = $booking->getStartDate();
+        $oldEnd = $booking->getEndDate();
         $vcalendar = Reader::read($calendarData);
         $this->applyVEventToBooking($booking, $vcalendar->VEVENT);
+        if ($booking->getStartDate() != $oldStart || $booking->getEndDate() != $oldEnd) {
+            $this->assertNotInBlackout($booking, $currentUser);
+        }
 
         $this->em->flush();
 
