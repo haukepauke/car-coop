@@ -8,7 +8,7 @@ Every user pays per distance driven. Expenses such as fuel, regular servicing, t
 
 The app can assist you with finding the right rate per kilometer/mile after you've used it for a while, creating enough trips and expenses for the app to work with.
 
-**Minimum PHP version:** 8.3. The Docker images use PHP 8.5; manual installations can use PHP 8.3 or newer. CI tests PHP 8.3 and 8.5.
+**Minimum PHP version:** 8.4. The Docker images use PHP 8.5. Manual installations can use PHP 8.4 or newer. CI tests PHP 8.4 and 8.5.
 
 ## Features
 
@@ -146,7 +146,7 @@ docker compose -f docker-compose.prod.yml down -v
 
 ## Manual Production Deployment (without Docker)
 
-To run the app on a VM with a web server of your choice, use PHP 8.3 or newer for the web server, CLI, and Messenger worker. PHP 8.5 is recommended. Install the PHP extensions required by Composer, plus the image and database extensions used by the app (`gd`, `intl`, `pdo_mysql`, and `imagick`).
+To run the app on a VM with a web server of your choice, use PHP 8.4 or newer for the web server, CLI, and Messenger worker. PHP 8.5 is recommended. Install the PHP extensions required by Composer, plus the image and database extensions used by the app (`gd`, `intl`, `pdo_mysql`, and `imagick`).
 
 ```bash
 deploy/manual-deploy.sh
@@ -177,7 +177,7 @@ These steps should also be run after pulling updated code.
 
 The Symfony Messenger component handles background jobs asynchronously and requires a persistent worker process. Use [Supervisor](http://supervisord.org) to manage it — an example configuration is provided in `deploy/supervisor/`.
 
-After [installing Supervisor](http://supervisord.org/installing.html), copy the config file to `/etc/supervisor/conf.d/`, update the project path, and set its PHP binary path to your installed CLI version (8.3 or newer). The example uses PHP 8.5. Then run:
+After [installing Supervisor](http://supervisord.org/installing.html), copy the config file to `/etc/supervisor/conf.d/`, update the project path, and set its PHP binary path to your installed CLI version (8.4 or newer). The example uses PHP 8.5. Then run:
 
 ```bash
 supervisorctl reread

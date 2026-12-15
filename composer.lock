@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6e4d74554f4b1cdb0215776c12a652e8",
+    "content-hash": "a20a39efc89216ac6635633f4a354978",
     "packages": [
         {
             "name": "api-platform/core",
@@ -10231,20 +10231,20 @@
         },
         {
             "name": "symfony/type-info",
-            "version": "v8.1.14",
+            "version": "v8.0.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/type-info.git",
-                "reference": "b9a6dad93c9b3bc61fe3f0324250f842ffc30b42"
+                "reference": "08723aceb8c3271e8cb3db8b2565728b0c88e866"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/type-info/zipball/b9a6dad93c9b3bc61fe3f0324250f842ffc30b42",
-                "reference": "b9a6dad93c9b3bc61fe3f0324250f842ffc30b42",
+                "url": "https://api.github.com/repos/symfony/type-info/zipball/08723aceb8c3271e8cb3db8b2565728b0c88e866",
+                "reference": "08723aceb8c3271e8cb3db8b2565728b0c88e866",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.4.1",
+                "php": ">=8.4",
                 "psr/container": "^1.1|^2.0"
             },
             "conflict": {
@@ -10289,7 +10289,7 @@
                 "type"
             ],
             "support": {
-                "source": "https://github.com/symfony/type-info/tree/v8.1.14"
+                "source": "https://github.com/symfony/type-info/tree/v8.0.9"
             },
             "funding": [
                 {
@@ -10309,8 +10309,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-08T15:33:24+00:00",
-            "published-time": "2026-12-10T12:15:04+00:00"
+            "time": "2026-04-29T15:02:55+00:00",
+            "published-time": "2026-05-01T08:14:02+00:00"
         },
         {
             "name": "symfony/ux-chartjs",
@@ -13670,10 +13670,13 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.3",
+        "php": "^8.4",
         "ext-ctype": "*",
         "ext-iconv": "*"
     },
     "platform-dev": {},
+    "platform-overrides": {
+        "php": "8.4.0"
+    },
     "plugin-api-version": "2.11.0"
 }

@@ -122,6 +122,7 @@ cd "$PROJECT_ROOT"
 [[ -f "bin/console" ]] || fail "Could not find bin/console in $PROJECT_ROOT"
 
 require_command "$PHP_BIN"
+"$PHP_BIN" -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || fail "Deployment requires PHP 8.4 or newer ($PHP_BIN)."
 if (( RUN_COMPOSER )); then
     require_command "$COMPOSER_BIN"
 fi
