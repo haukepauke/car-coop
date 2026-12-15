@@ -132,6 +132,7 @@ class PaymentTest extends ApiTestCase
         $data = $response->toArray();
         $this->assertSame('banktransfer', $data['type']);
         $this->assertEquals(50.0, $data['amount']);
+        $this->assertLastCarActivity('payment_created');
     }
 
     public function testPostRejectsUsersOutsideSelectedCar(): void
@@ -183,6 +184,7 @@ class PaymentTest extends ApiTestCase
 
         $this->assertResponseIsSuccessful();
         $data = $response->toArray();
+        self::assertSame(static::$paymentId, $data['id']);
         $this->assertSame('paypal', $data['type']);
         $this->assertEquals(30.0, $data['amount']);
     }
@@ -201,6 +203,8 @@ class PaymentTest extends ApiTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(403);
+        // Read persisted state after the denied request, bypassing the deserialized object.
+        static::em()->clear();
         $payment = static::em()->getRepository(Payment::class)->find(static::$paymentId);
         $this->assertInstanceOf(Payment::class, $payment);
         $this->assertSame(static::$carId, $payment->getCar()?->getId());

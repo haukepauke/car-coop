@@ -693,14 +693,23 @@ superadmin:
   confirm_delete_car: "Supprimer le véhicule \"%name%\" ? Cela supprimera tous les trajets, dépenses et réservations associés."
   confirm_delete_user: "Supprimer l'utilisateur \"%name%\" ?"
   broadcast:
-    title: Message de diffusion
+    title: "Publier une annonce"
+    audience: "Destinataires"
+    selected: "Uniquement les tableaux des véhicules sélectionnés (sans e-mail)"
+    search: "Rechercher un véhicule par nom ou identifiant"
+    count: "Tableaux sélectionnés"
+    review: "Vérifier l’annonce"
+    confirm_selected: "Publier sur ces tableaux sans envoyer d’e-mail ?"
+    post: "Publier sur les tableaux"
+    posted: "Annonce publiée sur les tableaux sélectionnés."
+    error_selection: "Sélectionnez au moins un véhicule disponible. Aucun envoi effectué."
+    confirm: "Publier sur tous les tableaux et envoyer un e-mail à tous les utilisateurs actifs du serveur ?"
     description: "Publiez un message sur tous les tableaux d'affichage du serveur et envoyez-le par e-mail à tous les utilisateurs."
     subject: Sujet
     content: Message
     submit: Envoyer à tous les utilisateurs
     sent: "Diffusion envoyée — message publié sur tous les tableaux et mis en file d'attente pour la livraison par e-mail."
     error_empty: "Le sujet et le texte du message sont requis."
-    confirm: "Envoyer ce message à tous les utilisateurs du serveur ?"
 handbook:
   title: Manuel
   open: Manuel
@@ -764,3 +773,37 @@ email_change:
   confirm: "Confirmer votre nouvelle adresse e-mail"
   changed: "Votre adresse e-mail a changé. Connectez-vous avec la nouvelle adresse. Si vous n’avez pas demandé ce changement, contactez l’administration du serveur."
   invalid: "Ce lien est invalide ou expiré, ou cette adresse est déjà utilisée. Demandez un nouveau lien dans votre profil."
+
+activity:
+  hidden: "Masqué pour protéger la vie privée"
+  title: "Aperçu de l’activité"
+  period: "Dernière activité"
+  all: "Toutes les périodes"
+  recent: "Dans les 30 derniers jours"
+  quiet: "Il y a 31 à 90 jours"
+  dormant: "Il y a plus de 90 jours"
+  unknown: "Aucune donnée"
+  sort: "Trier par"
+  newest: "Plus récente en premier"
+  oldest: "Plus ancienne en premier"
+  name: "Nom"
+  apply: "Appliquer"
+  date: "Dernière modification"
+  type: "Type d’activité"
+  empty: "Aucun résultat."
+  show_management: "Afficher la gestion des véhicules et des comptes"
+  hide_management: "Masquer la gestion des véhicules et des comptes"
+  trip_created: "Trajet créé"
+  trip_updated: "Trajet modifié"
+  expense_created: "Dépense créée"
+  expense_updated: "Dépense modifiée"
+  payment_created: "Paiement créé"
+  booking_created: "Réservation créée"
+  booking_updated: "Réservation modifiée"
+  message_posted: "Message publié"
+  handbook_updated: "Manuel mis à jour"
+  member_joined: "Nouveau membre"
+  settings_updated: "Paramètres du véhicule modifiés"
+  hint_cars: "Seule la dernière modification est affichée. La date et le type sont masqués pour les groupes de moins de trois membres actifs et vérifiés."
+  hint_users: "Seule la période approximative d’utilisation des comptes activés est affichée. Une absence de données ne signifie pas une absence d’activité."
+  notice: "Nous conservons votre dernier jour d’utilisation ainsi que le jour et le type de la dernière modification par véhicule. Les administrateurs du serveur voient votre période approximative d’activité. À partir de trois membres actifs et vérifiés, ils voient aussi la date et le type de la dernière modification du véhicule, sans auteur ni contenu."

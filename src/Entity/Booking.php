@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use ApiPlatform\State\SerializerContextBuilderInterface;
 use App\Repository\BookingRepository;
 use App\State\BookingDeleteProcessor;
 use App\State\BookingStateProcessor;
@@ -30,6 +31,11 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: BookingStateProcessor::class,
         ),
         new Put(
+            // The custom processor persists this object directly, bypassing the default PUT merge.
+            denormalizationContext: [
+                'groups' => ['booking:write'],
+                SerializerContextBuilderInterface::ASSIGN_OBJECT_TO_POPULATE => true,
+            ],
             security: 'is_granted("ROLE_USER") and object.canEdit(user)',
             securityPostDenormalize: 'object.getCar() === previous_object.getCar()',
             validationContext: ['groups' => ['Default', 'booking:update']],

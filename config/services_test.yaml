@@ -1,0 +1,2 @@
+parameters:
+    message_attachment_directory: '%kernel.project_dir%/var/test-uploads'

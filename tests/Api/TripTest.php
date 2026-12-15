@@ -86,6 +86,7 @@ class TripTest extends ApiTestCase
         $this->assertSame(20000, $data['startMileage']);
         $this->assertSame('transport', $data['type']);
         $this->assertArrayHasKey('editor', $data);
+        $this->assertLastCarActivity('trip_created');
     }
 
     public function testPostRejectsUsersOutsideSelectedCar(): void
@@ -140,8 +141,10 @@ class TripTest extends ApiTestCase
 
         $this->assertResponseIsSuccessful();
         $data = $response->toArray();
+        self::assertSame(static::$tripId, $data['id']);
         $this->assertSame(10500, $data['endMileage']);
         $this->assertSame('service_free', $data['type']);
+        $this->assertLastCarActivity('trip_updated');
     }
 
     public function testPutCannotReassignTripToAnotherCar(): void
@@ -159,6 +162,8 @@ class TripTest extends ApiTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(403);
+        // Read persisted state after the denied request, bypassing the deserialized object.
+        static::em()->clear();
         $trip = static::em()->getRepository(Trip::class)->find(static::$tripId);
         $this->assertInstanceOf(Trip::class, $trip);
         $this->assertSame(static::$carId, $trip->getCar()?->getId());

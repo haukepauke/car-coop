@@ -85,6 +85,7 @@ class BookingTest extends ApiTestCase
         $data = $response->toArray();
         $this->assertSame('maybe', $data['status']);
         $this->assertArrayHasKey('editor', $data);
+        $this->assertLastCarActivity('booking_created');
     }
 
     public function testPostRejectsUserOutsideSelectedCar(): void
@@ -143,8 +144,10 @@ class BookingTest extends ApiTestCase
 
         $this->assertResponseIsSuccessful();
         $data = $response->toArray();
+        self::assertSame(static::$bookingId, $data['id']);
         $this->assertSame('maybe', $data['status']);
         $this->assertSame('Updated title', $data['title']);
+        $this->assertLastCarActivity('booking_updated');
     }
 
     public function testPutCannotReassignBookingToAnotherCar(): void
@@ -164,6 +167,8 @@ class BookingTest extends ApiTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(403);
+        // Read persisted state after the denied request, bypassing the deserialized object.
+        static::em()->clear();
         $booking = static::em()->getRepository(Booking::class)->find(static::$bookingId);
         $this->assertInstanceOf(Booking::class, $booking);
         $this->assertSame(static::$carId, $booking->getCar()?->getId());

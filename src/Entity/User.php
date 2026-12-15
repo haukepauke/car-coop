@@ -129,6 +129,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $showWelcomeTour = true;
 
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    private ?\DateTimeImmutable $lastActiveDate = null;
+
+    public function wasActiveToday(): bool
+    {
+        return $this->lastActiveDate?->format('Y-m-d') === date('Y-m-d');
+    }
+
     public function __construct()
     {
         $this->expenses = new ArrayCollection();
@@ -694,6 +702,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $this->retireFrom($car);
         }
         $this->invalidateCredentials();
+        $this->lastActiveDate = null;
         $this->deactivated = true;
     }
 

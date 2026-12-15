@@ -693,14 +693,23 @@ superadmin:
   confirm_delete_car: "¿Eliminar el vehículo \"%name%\"? Esto eliminará todos los trayectos, gastos y reservas asociados."
   confirm_delete_user: "¿Eliminar el usuario \"%name%\"?"
   broadcast:
-    title: Mensaje de difusión
+    title: "Publicar un anuncio"
+    audience: "Destinatarios"
+    selected: "Solo los tablones seleccionados (sin correo electrónico)"
+    search: "Buscar vehículo por nombre o ID"
+    count: "Tablones seleccionados"
+    review: "Revisar anuncio"
+    confirm_selected: "¿Publicar en estos tablones sin enviar correos electrónicos?"
+    post: "Publicar en los tablones"
+    posted: "Anuncio publicado en los tablones seleccionados."
+    error_selection: "Selecciona al menos un vehículo disponible. No se ha enviado nada."
+    confirm: "¿Publicar en todos los tablones y enviar un correo a todos los usuarios activos del servidor?"
     description: "Publica un mensaje en todos los tablones de mensajes del servidor y envíalo por correo electrónico a todos los usuarios."
     subject: Asunto
     content: Mensaje
     submit: Enviar a todos los usuarios
     sent: "Difusión enviada — mensaje publicado en todos los tablones y en cola para entrega por correo electrónico."
     error_empty: "El asunto y el texto del mensaje son obligatorios."
-    confirm: "¿Enviar este mensaje a todos los usuarios del servidor?"
 handbook:
   title: Manual
   open: Manual
@@ -764,3 +773,37 @@ email_change:
   confirm: "Confirmar tu nueva dirección de correo electrónico"
   changed: "Tu dirección de correo ha cambiado. Inicia sesión con la nueva dirección. Si no solicitaste este cambio, contacta con la administración del servidor."
   invalid: "El enlace ha caducado, no es válido o la dirección ya está en uso. Solicita un nuevo enlace desde tu perfil."
+
+activity:
+  hidden: "Oculto por privacidad"
+  title: "Resumen de actividad"
+  period: "Última actividad"
+  all: "Todos los períodos"
+  recent: "En los últimos 30 días"
+  quiet: "Hace entre 31 y 90 días"
+  dormant: "Hace más de 90 días"
+  unknown: "Sin datos aún"
+  sort: "Ordenar por"
+  newest: "Más reciente primero"
+  oldest: "Más antigua primero"
+  name: "Nombre"
+  apply: "Aplicar"
+  date: "Último cambio"
+  type: "Tipo de actividad"
+  empty: "Sin resultados."
+  show_management: "Mostrar gestión de vehículos y usuarios"
+  hide_management: "Ocultar gestión de vehículos y usuarios"
+  trip_created: "Viaje creado"
+  trip_updated: "Viaje modificado"
+  expense_created: "Gasto creado"
+  expense_updated: "Gasto modificado"
+  payment_created: "Pago creado"
+  booking_created: "Reserva creada"
+  booking_updated: "Reserva modificada"
+  message_posted: "Mensaje publicado"
+  handbook_updated: "Manual actualizado"
+  member_joined: "Nuevo miembro"
+  settings_updated: "Configuración del vehículo modificada"
+  hint_cars: "Solo se muestra el último cambio. La fecha y el tipo se ocultan en grupos con menos de tres miembros activos y verificados."
+  hint_users: "Solo se muestra el período aproximado de uso de las cuentas habilitadas. La falta de datos no implica inactividad."
+  notice: "Guardamos el último día que usaste la aplicación y el día y tipo del último cambio por vehículo. Los administradores del servidor ven tu período aproximado de actividad. En grupos de al menos tres miembros activos y verificados también ven la fecha y el tipo del último cambio del vehículo, sin autor ni detalles."

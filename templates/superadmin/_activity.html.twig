@@ -1,0 +1,67 @@
+<section class="activity-overview my-4" aria-labelledby="activity-title">
+    <h4 id="activity-title">{{ 'activity.title'|trans }}</h4>
+    <nav class="nav nav-tabs mb-3" aria-label="{{ 'activity.title'|trans }}">
+        {% for tab in ['cars', 'users'] %}
+            <a class="nav-link{{ view == tab ? ' active' : '' }}" {% if view == tab %}aria-current="page"{% endif %}
+               href="{{ path('app_superadmin', {view: tab, period: period, sort: sort}) }}">
+                {{ ('superadmin.' ~ tab)|trans }}
+            </a>
+        {% endfor %}
+    </nav>
+    <p class="small text-muted">{{ ('activity.hint_' ~ view)|trans }}</p>
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <input type="hidden" name="view" value="{{ view }}">
+        <label>{{ 'activity.period'|trans }}
+            <select class="form-select form-select-sm" name="period">
+                {% for value in ['all']|merge(periods) %}
+                    <option value="{{ value }}" {{ period == value ? 'selected' : '' }}>{{ ('activity.' ~ value)|trans }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>{{ 'activity.sort'|trans }}
+            <select class="form-select form-select-sm" name="sort">
+                {% for value in ['newest', 'oldest', 'name'] %}
+                    <option value="{{ value }}" {{ sort == value ? 'selected' : '' }}>{{ ('activity.' ~ value)|trans }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="btn btn-outline-dark">{{ 'activity.apply'|trans }}</button>
+    </form>
+    {% set badges = {recent: 'success', quiet: 'warning', dormant: 'secondary', unknown: 'light'} %}
+    <div class="table-responsive">
+        <table class="table mobile-data-table align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th>{{ 'name'|trans }}</th>
+                    {% if view == 'cars' %}
+                        <th>{{ 'activity.date'|trans }}</th>
+                        <th>{{ 'activity.type'|trans }}</th>
+                    {% endif %}
+                    <th>{{ 'activity.period'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td class="fw-semibold" data-label="{{ 'name'|trans }}">{{ row.name }}</td>
+                        {% if view == 'cars' %}
+                            {% if row.period != 'unknown' and row.date is null %}
+                                <td colspan="2" class="text-muted small" data-label="{{ 'activity.date'|trans }} · {{ 'activity.type'|trans }}">
+                                    <i class="fas fa-lock me-1" aria-hidden="true"></i>{{ 'activity.hidden'|trans }}
+                                </td>
+                            {% else %}
+                                <td data-label="{{ 'activity.date'|trans }}">{{ row.date ? row.date|format_date('medium', timezone=false, locale=app.request.locale) : '—' }}</td>
+                                <td data-label="{{ 'activity.type'|trans }}">{{ row.type ? ('activity.' ~ row.type)|trans : '—' }}</td>
+                            {% endif %}
+                        {% endif %}
+                        <td data-label="{{ 'activity.period'|trans }}">
+                            <span class="badge text-wrap text-bg-{{ badges[row.period] }}">{{ ('activity.' ~ row.period)|trans }}</span>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="{{ view == 'cars' ? 4 : 2 }}" class="text-muted">{{ 'activity.empty'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -5,6 +5,7 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use App\Enum\CarActivity;
 use App\Repository\CarRepository;
 use App\Service\CurrencyService;
 use DateTime;
@@ -105,6 +106,18 @@ class Car
 
     #[ORM\OneToOne(mappedBy: 'car', targetEntity: CarHandbook::class, orphanRemoval: true)]
     private ?CarHandbook $handbook = null;
+
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    private ?\DateTimeImmutable $lastActivityDate = null;
+
+    #[ORM\Column(length: 32, nullable: true, enumType: CarActivity::class)]
+    private ?CarActivity $lastActivityType = null;
+
+    public function recordActivity(CarActivity $activity): void
+    {
+        $this->lastActivityDate = new \DateTimeImmutable('today');
+        $this->lastActivityType = $activity;
+    }
 
     public function __construct()
     {

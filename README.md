@@ -99,6 +99,14 @@ Register a user and create a car. The creator joins the Crew group, which has ad
 
 Only car administrators can manage groups, move or remove members, and invite people to admin groups. Other members can invite people to ordinary groups. Removing someone from a car preserves their account, other memberships and accounting history.
 
+### Superadmin activity overview
+
+Server administrators can open **Superadmin** to filter cars and accounts by recent use (up to 30 days, 31–90 days, over 90 days, or no record). It should help to identify abondaned accounts. For privacy reasons, the superadmin can only see if there has been activity on a car account but not what kind of activity.
+
+### Superadmin announcements
+
+Choose one or more vehicles under **Post an announcement**. Search by vehicle name or ID and review the selected boards before posting. These announcements appear only on the chosen boards and send no email. The separate server-wide option posts to every board and emails every active user, including users who have turned off event emails.
+
 ### Updating to a new version
 
 ```bash

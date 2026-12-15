@@ -32,6 +32,7 @@ final class InvitationScenarioTest extends ScenarioTestCase
 
         $invitation = $this->em()->getRepository(Invitation::class)->findOneBy(['hash' => 'existing-user-invite-hash']);
         self::assertNull($invitation);
+        self::assertSame('member_joined', $this->em()->getConnection()->fetchOne('SELECT last_activity_type FROM car'));
     }
 
     public function testExistingUserRegisterInviteLinkUsesAcceptFlow(): void
