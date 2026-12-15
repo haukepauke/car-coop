@@ -654,6 +654,7 @@ trips:
   split.date.end_max: La date de fin du second trajet ne peut pas être postérieure à la date de début du trajet suivant.
   delete_blocked: "Suppression du trajet annulée. Des trajets plus récents existent pour ce véhicule. Seul le dernier trajet peut être supprimé."
 registration:
+  rate_limited: Trop de tentatives. Veuillez patienter une heure puis réessayer.
   form:
     headline: Inscription
     no_account: Pas encore de compte ?
