@@ -50,5 +50,9 @@ final class CarOnboardingScenarioTest extends ScenarioTestCase
         $crew = $this->em()->getRepository(UserType::class)->findOneBy(['car' => $car, 'name' => 'Crew']);
         self::assertNotNull($crew);
         self::assertSame(0.22, $crew->getPricePerUnit());
+        self::assertTrue($crew->isAdmin());
+        $retired = $this->em()->getRepository(UserType::class)->findOneBy(['car' => $car, 'active' => false]);
+        self::assertNotNull($retired);
+        self::assertFalse($retired->isAdmin());
     }
 }

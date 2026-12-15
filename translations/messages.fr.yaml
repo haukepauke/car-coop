@@ -94,8 +94,7 @@ tour:
       desc: |
         <p>La zone d’administration vous permet de maintenir les règles de votre groupe d’autopartage.</p>
         <p>Vous y gérez les membres, les groupes d’utilisateurs, les prix au kilomètre, les invitations pour de nouveaux utilisateurs et d’autres réglages de base.</p>
-        <p>Si des personnes quittent le groupe, vous pouvez y désactiver leurs comptes. Les enregistrements de trajets et de dépenses restent conservés.</p>
-        <p>Car Coop suit un concept d’administration très ouvert : chaque membre du groupe peut effectuer des modifications. C’est à vous de vous mettre d’accord pour savoir si tout le monde est d’accord avec ces changements. Car Coop ne peut ni ne veut prendre cette responsabilité à votre place.</p>
+        <p>Seuls les administrateurs du véhicule peuvent gérer les groupes, déplacer ou retirer des membres et inviter des personnes dans des groupes administrateurs. Le retrait préserve le compte, les autres adhésions, les trajets et les dépenses.</p>
     user:
       title: Votre profil
       desc: |
@@ -509,7 +508,8 @@ placeholder_free: Espace réservé (gratuit)
 user:
   active: Actif
   retire:
-    short: Désactiver
+    short: Retirer du véhicule
+    success: Membre retiré de ce véhicule.
   user: Utilisateur
   users: Utilisateurs
   calendar:

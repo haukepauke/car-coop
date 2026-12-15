@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Car;
 use App\Entity\User;
+use App\Entity\UserType;
 use App\Service\ActiveCarService;
 
 trait ActiveCarScopeTrait
@@ -40,14 +41,14 @@ trait ActiveCarScopeTrait
         return $activeCar;
     }
 
-    private function denyUnlessUserBelongsToActiveCar(ActiveCarService $activeCarService, User $subject): Car
+    private function requireCarAdmin(ActiveCarService $activeCarService, ?UserType $group = null): Car
     {
-        $activeCar = $this->getActiveCarOrDeny($activeCarService);
-
-        if (!$activeCar->hasUser($subject)) {
+        $car = $this->getActiveCarOrDeny($activeCarService);
+        if (!$car->isAdminUser($this->getCurrentUserOrDeny())
+            || ($group !== null && (!$group->isActive() || $group->getCar() !== $car))) {
             throw $this->createAccessDeniedException();
         }
 
-        return $activeCar;
+        return $car;
     }
 }

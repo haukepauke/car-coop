@@ -95,8 +95,7 @@ tour:
       desc: |
         <p>The administration area is where you maintain the rules of your sharing group.</p>
         <p>There you manage members, user groups, kilometer prices, invitations for new users, and other basic settings.</p>
-        <p>If people leave your group, you can deactivate their accounts there. Their trip and expense records remain intact.</p>
-        <p>Car Coop has a very open administration concept: every member of the group can make changes. It is up to you to agree with each other on whether everyone is okay with those changes. Car Coop cannot and should not take that responsibility away from you.</p>
+        <p>Only car administrators can manage groups, move or remove members, and invite people into admin groups. Removing someone preserves their account, other memberships, trips and expenses.</p>
     user:
       title: Your profile
       desc: |
@@ -510,7 +509,8 @@ placeholder_free: Placeholder (free)
 user:
   active: Active
   retire:
-    short: Deactivate
+    short: Remove from car
+    success: Member removed from this car.
   user: User
   users: Users
   calendar:

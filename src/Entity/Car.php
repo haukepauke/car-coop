@@ -299,13 +299,22 @@ class Car
     /**
      * Returns true if the user given is also a user of the car.
      */
-    public function hasUser(User $user)
+    public function hasUser(User $user): bool
     {
-        foreach ($this->getUserTypes() as $userType) {
-            foreach ($userType->getUsers() as $carUsers) {
-                if ($user->getId() === $carUsers->getId()) {
-                    return true;
-                }
+        foreach ($this->userTypes as $group) {
+            if ($group->isActive() && $group->getUsers()->contains($user)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function hasActiveAdmin(): bool
+    {
+        foreach ($this->userTypes as $group) {
+            if ($group->isActive() && $group->isAdmin() && !$group->getUsers()->isEmpty()) {
+                return true;
             }
         }
 
@@ -318,7 +327,7 @@ class Car
     public function isAdminUser(User $user): bool
     {
         foreach ($this->userTypes as $userType) {
-            if ($userType->isAdmin() && $userType->getUsers()->contains($user)) {
+            if ($userType->isActive() && $userType->isAdmin() && $userType->getUsers()->contains($user)) {
                 return true;
             }
         }
@@ -453,15 +462,19 @@ class Car
 
     public function getActiveUsers(): ArrayCollection
     {
-        $activeUsers = new ArrayCollection();
-        $users = $this->getUsers();
-        foreach ($users as $user) {
-            if ($user->isActive()) {
-                $activeUsers->add($user);
+        $activeUsers = [];
+        foreach ($this->userTypes as $group) {
+            if (!$group->isActive()) {
+                continue;
+            }
+            foreach ($group->getUsers() as $user) {
+                if ($user->isActive()) {
+                    $activeUsers[spl_object_id($user)] = $user;
+                }
             }
         }
 
-        return $activeUsers;
+        return new ArrayCollection(array_values($activeUsers));
     }
 
     public function getDistanceTravelled(DateTime $start, DateTime $end): int

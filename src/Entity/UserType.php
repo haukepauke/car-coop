@@ -44,7 +44,7 @@ class UserType
     private $active = true;
 
     #[ORM\Column(type: 'boolean')]
-    private $admin = true;
+    private $admin = false;
 
     #[ORM\Column(type: 'boolean')]
     private $fixed = false;
@@ -55,6 +55,7 @@ class UserType
     public function __construct()
     {
         $this->users = new ArrayCollection();
+        $this->invitations = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -170,6 +171,12 @@ class UserType
         $this->active = $active;
 
         return $this;
+    }
+
+    public function canInvite(User $inviter): bool
+    {
+        return $this->isActive() && $this->car !== null && $this->car->hasUser($inviter)
+            && (!$this->isAdmin() || $this->car->isAdminUser($inviter));
     }
 
     public function isAdmin(): bool

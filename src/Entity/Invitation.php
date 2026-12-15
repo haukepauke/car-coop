@@ -44,6 +44,12 @@ class Invitation
     #[Assert\Length(max: 150)]
     private $email;
 
+    public function isAuthorized(): bool
+    {
+        return $this->status === 'new' && $this->createdBy !== null
+            && $this->userType !== null && $this->userType->canInvite($this->createdBy);
+    }
+
     public function getId(): ?int
     {
         return $this->id;

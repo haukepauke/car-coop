@@ -2,11 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Entity\UserType;
 use App\Form\UserTypeFormType;
 use App\Message\Event\PricePerUnitChangedEvent;
-use App\Repository\UserRepository;
-use App\Repository\UserTypeRepository;
 use App\Security\SecurityAuditLogger;
 use App\Service\ActiveCarService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,7 +23,7 @@ class UserGroupAdminController extends AbstractController
     #[Route('/admin/usergroup/new', name: 'app_usergroup_new')]
     public function new(EntityManagerInterface $em, Request $request, TranslatorInterface $translator, ActiveCarService $activeCarService): Response
     {
-        $car = $this->getActiveCarOrDeny($activeCarService);
+        $car = $this->requireCarAdmin($activeCarService);
 
         $usergroup = new UserType();
         $usergroup->setCar($car);
@@ -53,20 +52,22 @@ class UserGroupAdminController extends AbstractController
     #[Route('/admin/usergroup/edit/{usergroup}', name: 'app_usergroup_edit')]
     public function edit(EntityManagerInterface $em, Request $request, UserType $usergroup, MessageBusInterface $bus, TranslatorInterface $translator, ActiveCarService $activeCarService): Response
     {
-        $this->denyUnlessActiveCarScope($activeCarService, $usergroup->getCar());
-
-        if (!$usergroup->isActive()) {
-            throw $this->createAccessDeniedException();
-        }
-
-        $carObj   = $usergroup->getCar();
+        $car = $this->requireCarAdmin($activeCarService, $usergroup);
+        $wasAdmin = $usergroup->isAdmin();
         $oldPrice = $usergroup->getPricePerUnit();
 
         $form = $this->createForm(UserTypeFormType::class, $usergroup);
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($form->getData());
+            if (!$car->hasActiveAdmin()) {
+                throw $this->createAccessDeniedException('The car must retain an administrator.');
+            }
+            if ($wasAdmin !== $usergroup->isAdmin()) {
+                foreach ($usergroup->getInvitations() as $invite) {
+                    $invite->setStatus('expired');
+                }
+            }
             $em->flush();
 
             if ($usergroup->getPricePerUnit() !== $oldPrice) {
@@ -75,10 +76,10 @@ class UserGroupAdminController extends AbstractController
 
             $this->addFlash('success', $translator->trans('user.group.updated'));
 
-            return $this->redirectToRoute('app_user_list', ['car' => $carObj->getId()]);
+            return $this->redirectToRoute('app_user_list', ['car' => $car->getId()]);
         }
 
-        $otherGroups = $carObj->getUserTypes()->filter(
+        $otherGroups = $car->getUserTypes()->filter(
             fn(UserType $g) => $g->getId() !== $usergroup->getId() && $g->isActive()
         );
 
@@ -86,7 +87,7 @@ class UserGroupAdminController extends AbstractController
             'admin/usergroup/edit.html.twig',
             [
                 'usergroupForm' => $form->createView(),
-                'car'           => $carObj,
+                'car'           => $car,
                 'usergroup'     => $usergroup,
                 'otherGroups'   => $otherGroups,
             ]
@@ -97,16 +98,12 @@ class UserGroupAdminController extends AbstractController
     public function moveUser(
         Request $request,
         UserType $usergroup,
-        UserRepository $userRepository,
-        UserTypeRepository $userTypeRepository,
         EntityManagerInterface $em,
         TranslatorInterface $translator,
         ActiveCarService $activeCarService,
         SecurityAuditLogger $securityAuditLogger,
     ): Response {
-        $this->denyUnlessActiveCarScope($activeCarService, $usergroup->getCar());
-
-        $car = $usergroup->getCar();
+        $car = $this->requireCarAdmin($activeCarService, $usergroup);
 
         if (!$this->isCsrfTokenValid('move_user_' . $usergroup->getId(), $request->request->get('_token'))) {
             $securityAuditLogger->csrfFailure('app_usergroup_move_user', [
@@ -117,10 +114,16 @@ class UserGroupAdminController extends AbstractController
             return $this->redirectToRoute('app_usergroup_edit', ['usergroup' => $usergroup->getId()]);
         }
 
-        $user        = $userRepository->find($request->request->get('user_id'));
-        $targetGroup = $userTypeRepository->find($request->request->get('target_group_id'));
+        $userId = $request->request->getInt('user_id');
+        $targetId = $request->request->getInt('target_group_id');
+        $user = $usergroup->getUsers()->findFirst(
+            static fn(int $key, User $member) => $member->getId() === $userId
+        );
+        $targetGroup = $car->getUserTypes()->findFirst(
+            static fn(int $key, UserType $group) => $group->getId() === $targetId && $group->isActive()
+        );
 
-        if (!$user || !$targetGroup || $targetGroup->getCar() !== $car) {
+        if ($user === null || $targetGroup === null || $targetGroup === $usergroup) {
             $this->addFlash('error', $translator->trans('error.invalid_request'));
 
             return $this->redirectToRoute('app_usergroup_edit', ['usergroup' => $usergroup->getId()]);
@@ -128,6 +131,9 @@ class UserGroupAdminController extends AbstractController
 
         $user->removeUserType($usergroup);
         $user->addUserType($targetGroup);
+        if (!$car->hasActiveAdmin()) {
+            throw $this->createAccessDeniedException('The car must retain an administrator.');
+        }
 
         $em->flush();
 
@@ -139,9 +145,7 @@ class UserGroupAdminController extends AbstractController
     #[Route('/admin/usergroup/delete/{usergroup}', name: 'app_usergroup_delete', methods: ['POST'])]
     public function delete(Request $request, EntityManagerInterface $em, UserType $usergroup, TranslatorInterface $translator, ActiveCarService $activeCarService, SecurityAuditLogger $securityAuditLogger): Response
     {
-        $this->denyUnlessActiveCarScope($activeCarService, $usergroup->getCar());
-
-        $car = $usergroup->getCar();
+        $car = $this->requireCarAdmin($activeCarService, $usergroup);
 
         if (!$this->isCsrfTokenValid('usergroup_delete_' . $usergroup->getId(), $request->request->get('_token'))) {
             $securityAuditLogger->csrfFailure('app_usergroup_delete', [

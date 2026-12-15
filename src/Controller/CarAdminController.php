@@ -33,7 +33,7 @@ class CarAdminController extends AbstractController
     #[Route('/admin/car/new', name: 'app_car_new')]
     public function new(EntityManagerInterface $em, Request $request, TranslatorInterface $translator, CurrencyService $currencyService): Response
     {
-        $isFirstCar = $this->getUser()->getUserTypes()->isEmpty();
+        $isFirstCar = empty($this->getUser()->getCars());
 
         $form = $this->createForm(CarFormType::class, null, ['show_fuel_consumption' => false]);
 
@@ -44,7 +44,7 @@ class CarAdminController extends AbstractController
 
             // Set default usergroup — price will be refined on the next pricing step
             $userType = new UserType();
-            $userType->setCar($car);
+            $car->addUserType($userType);
             $userType->setName('Crew');
             $userType->setPricePerUnit($currencyService->getDefaultPricePerUnit($car->getCurrency()));
             $userType->addUser($this->getUser());
@@ -54,10 +54,11 @@ class CarAdminController extends AbstractController
 
             // Set retired usergroup
             $retiredUserType = new UserType();
-            $retiredUserType->setCar($car);
+            $car->addUserType($retiredUserType);
             $retiredUserType->setName('Retired');
             $retiredUserType->setPricePerUnit(0.00);
             $retiredUserType->setActive(false);
+            $retiredUserType->setAdmin(false);
             $retiredUserType->setFixed(true);
             $em->persist($retiredUserType);
 

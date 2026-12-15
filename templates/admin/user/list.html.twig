@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block content_body %}
+    {% set isAdmin = car.isAdminUser(app.user) %}
 <div class="col-xl-12 mt-5">
     <h1 class="h4">{{ 'user.manage'|trans }}</h1>
     <div>
@@ -38,7 +39,7 @@
                             <td data-label="{{ 'money.spent'|trans }}" class="align-middle text-center">{{ user.getMoneySpent(car)|format_currency(car.currency, locale=app.user.locale) }}</td>
                             <td data-label="{{ 'money.balance'|trans }}" class="align-middle text-center">{{ user.getBalance(car)|format_currency(car.currency, locale=app.user.locale) }}</td>
                             <td data-label="{{ 'user.status'|trans }}" class="align-middle text-center">
-                            {% if user.isActive() %}
+                            {% if car.hasUser(user) %}
                                 {{ 'user.active'|trans }}
                             {% else %}
                                 {{ 'user.inactive'|trans }}
@@ -47,9 +48,9 @@
                             <td data-label="{{ 'user.first_login'|trans }}" class="align-middle text-center">{{ user.firstLogin ? user.firstLogin|format_datetime(locale=app.request.locale) : '-' }}</td>
                             <td data-label="{{ 'user.last_login'|trans }}" class="align-middle text-center">{{ user.lastLogin ? user.lastLogin|format_datetime(locale=app.request.locale) : '-' }}</td>
                             <td data-label="{{ 'actions'|trans }}" class="align-middle text-center table-actions-cell">
-                            {% if user.isActive() and user.id != app.user.id %}
+                            {% if isAdmin and car.hasUser(user) and user.id != app.user.id %}
                                 <form method="post" action="{{ path('app_user_delete', {user: user.id}) }}" class="d-inline">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('user_delete_' ~ user.id) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('user_delete_' ~ car.id ~ '_' ~ user.id) }}">
                                     <button type="submit" class="btn btn-outline-danger">{{ 'user.retire.short'|trans }} <i class="fas fa-trash"></i></button>
                                 </form>
                             {% endif %}
@@ -87,12 +88,14 @@
                             <td data-label="{{ 'invitation.invited.by'|trans }}" class="align-middle text-center">{{ invitation.createdBy.name }}</td>
                             <td data-label="{{ 'actions'|trans }}" class="align-middle text-center table-actions-cell">
                             {% if app.user.email == invitation.createdBy.email %}
+                                {% if invitation.authorized %}
                                 <form method="post" action="{{ path('app_invite_resend', {invite: invitation.id}) }}" class="d-inline">
                                     <input type="hidden" name="_token" value="{{ csrf_token('invite_resend_' ~ invitation.id) }}">
                                     <button type="submit" class="btn btn-outline-primary btn-sm" title="{{ 'invitation.resend'|trans }}" aria-label="{{ 'invitation.resend'|trans }}">
                                         <i class="fas fa-paper-plane"></i>
                                     </button>
                                 </form>
+                                {% endif %}
                                 <form method="post" action="{{ path('app_invite_delete', {invite: invitation.id}) }}" class="d-inline">
                                     <input type="hidden" name="_token" value="{{ csrf_token('invite_delete_' ~ invitation.id) }}">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" title="{{ 'delete'|trans }}" aria-label="{{ 'delete'|trans }}"><i class="fas fa-trash"></i></button>
@@ -126,7 +129,7 @@
                             <td data-label="{{ 'name'|trans }}" class="align-middle text-center">{{ usergroup.name }}</td>
                             <td data-label="{{ 'price.per'|trans ~ ' ' ~ car.milageUnit }}" class="align-middle text-center">{{ usergroup.pricePerUnit|format_currency(car.currency, locale=app.user.locale) }}</td>
                             <td data-label="{{ 'user.group.admin'|trans }}" class="align-middle text-center">
-                                {% if usergroup.admin %}
+                                {% if usergroup.active and usergroup.admin %}
                                     {{ 'yes'|trans }}
                                 {% else %}
                                     {{ 'no'|trans }}
@@ -144,7 +147,7 @@
                                 {% endfor %}
                             </td>
                             <td data-label="{{ 'actions'|trans }}" class="align-middle text-center table-actions-cell">
-                            {% if usergroup.isActive() %}
+                            {% if isAdmin and usergroup.isActive() %}
                                 <a href='{{ path('app_usergroup_edit', {usergroup: usergroup.id}) }}' class="btn btn-outline-primary" title="{{ 'edit'|trans }}" aria-label="{{ 'edit'|trans }}"><i class="fas fa-edit"></i></a>
                             {% endif %}
                             </td>
@@ -153,9 +156,11 @@
                 </tbody>
             </table>
         </div>
+        {% if isAdmin %}
         <div class="clearfix">
             <button type="link" class="btn btn-outline-dark my-3 float-end" onclick="location.href='{{ path('app_usergroup_new') }}';">{{ 'user.group.new'|trans }} <span class="fa fa-plus-circle"></span></button>
         </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

@@ -46,6 +46,7 @@ class UserCollectionExtension implements QueryCollectionExtensionInterface
             ->innerJoin('ut.car', 'c')
             ->innerJoin('c.userTypes', 'ut2')
             ->innerJoin('ut2.users', 'carmate')
+            ->andWhere('ut2.active = true')
             ->andWhere('carmate = :currentUser')
             ->setParameter('currentUser', $currentUser);
     }

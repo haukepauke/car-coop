@@ -94,8 +94,7 @@ tour:
       desc: |
         <p>En el área de administración mantenéis las reglas de vuestro grupo de coche compartido.</p>
         <p>Allí gestionáis miembros, grupos de usuarios, precios por kilómetro, invitaciones para nuevos usuarios y otros ajustes básicos.</p>
-        <p>Si personas abandonan el grupo, podéis desactivar allí sus cuentas. Los registros de trayectos y gastos permanecen intactos.</p>
-        <p>Car Coop tiene un concepto de administración muy abierto: cualquier miembro del grupo puede hacer cambios. Os corresponde a vosotros acordar si todas las personas están de acuerdo con esos cambios. Car Coop no puede ni quiere asumir esa responsabilidad por vosotros.</p>
+        <p>Solo los administradores del vehículo pueden gestionar grupos, trasladar o quitar miembros e invitar a personas a grupos de administradores. Al quitar a alguien se conservan su cuenta, sus otras afiliaciones, sus trayectos y sus gastos.</p>
     user:
       title: Tu perfil
       desc: |
@@ -509,7 +508,8 @@ placeholder_free: Marcador (gratis)
 user:
   active: Activo
   retire:
-    short: Desactivar
+    short: Quitar del vehículo
+    success: Se ha quitado al miembro de este vehículo.
   user: Usuario
   users: Usuarios
   calendar:

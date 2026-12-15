@@ -94,8 +94,7 @@ tour:
       desc: |
         <p>In het beheer onderhoud je de regels van jullie autodeelgroep.</p>
         <p>Daar beheer je leden, gebruikersgroepen, kilometerprijzen, uitnodigingen voor nieuwe gebruikers en andere basisinstellingen.</p>
-        <p>Als mensen de groep verlaten, kun je hun accounts daar deactiveren. De rit- en uitgavenregistraties blijven daarbij behouden.</p>
-        <p>Car Coop heeft een heel open beheerconcept: elk lid van de groep kan wijzigingen aanbrengen. Het is aan jullie om onderling af te spreken of iedereen akkoord is met die wijzigingen. Car Coop kan en wil die verantwoordelijkheid niet van jullie overnemen.</p>
+        <p>Alleen autobeheerders kunnen groepen beheren, leden verplaatsen of verwijderen en mensen uitnodigen voor beheerdersgroepen. Bij verwijdering blijven het account, andere lidmaatschappen, ritten en uitgaven behouden.</p>
     user:
       title: Jouw profiel
       desc: |
@@ -509,7 +508,8 @@ placeholder_free: Tijdelijke aanduiding (gratis)
 user:
   active: Actief
   retire:
-    short: Deactiveren
+    short: Verwijderen uit auto
+    success: Lid uit deze auto verwijderd.
   user: Gebruiker
   users: Gebruikers
   calendar:

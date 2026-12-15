@@ -80,7 +80,7 @@ abstract class ScenarioTestCase extends WebTestCase
         $this->em()->persist($car);
 
         $group = new UserType();
-        $group->setCar($car);
+        $car->addUserType($group);
         $group->setName($groupName);
         $group->setPricePerUnit(0.20);
         $group->setAdmin(true);
@@ -89,7 +89,7 @@ abstract class ScenarioTestCase extends WebTestCase
         $this->em()->persist($group);
 
         $retired = new UserType();
-        $retired->setCar($car);
+        $car->addUserType($retired);
         $retired->setName('Retired');
         $retired->setPricePerUnit(0.0);
         $retired->setActive(false);

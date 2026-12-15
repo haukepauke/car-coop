@@ -418,7 +418,7 @@ class UserTest extends TestCase
         $this->assertTrue($user->isActive());
     }
 
-    public function testIsActiveReturnsFalseWhenFirstUserTypeIsInactive(): void
+    public function testRetirementDoesNotDeactivateAccount(): void
     {
         $user = $this->makeUser();
         $ut   = new UserType();
@@ -427,6 +427,8 @@ class UserTest extends TestCase
         $ut->setActive(false);
         $user->addUserType($ut);
 
+        $this->assertTrue($user->isActive());
+        $user->deactivate();
         $this->assertFalse($user->isActive());
     }
 

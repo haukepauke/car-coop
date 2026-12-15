@@ -57,6 +57,7 @@ class CarRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('car')
             ->join('car.userTypes', 'ut')
             ->join('ut.users', 'u')
+            ->andWhere('ut.active = true')
             ->andWhere('u = :user')
             ->setParameter('user', $user)
             ->orderBy('car.id', 'ASC')

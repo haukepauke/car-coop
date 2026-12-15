@@ -32,6 +32,7 @@ final class UserGroupScenarioTest extends ScenarioTestCase
         /** @var UserType|null $createdGroup */
         $createdGroup = $this->em()->getRepository(UserType::class)->findOneBy(['name' => 'Second Car Occasional']);
         self::assertInstanceOf(UserType::class, $createdGroup);
+        self::assertFalse($createdGroup->isAdmin());
         self::assertSame($secondCar->getId(), $createdGroup->getCar()?->getId());
         self::assertNotSame($firstCar->getId(), $createdGroup->getCar()?->getId());
     }

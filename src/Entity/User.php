@@ -70,6 +70,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'boolean')]
     private $isVerified = false;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $deactivated = false;
+
     #[ORM\OneToMany(mappedBy: 'fromUser', targetEntity: Payment::class, orphanRemoval: true)]
     private $paymentsMade;
 
@@ -544,13 +547,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getCar(): ?Car
     {
-        $usergroup = $this->getUserTypes()->get(0);
-
-        if (null === $usergroup) {
-            return null;
-        }
-
-        return $usergroup->getCar();
+        return $this->getCars()[0] ?? null;
     }
 
     /**
@@ -560,6 +557,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $cars = [];
         foreach ($this->getUserTypes() as $userType) {
+            if (!$userType->isActive()) {
+                continue;
+            }
             $car = $userType->getCar();
             if ($car !== null && !in_array($car, $cars, true)) {
                 $cars[] = $car;
@@ -648,23 +648,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function deactivate(): void
     {
-        // add usertype for deactivated users
-        foreach ($this->getCar()->getUserTypes() as $type) {
-            if (!$type->isActive()) {
-                $this->addUserType($type);
-            }
+        foreach ($this->getCars() as $car) {
+            $this->retireFrom($car);
         }
+        $this->deactivated = true;
+    }
 
-        // remove all other user types
-        foreach ($this->getUserTypes() as $type) {
-            if ($type->isActive()) {
+    public function retireFrom(Car $car): void
+    {
+        foreach ($this->getUserTypes()->toArray() as $type) {
+            if ($type->getCar() === $car && $type->isActive()) {
                 $this->removeUserType($type);
             }
         }
 
-        $nUserTypes = $this->getUserTypes()->count();
-        if (1 !== $nUserTypes) {
-            throw new \Exception('Usertype misconfiguration. Expected one user type after user deactivation, found '.$nUserTypes);
+        // Preserve the link used for historical balances, even on older cars.
+        $retired = $car->getUserTypes()->findFirst(
+            static fn(int $key, UserType $type) => !$type->isActive()
+        );
+        if ($retired !== null) {
+            $this->addUserType($retired);
         }
     }
 
@@ -683,15 +686,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function isActive(): bool
     {
-        foreach ($this->getUserTypes() as $type) {
-            if ($type->isActive()) {
-                return true;
-            }
-
-            return false;
-        }
-
-        return true;
+        return !$this->deactivated;
     }
 
     public function isNotifiedOnEvents(): ?bool

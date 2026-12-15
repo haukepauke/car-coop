@@ -95,7 +95,9 @@ This will:
 ### 4. Open the app
 
 Navigate to `http://<your-server>` (or `http://localhost` if running locally).
-Register the first user — they can then be promoted to admin from the user management screen.
+Register a user and create a car. The creator joins the Crew group, which has administrator rights for that car. Everyone invited to Crew gets the same rights. Create a separate group with Admin unchecked for ordinary members.
+
+Only car administrators can manage groups, move or remove members, and invite people to admin groups. Other members can invite people to ordinary groups. Removing someone from a car preserves their account, other memberships and accounting history.
 
 ### Updating to a new version
 
@@ -105,6 +107,22 @@ docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 Migrations run automatically on every startup, so the database schema is always kept in sync with the new code.
+
+#### Upgrading existing memberships
+
+Migration `Version20261215000000` keeps accounts with only inactive memberships deactivated and clears admin rights on inactive groups. It preserves existing active group permissions. Before upgrading, review which groups should have admin rights. The following query lists cars without an administrator in an active group.
+
+```sql
+SELECT c.id, c.name
+FROM car c
+WHERE NOT EXISTS (
+    SELECT 1 FROM user_type g
+    JOIN user_type_user m ON m.user_type_id = g.id
+    WHERE g.car_id = c.id AND g.active = 1 AND g.admin = 1
+);
+```
+
+For each listed car still in use, confirm the intended administrators with the group and assign them before upgrading. The migration does not promote members automatically.
 
 ### Persistent data
 

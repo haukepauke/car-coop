@@ -94,8 +94,7 @@ tour:
       desc: |
         <p>W obszarze administracji utrzymujecie zasady działania waszej grupy współdzielenia auta.</p>
         <p>Tam zarządzacie członkami, grupami użytkowników, cenami za kilometr, zaproszeniami dla nowych użytkowników i innymi podstawowymi ustawieniami.</p>
-        <p>Jeśli ktoś opuszcza grupę, możecie tam dezaktywować jego konto. Wpisy dotyczące przejazdów i wydatków pozostają zachowane.</p>
-        <p>Car Coop ma bardzo otwartą koncepcję administracji: każda osoba w grupie może wprowadzać zmiany. To wy musicie ustalić między sobą, czy wszyscy zgadzają się na te zmiany. Car Coop nie może i nie chce brać tej odpowiedzialności za was.</p>
+        <p>Tylko administratorzy auta mogą zarządzać grupami, przenosić lub usuwać członków i zapraszać osoby do grup administratorów. Usunięcie członka zachowuje jego konto, pozostałe członkostwa, przejazdy i wydatki.</p>
     user:
       title: Twój profil
       desc: |
@@ -509,7 +508,8 @@ placeholder_free: Symbol zastępczy (bez opłat)
 user:
   active: Aktywny
   retire:
-    short: Dezaktywuj
+    short: Usuń z auta
+    success: Usunięto członka z tego auta.
   user: Użytkownik
   users: Użytkownicy
   calendar:

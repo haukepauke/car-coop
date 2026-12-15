@@ -3,7 +3,6 @@
 namespace App\Form;
 
 use App\Entity\UserType;
-use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -24,14 +23,9 @@ class InvitationEntryType extends AbstractType
             ])
             ->add('userType', EntityType::class, [
                 'class' => UserType::class,
-                'query_builder' => function (EntityRepository $er) use ($options) {
-                    return $er->createQueryBuilder('ut')
-                        ->andWhere('ut.car = :car')
-                        ->andWhere('ut.active = true')
-                        ->setParameter('car', $options['car'])
-                        ->orderBy('ut.id', 'ASC')
-                        ->setMaxResults(10);
-                },
+                'choices' => $options['car']->getUserTypes()->filter(
+                    static fn(UserType $group) => $group->canInvite($options['inviter'])
+                ),
                 'label' => 'user.group.group',
             ])
             ->add('locale', ChoiceType::class, [
@@ -43,9 +37,9 @@ class InvitationEntryType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
+        $resolver->setRequired(['car', 'inviter']);
         $resolver->setDefaults([
             'data_class'     => null,
-            'car'            => null,
             'default_locale' => 'en',
         ]);
     }

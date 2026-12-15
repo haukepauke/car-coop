@@ -170,7 +170,7 @@ class RegistrationController extends AbstractController
         $uiLocale = $this->applyRegistrationLocale($request, $translator);
 
         $invite = $inviteRepo->findOneByHash($hash);
-        if (null === $invite) {
+        if (null === $invite || !$invite->isAuthorized()) {
             $this->addFlash('error', $translator->trans('registration.invitation_not_found'));
 
             return $this->redirectToRoute('app_homepage');
@@ -250,7 +250,7 @@ class RegistrationController extends AbstractController
         TranslatorInterface $translator,
     ): Response {
         $invite = $inviteRepo->findOneByHash($hash);
-        if (null === $invite) {
+        if (null === $invite || !$invite->isAuthorized()) {
             $this->addFlash('error', $translator->trans('registration.invitation_not_found'));
             return $this->redirectToRoute('app_login');
         }
@@ -269,8 +269,16 @@ class RegistrationController extends AbstractController
         }
 
         $userType = $invite->getUserType();
-        $carId    = $userType->getCar()->getId();
-
+        $car = $userType->getCar();
+        $carId = $car->getId();
+        if ($car->hasUser($user)) {
+            throw $this->createAccessDeniedException();
+        }
+        foreach ($user->getUserTypes()->toArray() as $previous) {
+            if ($previous->getCar() === $car) {
+                $user->removeUserType($previous);
+            }
+        }
         $user->addUserType($userType);
         $entityManager->remove($invite);
         $entityManager->flush();

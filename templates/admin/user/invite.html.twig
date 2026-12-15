@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% set activeGroups = car.userTypes|filter(ut => ut.active) %}
+{% set activeGroups = car.userTypes|filter(ut => ut.canInvite(app.user)) %}
 {% set singleGroup = activeGroups|length == 1 %}
 
 {% block content_body %}

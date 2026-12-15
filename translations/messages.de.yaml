@@ -104,10 +104,7 @@ tour:
       desc: |
         <p>Im Administrationsbereich pflegt ihr die Regeln eurer Fahrgemeinschaft.</p>
         <p>Dort verwaltet ihr Mitglieder, Nutzungsgruppen, Kilometerpreise, Einladungen für neue Nutzende und weitere Grundeinstellungen.</p>
-        <p>Wenn Menschen aus eurer Gemeinschaft ausscheiden, könnt ihr ihre Accounts dort deaktivieren. Die Fahrtenbuch- und Ausgabeneinträge bleiben dabei 
-        erhalten</p>
-        <p>Car Coop hat ein sehr offenes Administrationkonzept: Jedes Mitglied der Gruppe kann Änderungen vornehmen. Für das Absprechen ob alle mit den 
-        Änderungen einverstanden sind, seit ihr verantwortlich. Das kann und will euch Car Coop nicht abnehmen.</p>
+        <p>Nur Auto-Admins können Gruppen verwalten, Mitglieder verschieben oder entfernen und Personen in Admin-Gruppen einladen. Beim Entfernen bleiben das Konto, andere Mitgliedschaften, Fahrten und Ausgaben erhalten.</p>
     user:
       title: Dein Profil
       desc: | 
@@ -521,7 +518,8 @@ placeholder_free: Platzhalter (kostenlos)
 user:
   active: Aktiv
   retire:
-    short: Deaktivieren
+    short: Aus dem Auto entfernen
+    success: Mitglied aus diesem Auto entfernt.
   user: Benutzer:in
   users: Benutzer:innen
   calendar:
