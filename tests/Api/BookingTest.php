@@ -88,6 +88,31 @@ class BookingTest extends ApiTestCase
         $this->assertLastCarActivity('booking_created');
     }
 
+    public function testPostIntoABlackoutIsRefusedForAMember(): void
+    {
+        $em = static::em();
+        $blackout = new \App\Entity\CarBlackout();
+        $blackout->setCar($em->find(\App\Entity\Car::class, static::$carId));
+        $blackout->setStartDate(new \DateTime('+200 days'));
+        $blackout->setEndDate(new \DateTime('+210 days'));
+        $blackout->setReason('Owner away');
+        $em->persist($blackout);
+        $em->flush();
+
+        $response = static::authClient()->request('POST', '/api/bookings', [
+            'json' => [
+                'startDate' => (new \DateTime('+205 days'))->format(\DateTime::ATOM),
+                'endDate'   => (new \DateTime('+206 days'))->format(\DateTime::ATOM),
+                'status'    => 'fixed',
+                'car'       => static::carIri(),
+                'user'      => static::userIri(),
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertStringContainsString('Owner away', $response->getContent(false));
+    }
+
     public function testPostRejectsUserOutsideSelectedCar(): void
     {
         $start = (new \DateTime('+70 days'))->format(\DateTime::ATOM);

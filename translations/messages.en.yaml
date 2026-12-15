@@ -228,6 +228,23 @@ booking:
   deleted: Booking deleted.
   delete_not_allowed: You can only delete your own bookings.
 car:
+  blackout:
+    link: 'Not available'
+    title: 'Not available'
+    intro: 'Periods in which members cannot book this car (away, service, winter tyres). Admins can still book. Bookings made earlier stay.'
+    none: 'No periods set.'
+    add: 'Add period'
+    remove: 'Remove'
+    back: 'Back'
+    added: 'Period added.'
+    removed: 'Period removed.'
+    clashes: '%count% existing booking overlaps this period. It stays; decide with the member.|%count% existing bookings overlap this period. They stay; decide with the members.'
+    clash_hint: 'Saving shows how many existing bookings overlap; they are not changed.'
+    form:
+      start: 'From'
+      end: 'Until (inclusive)'
+      reason: 'Reason (optional)'
+      reason_help: 'Shown to members who try to book then.'
   add: Add vehicle
   created: Vehicle created successfully.
   new:

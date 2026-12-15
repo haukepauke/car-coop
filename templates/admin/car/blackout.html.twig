@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block content_body %}
+<div class="col-xl-6 mt-5">
+    <h4>{{ 'car.blackout.title'|trans }}</h4>
+    <p class="text-muted">{{ 'car.blackout.intro'|trans }}</p>
+
+    {% if blackouts is empty %}
+        <p class="text-muted">{{ 'car.blackout.none'|trans }}</p>
+    {% else %}
+        <ul class="list-group mb-4">
+            {% for blackout in blackouts %}
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                    <span>
+                        <strong>{{ blackout.startDate|format_date('medium') }} &ndash; {{ blackout.endDate|format_date('medium') }}</strong>
+                        {% if blackout.reason %}<br><span class="text-muted small">{{ blackout.reason }}</span>{% endif %}
+                    </span>
+                    <form method="post" action="{{ path('app_car_blackout_delete', {blackout: blackout.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_blackout_' ~ blackout.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'car.blackout.remove'|trans }}</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <h5>{{ 'car.blackout.add'|trans }}</h5>
+    {{ form_start(blackoutForm) }}
+        <div class="row">
+            <div class="col-sm-6">{{ form_row(blackoutForm.startDate) }}</div>
+            <div class="col-sm-6">{{ form_row(blackoutForm.endDate) }}</div>
+        </div>
+        {{ form_row(blackoutForm.reason) }}
+        <p class="text-muted small">{{ 'car.blackout.clash_hint'|trans }}</p>
+        <div class="d-flex gap-2 my-3">
+            <button type="submit" class="btn btn-outline-dark">{{ 'car.blackout.add'|trans }}</button>
+            <a href="{{ path('app_car_edit') }}" class="btn btn-link">{{ 'car.blackout.back'|trans }}</a>
+        </div>
+    {{ form_end(blackoutForm) }}
+</div>
+{% endblock %}
