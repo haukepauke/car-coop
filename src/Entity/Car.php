@@ -313,7 +313,9 @@ class Car
     public function hasActiveAdmin(): bool
     {
         foreach ($this->userTypes as $group) {
-            if ($group->isActive() && $group->isAdmin() && !$group->getUsers()->isEmpty()) {
+            if ($group->isActive() && $group->isAdmin() && $group->getUsers()->exists(
+                static fn(int $key, User $member): bool => $member->isActive() && $member->isVerified()
+            )) {
                 return true;
             }
         }
@@ -326,6 +328,10 @@ class Car
      */
     public function isAdminUser(User $user): bool
     {
+        if (!$user->isActive() || !$user->isVerified()) {
+            return false;
+        }
+
         foreach ($this->userTypes as $userType) {
             if ($userType->isActive() && $userType->isAdmin() && $userType->getUsers()->contains($user)) {
                 return true;

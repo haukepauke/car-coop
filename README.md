@@ -106,31 +106,27 @@ git pull
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Migrations run automatically on every startup, so the database schema is always kept in sync with the new code.
+The app applies pending migrations automatically at startup. Compose waits for Apache to start before launching the Messenger worker.
 
 #### Membership and account security upgrade
 
-Deploy the membership, record permission and account changes together. Back up the database, check the administrators below and verify mail delivery before switching versions. Pause traffic and workers during the upgrade. Run the normal migration step once with the complete release, then restart all web and worker processes on that version.
+Deploy the membership, record permission and account changes together. Back up the database and verify mail delivery before switching versions. Pause traffic and workers during the upgrade. Run the normal migration step once with the complete release, then restart all web and worker processes on that version.
 
 `Version20261215010000` follows `Version20261215000000` and adds email confirmation and credential tracking. Existing API access tokens need to be refreshed. Valid refresh tokens for active, verified users continue to work. Review the addresses in `SUPERADMIN` against their owners, since earlier versions allowed profile email changes without confirmation. Stored admin roles no longer grant server access.
 
 Members can read shared records. Edits and deletions require the booking owner, expense editor, payment sender or recipient, or trip editor or listed driver. Ended bookings are read-only apart from deletion by their owner. Only the latest trip by end mileage can be deleted. Deleting it restores its starting mileage.
 
-#### Checking existing memberships
+#### Automatic recovery of car administrators
 
-Migration `Version20261215000000` keeps accounts with only inactive memberships deactivated and clears admin rights on inactive groups. It preserves existing active group permissions. Before upgrading, review which groups should have admin rights. The following query lists cars without an administrator in an active group.
+Migration `Version20261215020000` checks each car once. A member counts if their account is verified and enabled and their group is active.
 
-```sql
-SELECT c.id, c.name
-FROM car c
-WHERE NOT EXISTS (
-    SELECT 1 FROM user_type g
-    JOIN user_type_user m ON m.user_type_id = g.id
-    WHERE g.car_id = c.id AND g.active = 1 AND g.admin = 1
-);
-```
+- If any member is already an administrator, the car keeps its permissions.
+- Otherwise, every regular group with a qualifying member becomes an admin group. If only occasional groups have qualifying members, those groups become admin groups instead.
+- Cars without qualifying members stay unchanged. Empty and inactive groups receive no new rights.
 
-For each listed car still in use, confirm the intended administrators with the group and assign them before upgrading. The migration does not promote members automatically.
+Admin rights apply to the entire group, including future members. On recovered cars, the upgrade expires pending invitations to newly promoted groups and existing active admin groups. This prevents old invitations from granting admin rights after the upgrade. Administrators can send new invitations after checking the destination group. Ordinary invitations to groups that remain unprivileged stay valid.
+
+The upgrade preserves prices, membership assignments and server permissions. The recovery migration is irreversible. Restore the pre-upgrade backup if a rollback is needed.
 
 ### Persistent data
 

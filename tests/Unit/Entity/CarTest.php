@@ -25,6 +25,7 @@ class CarTest extends TestCase
         $user->setName("User {$id}");
         $user->setLocale('en');
         $user->setPassword('hashed');
+        $user->setIsVerified(true);
         $this->setId($user, $id);
         return $user;
     }
@@ -94,6 +95,23 @@ class CarTest extends TestCase
         $car->addUserType($ut);
 
         $this->assertTrue($car->isAdminUser($user));
+    }
+
+    public function testUnverifiedAndDisabledAccountsCannotBeTheLastAdministrator(): void
+    {
+        $car = $this->makeCar();
+        $group = $this->makeUserType($car, admin: true);
+        $car->addUserType($group);
+        $unverified = $this->makeUser(1)->setIsVerified(false);
+        $disabled = $this->makeUser(2);
+        $disabled->deactivate();
+        $group->addUser($unverified)->addUser($disabled);
+
+        self::assertFalse($car->hasActiveAdmin());
+        self::assertFalse($car->isAdminUser($unverified));
+        self::assertFalse($car->isAdminUser($disabled));
+        $unverified->setIsVerified(true);
+        self::assertTrue($car->hasActiveAdmin());
     }
 
     public function testIsAdminUserReturnsFalseForNonAdminGroupMember(): void
