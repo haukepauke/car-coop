@@ -718,7 +718,9 @@ superadmin:
     posted_email: "Die Mitteilung wurde auf den ausgewählten Pinnwänden veröffentlicht und per E-Mail an die aktiven Mitglieder gesendet."
     error_selection: "Wähle mindestens ein verfügbares Fahrzeug aus. Es wurde nichts gesendet."
     confirm: "Auf allen Pinnwänden veröffentlichen und alle aktiven Benutzer:innen des Servers per E-Mail informieren?"
-    description: "Eine Nachricht auf allen Pinnwänden des Servers posten und per E-Mail an alle Benutzer:innen senden."
+    confirm_all_boards: "Auf allen Pinnwänden ohne E-Mail-Versand veröffentlichen?"
+    posted_all: "Mitteilung auf allen Pinnwänden veröffentlicht. Es wurden keine E-Mails gesendet."
+    description: "Alle Pinnwände des Servers"
     subject: Betreff
     content: Nachricht
     submit: An alle Benutzer:innen senden

@@ -4,7 +4,7 @@ namespace App\Message\Event;
 
 class SuperAdminBroadcastEvent
 {
-    /** @param non-empty-list<int>|null $carIds Null explicitly requests all boards and server-wide email. */
+    /** @param non-empty-list<int>|null $carIds Null targets all boards and, if enabled, all active email recipients. */
     public function __construct(
         private readonly string $subject,
         private readonly string $content,

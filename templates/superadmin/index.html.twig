@@ -41,10 +41,6 @@
                             <span id="broadcast-empty" class="text-muted small" hidden>{{ 'activity.empty'|trans }}</span>
                         </div>
                         <div class="small mt-1" aria-live="polite">{{ 'superadmin.broadcast.count'|trans }} <output id="broadcast-count">0</output></div>
-                        <label class="form-check mt-2">
-                            <input type="checkbox" class="form-check-input" name="send_email" value="1" checked>
-                            {{ 'superadmin.broadcast.send_email'|trans }}
-                        </label>
                     </fieldset>
                     <label class="form-check">
                         <input class="form-check-input" type="radio" name="audience" value="all">
@@ -58,6 +54,10 @@
                 <label class="form-label">{{ 'superadmin.broadcast.content'|trans }}</label>
                 <div id="quill-editor" style="min-height: 8rem;"></div>
                 <input type="hidden" name="content" id="message-content">
+                <label class="form-check mt-3">
+                    <input type="checkbox" class="form-check-input" name="send_email" value="1" checked>
+                    {{ 'superadmin.broadcast.send_email'|trans }}
+                </label>
                 <button type="submit" class="btn btn-primary mt-2" id="broadcast-review" disabled>
                     <i class="fas fa-bullhorn"></i> {{ 'superadmin.broadcast.review'|trans }}
                 </button>
@@ -202,6 +202,7 @@
             <div class="modal-body">
                 <p class="fw-semibold text-break" id="broadcast-preview-subject"></p>
                 <p id="broadcast-confirm-all" hidden>{{ 'superadmin.broadcast.confirm'|trans }}</p>
+                <p id="broadcast-confirm-all-boards" hidden>{{ 'superadmin.broadcast.confirm_all_boards'|trans }}</p>
                 <div id="broadcast-confirm-selected">
                     <p id="broadcast-confirm-email">{{ 'superadmin.broadcast.confirm_email'|trans }}</p>
                     <p id="broadcast-confirm-boards" hidden>{{ 'superadmin.broadcast.confirm_selected'|trans }}</p>

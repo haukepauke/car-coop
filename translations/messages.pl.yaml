@@ -708,7 +708,9 @@ superadmin:
     posted_email: "Ogłoszenie opublikowano na wybranych tablicach i wysłano e-mailem do aktywnych członków."
     error_selection: "Wybierz co najmniej jeden dostępny pojazd. Nic nie wysłano."
     confirm: "Opublikować na wszystkich tablicach i wysłać e-mail do wszystkich aktywnych użytkowników serwera?"
-    description: "Opublikuj wiadomość na wszystkich tablicach ogłoszeń serwera i wyślij ją e-mailem do wszystkich użytkowników."
+    confirm_all_boards: "Opublikować na wszystkich tablicach bez wysyłania e-maila?"
+    posted_all: "Opublikowano ogłoszenie na wszystkich tablicach bez wysyłania e-maila."
+    description: "Wszystkie tablice na serwerze"
     subject: Temat
     content: Wiadomość
     submit: Wyślij do wszystkich użytkowników

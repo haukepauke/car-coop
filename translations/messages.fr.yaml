@@ -708,7 +708,9 @@ superadmin:
     posted_email: "L’annonce a été publiée sur les tableaux sélectionnés et envoyée par e-mail aux membres actifs."
     error_selection: "Sélectionnez au moins un véhicule disponible. Aucun envoi effectué."
     confirm: "Publier sur tous les tableaux et envoyer un e-mail à tous les utilisateurs actifs du serveur ?"
-    description: "Publiez un message sur tous les tableaux d'affichage du serveur et envoyez-le par e-mail à tous les utilisateurs."
+    confirm_all_boards: "Publier sur tous les tableaux sans envoyer d’e-mail ?"
+    posted_all: "L’annonce a été publiée sur tous les tableaux sans envoi d’e-mail."
+    description: "Tous les tableaux du serveur"
     subject: Sujet
     content: Message
     submit: Envoyer à tous les utilisateurs

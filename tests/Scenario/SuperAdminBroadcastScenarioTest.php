@@ -25,7 +25,7 @@ final class SuperAdminBroadcastScenarioTest extends ScenarioTestCase
         $form = $page->filterXPath('//form[@id="message-form"]');
         self::assertSame($ids, $form->filterXPath('descendant::input[@name="cars[]"]')->extract(['value']));
         self::assertSame('selected', $form->filterXPath('descendant::input[@name="audience" and @checked]')->attr('value'));
-        self::assertSame('1', $form->filterXPath('descendant::input[@name="send_email" and @checked]')->attr('value'));
+        self::assertSame('1', $form->filterXPath('descendant::div[@id="quill-editor"]/following-sibling::label/input[@name="send_email" and @checked]')->attr('value'));
 
         return [$ids, [
             '_token' => $form->filterXPath('descendant::input[@name="_token"]')->attr('value'),
@@ -124,10 +124,22 @@ final class SuperAdminBroadcastScenarioTest extends ScenarioTestCase
         }
     }
 
-    public function testServerWideBroadcastStillPostsAndSendsOneEmailPerUser(): void
+    public function testServerWideBroadcastCanPostToEveryBoardWithoutEmail(): void
+    {
+        [$ids, $form] = $this->prepareBoards();
+        $this->client->request('POST', '/superadmin/broadcast', $form + ['audience' => 'all']);
+        self::assertResponseRedirects('/superadmin');
+        self::assertEmailCount(0);
+        $messages = $this->em()->getRepository(Message::class)->findBy(['isBroadcast' => true]);
+        self::assertEqualsCanonicalizing($ids, array_map(fn(Message $m) => (string) $m->getCar()->getId(), $messages));
+        $page = $this->client->followRedirect();
+        self::assertSame('Announcement posted to all boards without sending email.', $page->filterXPath('//*[contains(@class, "alert-success")]')->text());
+    }
+
+    public function testServerWideBroadcastWithEmailPostsAndSendsOneEmailPerUser(): void
     {
         [, $form] = $this->prepareBoards();
-        $this->client->request('POST', '/superadmin/broadcast', $form + ['audience' => 'all']);
+        $this->client->request('POST', '/superadmin/broadcast', $form + ['audience' => 'all', 'send_email' => '1']);
         self::assertResponseRedirects('/superadmin');
         self::assertEmailCount(2);
         self::assertSame(3, $this->em()->getRepository(Message::class)->count(['isBroadcast' => true]));

@@ -74,12 +74,13 @@ function setupBroadcast(picker, quill) {
 
         const all = picker.disabled;
         document.getElementById('broadcast-preview-subject').textContent = form.elements.subject.value;
-        document.getElementById('broadcast-confirm-all').hidden = !all;
+        document.getElementById('broadcast-confirm-all').hidden = !all || !sendEmail.checked;
+        document.getElementById('broadcast-confirm-all-boards').hidden = !all || sendEmail.checked;
         document.getElementById('broadcast-confirm-selected').hidden = all;
         document.getElementById('broadcast-confirm-email').hidden = !sendEmail.checked;
         document.getElementById('broadcast-confirm-boards').hidden = sendEmail.checked;
-        document.getElementById('broadcast-send').hidden = !all;
-        document.getElementById('broadcast-post').hidden = all || sendEmail.checked;
+        document.getElementById('broadcast-send').hidden = !all || !sendEmail.checked;
+        document.getElementById('broadcast-post').hidden = sendEmail.checked;
         document.getElementById('broadcast-post-email').hidden = all || !sendEmail.checked;
         const recipients = document.getElementById('broadcast-recipients');
         recipients.replaceChildren();
