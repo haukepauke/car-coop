@@ -30,6 +30,9 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             jwt: ~
         main:
             lazy: true
@@ -43,7 +46,10 @@ security:
                 samesite: lax
             pattern: ^/
             user_checker: App\Security\UserChecker
-            
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
 
