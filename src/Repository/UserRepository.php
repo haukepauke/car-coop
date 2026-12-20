@@ -67,6 +67,23 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $em->flush();
     }
 
+    /**
+     * @param non-empty-list<int> $carIds
+     * @return list<User>
+     */
+    public function findActiveMembersOfCars(array $carIds): array
+    {
+        return $this->createQueryBuilder('u')
+            ->distinct()
+            ->join('u.userTypes', 'ut')
+            ->where('IDENTITY(ut.car) IN (:carIds)')
+            ->andWhere('ut.active = true')
+            ->andWhere('u.deactivated = false')
+            ->setParameter('carIds', $carIds)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function findByCar($car)
     {
         return $this->createQueryBuilder('u')

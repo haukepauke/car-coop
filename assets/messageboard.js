@@ -27,7 +27,8 @@ if (editorEl) {
 function setupBroadcast(picker, quill) {
     const form = picker.form;
     const search = document.getElementById('broadcast-search');
-    const boards = [...picker.querySelectorAll('input[type="checkbox"]')];
+    const boards = [...picker.querySelectorAll('input[name="cars[]"]')];
+    const sendEmail = form.elements.send_email;
     const review = document.getElementById('broadcast-review');
     const dialog = document.getElementById('broadcastConfirmModal');
     const confirmButton = document.getElementById('broadcastConfirmBtn');
@@ -75,8 +76,11 @@ function setupBroadcast(picker, quill) {
         document.getElementById('broadcast-preview-subject').textContent = form.elements.subject.value;
         document.getElementById('broadcast-confirm-all').hidden = !all;
         document.getElementById('broadcast-confirm-selected').hidden = all;
+        document.getElementById('broadcast-confirm-email').hidden = !sendEmail.checked;
+        document.getElementById('broadcast-confirm-boards').hidden = sendEmail.checked;
         document.getElementById('broadcast-send').hidden = !all;
-        document.getElementById('broadcast-post').hidden = all;
+        document.getElementById('broadcast-post').hidden = all || sendEmail.checked;
+        document.getElementById('broadcast-post-email').hidden = all || !sendEmail.checked;
         const recipients = document.getElementById('broadcast-recipients');
         recipients.replaceChildren();
         if (!all) {

@@ -105,7 +105,9 @@ Server administrators can open **Superadmin** to filter cars and accounts by rec
 
 ### Superadmin announcements
 
-Choose one or more vehicles under **Post an announcement**. Search by vehicle name or ID and review the selected boards before posting. These announcements appear only on the chosen boards and send no email. The separate server-wide option posts to every board and emails every active user, including users who have turned off event emails.
+Choose one or more vehicles under **Post an announcement**. Search by vehicle name or ID and review the selected boards before posting. **Send also using e-mail** is checked by default. Each active member of the selected vehicles receives one email. Clear the checkbox to post only on the selected boards without sending e-mail to users.
+
+The separate server-wide option always posts to every board. Announcement emails reach recipients even if they have turned off routine event emails.
 
 ### Updating to a new version
 

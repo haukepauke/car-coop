@@ -10,7 +10,13 @@ class SuperAdminBroadcastEvent
         private readonly string $content,
         private readonly int $authorId,
         private readonly ?array $carIds,
+        private readonly bool $sendEmail,
     ) {}
+
+    public function shouldSendEmail(): bool
+    {
+        return $this->sendEmail;
+    }
 
     public function getCarIds(): ?array
     {

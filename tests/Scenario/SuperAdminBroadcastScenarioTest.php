@@ -3,6 +3,7 @@
 namespace App\Tests\Scenario;
 
 use App\Entity\Message;
+use App\Entity\UserType;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 
 #[WithEnvironmentVariable('SUPERADMIN', 'root@test.local')]
@@ -24,12 +25,62 @@ final class SuperAdminBroadcastScenarioTest extends ScenarioTestCase
         $form = $page->filterXPath('//form[@id="message-form"]');
         self::assertSame($ids, $form->filterXPath('descendant::input[@name="cars[]"]')->extract(['value']));
         self::assertSame('selected', $form->filterXPath('descendant::input[@name="audience" and @checked]')->attr('value'));
+        self::assertSame('1', $form->filterXPath('descendant::input[@name="send_email" and @checked]')->attr('value'));
 
         return [$ids, [
             '_token' => $form->filterXPath('descendant::input[@name="_token"]')->attr('value'),
             'subject' => 'Scheduled maintenance',
             'content' => '<p>On Friday</p>',
         ]];
+    }
+
+    public function testDefaultEmailsEachActiveMemberOfTheSelectedBoardsOnce(): void
+    {
+        [[$one, $two, $three], $form] = $this->prepareBoards();
+        $groups = $this->em()->getRepository(UserType::class);
+        $groups->findOneBy(['car' => $three, 'active' => true])->addUser($this->createUser('second@test.local'));
+        $groups->findOneBy(['car' => $two, 'active' => true])->addUser($this->createUser('other@test.local'));
+        $groups->findOneBy(['car' => $one, 'active' => false])->addUser($this->createUser('retired@test.local'));
+        $this->em()->flush();
+
+        $this->client->request('POST', '/superadmin/broadcast', $form + [
+            'audience' => 'selected', 'cars' => [$one, $three, $one], 'send_email' => '1',
+        ]);
+        self::assertResponseRedirects('/superadmin');
+        self::assertEmailCount(2);
+        $recipients = [];
+        foreach (self::getMailerMessages() as $email) {
+            self::assertCount(1, $email->getTo());
+            $recipients[] = $email->getTo()[0]->getAddress();
+            self::assertStringContainsString('Scheduled maintenance', $email->getSubject());
+            self::assertEmailHtmlBodyContains($email, 'On Friday');
+        }
+        self::assertEqualsCanonicalizing(['driver@test.local', 'second@test.local'], $recipients);
+        $messages = $this->em()->getRepository(Message::class)->findAll();
+        self::assertEqualsCanonicalizing([$one, $three], array_map(fn(Message $m) => (string) $m->getCar()->getId(), $messages));
+    }
+
+    public function testMemberOfThreeVehiclesReceivesOneEmailPerAnnouncement(): void
+    {
+        [$ids, $form] = $this->prepareBoards();
+        foreach (['First announcement', 'Second announcement'] as $subject) {
+            $this->client->request('POST', '/superadmin/broadcast', [
+                'subject' => $subject,
+                'audience' => 'selected',
+                'cars' => $ids,
+                'send_email' => '1',
+            ] + $form);
+
+            self::assertResponseRedirects('/superadmin');
+            self::assertEmailCount(1);
+            $email = self::getMailerMessage();
+            self::assertEmailAddressContains($email, 'To', 'driver@test.local');
+            self::assertStringContainsString($subject, $email->getSubject());
+        }
+
+        foreach ($ids as $id) {
+            self::assertSame(2, $this->em()->getRepository(Message::class)->count(['car' => (int) $id]));
+        }
     }
 
     public function testSelectedBoardsReceiveOnePostEachWithoutMailOrActivity(): void
@@ -66,7 +117,7 @@ final class SuperAdminBroadcastScenarioTest extends ScenarioTestCase
             ['audience' => 'all', 'cars' => [$one]],
             ['audience' => 'invalid'],
         ] as $selection) {
-            $this->client->request('POST', '/superadmin/broadcast', $form + $selection);
+            $this->client->request('POST', '/superadmin/broadcast', $form + $selection + ['send_email' => '1']);
             self::assertResponseRedirects('/superadmin');
             self::assertEmailCount(0);
             self::assertSame(0, $this->em()->getRepository(Message::class)->count([]));

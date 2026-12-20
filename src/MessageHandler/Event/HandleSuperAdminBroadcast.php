@@ -45,13 +45,13 @@ class HandleSuperAdminBroadcast
         }
         $this->em->flush();
 
-        // Targeted announcements stay on the selected boards.
-        if ($carIds !== null) {
+        if (!$event->shouldSendEmail()) {
             return;
         }
 
-        // Send one email per user
-        $users = new ArrayCollection($this->userRepository->findAll());
+        $users = new ArrayCollection($carIds === null
+            ? $this->userRepository->findAll()
+            : $this->userRepository->findActiveMembersOfCars($carIds));
 
         $email = (new TemplatedEmail())
             ->subject('event_email.broadcast.subject')

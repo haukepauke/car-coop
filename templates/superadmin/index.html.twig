@@ -41,6 +41,10 @@
                             <span id="broadcast-empty" class="text-muted small" hidden>{{ 'activity.empty'|trans }}</span>
                         </div>
                         <div class="small mt-1" aria-live="polite">{{ 'superadmin.broadcast.count'|trans }} <output id="broadcast-count">0</output></div>
+                        <label class="form-check mt-2">
+                            <input type="checkbox" class="form-check-input" name="send_email" value="1" checked>
+                            {{ 'superadmin.broadcast.send_email'|trans }}
+                        </label>
                     </fieldset>
                     <label class="form-check">
                         <input class="form-check-input" type="radio" name="audience" value="all">
@@ -199,7 +203,8 @@
                 <p class="fw-semibold text-break" id="broadcast-preview-subject"></p>
                 <p id="broadcast-confirm-all" hidden>{{ 'superadmin.broadcast.confirm'|trans }}</p>
                 <div id="broadcast-confirm-selected">
-                    <p>{{ 'superadmin.broadcast.confirm_selected'|trans }}</p>
+                    <p id="broadcast-confirm-email">{{ 'superadmin.broadcast.confirm_email'|trans }}</p>
+                    <p id="broadcast-confirm-boards" hidden>{{ 'superadmin.broadcast.confirm_selected'|trans }}</p>
                     <ul id="broadcast-recipients" class="text-break"></ul>
                 </div>
             </div>
@@ -207,6 +212,7 @@
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'cancel'|trans }}</button>
                 <button type="submit" form="message-form" class="btn btn-warning" id="broadcastConfirmBtn">
                     <span id="broadcast-post">{{ 'superadmin.broadcast.post'|trans }}</span>
+                    <span id="broadcast-post-email" hidden>{{ 'superadmin.broadcast.post_email'|trans }}</span>
                     <span id="broadcast-send" hidden>{{ 'superadmin.broadcast.submit'|trans }}</span>
                 </button>
             </div>

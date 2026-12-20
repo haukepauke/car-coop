@@ -123,11 +123,15 @@ class SuperAdminController extends AbstractController
 
         /** @var User $currentUser */
         $currentUser = $this->getUser();
-        $bus->dispatch(new SuperAdminBroadcastEvent($subject, $content, $currentUser->getId(), $carIds));
+        $sendEmail = $carIds === null || $request->request->getBoolean('send_email');
+        $bus->dispatch(new SuperAdminBroadcastEvent($subject, $content, $currentUser->getId(), $carIds, $sendEmail));
 
-        $this->addFlash('success', $this->translator->trans(
-            $carIds === null ? 'superadmin.broadcast.sent' : 'superadmin.broadcast.posted',
-        ));
+        $status = match (true) {
+            $carIds === null => 'superadmin.broadcast.sent',
+            $sendEmail => 'superadmin.broadcast.posted_email',
+            default => 'superadmin.broadcast.posted',
+        };
+        $this->addFlash('success', $this->translator->trans($status));
         return $this->redirectToRoute('app_superadmin');
     }
 
