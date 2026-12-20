@@ -36,8 +36,8 @@
                             <td data-label="{{ 'email'|trans }}" class="align-middle text-center">{{ user.email }}</td>
                             <td data-label="{{ 'user.calendar.color'|trans }}" class="align-middle text-center"><i class="fas fa-circle" style="color: {{ user.color }}"></i></td>
                             <td data-label="{{ car.milageUnit ~ ' ' ~ ('user.driven'|trans) }}" class="align-middle text-center">{{ user.getTripMileage(car)|number_format(0, ',', '.') }}</td>
-                            <td data-label="{{ 'money.spent'|trans }}" class="align-middle text-center">{{ user.getMoneySpent(car)|format_currency(car.currency, locale=format_locale(app.user.locale)) }}</td>
-                            <td data-label="{{ 'money.balance'|trans }}" class="align-middle text-center">{{ user.getBalance(car)|format_currency(car.currency, locale=format_locale(app.user.locale)) }}</td>
+                            <td data-label="{{ 'money.spent'|trans }}" class="align-middle text-center">{{ user.getMoneySpent(car)|app_money(car.currency, fallbackLocale=app.user.locale) }}</td>
+                            <td data-label="{{ 'money.balance'|trans }}" class="align-middle text-center">{{ user.getBalance(car)|app_money(car.currency, fallbackLocale=app.user.locale) }}</td>
                             <td data-label="{{ 'user.status'|trans }}" class="align-middle text-center">
                             {% if car.hasUser(user) %}
                                 {{ 'user.active'|trans }}
@@ -127,7 +127,7 @@
                     {% for usergroup in usergroups %}
                         <tr>
                             <td data-label="{{ 'name'|trans }}" class="align-middle text-center">{{ usergroup.name }}</td>
-                            <td data-label="{{ 'price.per'|trans ~ ' ' ~ car.milageUnit }}" class="align-middle text-center">{{ usergroup.pricePerUnit|format_currency(car.currency, locale=format_locale(app.user.locale)) }}</td>
+                            <td data-label="{{ 'price.per'|trans ~ ' ' ~ car.milageUnit }}" class="align-middle text-center">{{ usergroup.pricePerUnit|app_money(car.currency, fallbackLocale=app.user.locale) }}</td>
                             <td data-label="{{ 'user.group.admin'|trans }}" class="align-middle text-center">
                                 {% if usergroup.active and usergroup.admin %}
                                     {{ 'yes'|trans }}

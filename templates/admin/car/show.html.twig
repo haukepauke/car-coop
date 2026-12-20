@@ -282,7 +282,7 @@
                                             </div>
                                         </div>
                                         <div class="mobile-balance-overview__amount {% if entry.balance > 0 %}is-positive{% elseif entry.balance < 0 %}is-negative{% endif %}">
-                                            {{ entry.balance|format_currency(carData.car.currency, locale=format_locale(app.user.locale)) }}
+                                            {{ entry.balance|app_money(carData.car.currency, fallbackLocale=app.user.locale) }}
                                         </div>
                                     </div>
                                 {% endfor %}

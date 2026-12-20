@@ -174,7 +174,7 @@
                 <td class="num">{{ trip.startMileage }}</td>
                 <td class="num">{{ trip.endMileage }}</td>
                 <td class="num">{{ trip.mileage }}</td>
-                <td class="num">{{ trip.costs|number_format(2, '.', ',') }}</td>
+                <td class="num">{{ trip.costs|app_decimal }}</td>
                 <td>{{ trip.users|map(u => u.name)|join(', ') }}</td>
                 <td>{{ trip.comment }}</td>
             </tr>
@@ -186,7 +186,7 @@
             <tr>
                 <td colspan="5"><strong>{{ 'export.total'|trans }}</strong></td>
                 <td class="num">{{ tripDistanceSum }}</td>
-                <td class="num">{{ tripCostsSum|number_format(2, '.', ',') }}</td>
+                <td class="num">{{ tripCostsSum|app_decimal }}</td>
                 <td colspan="2"></td>
             </tr>
         </tfoot>
@@ -226,7 +226,7 @@
                 <td>{{ expense.name }}</td>
                 <td>{{ expense.user.name }}</td>
                 <td>{{ expense.comment }}</td>
-                <td class="num">{{ expense.amount|number_format(2, '.', ',') }}</td>
+                <td class="num">{{ expense.amount|app_decimal }}</td>
             </tr>
         {% else %}
             <tr><td colspan="6" class="text-muted">{{ 'export.no_expenses'|trans }}</td></tr>
@@ -235,7 +235,7 @@
         <tfoot>
             <tr>
                 <td colspan="5"><strong>{{ 'export.total'|trans }}</strong></td>
-                <td class="num">{{ expenseSum|number_format(2, '.', ',') }}</td>
+                <td class="num">{{ expenseSum|app_decimal }}</td>
             </tr>
         </tfoot>
     </table>
@@ -274,7 +274,7 @@
                 <td>{{ payment.toUser.name }}</td>
                 <td>{{ payment.type|trans }}</td>
                 <td>{{ payment.comment }}</td>
-                <td class="num">{{ payment.amount|number_format(2, '.', ',') }}</td>
+                <td class="num">{{ payment.amount|app_decimal }}</td>
             </tr>
         {% else %}
             <tr><td colspan="6" class="text-muted">{{ 'export.no_payments'|trans }}</td></tr>
@@ -283,7 +283,7 @@
         <tfoot>
             <tr>
                 <td colspan="5"><strong>{{ 'export.total'|trans }}</strong></td>
-                <td class="num">{{ paymentSum|number_format(2, '.', ',') }}</td>
+                <td class="num">{{ paymentSum|app_decimal }}</td>
             </tr>
         </tfoot>
     </table>

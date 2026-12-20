@@ -277,10 +277,10 @@ car:
       hint: "Nadat deze betalingen zijn gedaan, registreer ze dan onder Betalingen zodat de saldi worden bijgewerkt."
     price:
       title: "Aanpassing prijs per %unit%"
-      actual: "Werkelijke kosten per %unit% op basis van alle geregistreerde uitgaven en ritten: %actual% €/%unit%"
+      actual: "Werkelijke kosten per %unit% op basis van alle geregistreerde uitgaven en ritten: %actual%/%unit%"
       balanced: "De prijs per %unit% lijkt goed gekalibreerd — geen aanpassing nodig (onbalans < 5% van totale uitgaven)."
-      increase: "Het tarief van de groep %group% is nu %current% €/%unit% en zou moeten stijgen naar ongeveer %suggested% €/%unit% (%percent%%%). Het gezamenlijke saldo van de reguliere rijdersgroepen is %balance%."
-      decrease: "Het tarief van de groep %group% is nu %current% €/%unit% en zou moeten dalen naar ongeveer %suggested% €/%unit% (%percent%%%). Het gezamenlijke saldo van de reguliere rijdersgroepen is %balance%."
+      increase: "Het tarief van de groep %group% is nu %current%/%unit% en zou moeten stijgen naar ongeveer %suggested%/%unit% (%percent%%). Het gezamenlijke saldo van de reguliere rijdersgroepen is %balance%."
+      decrease: "Het tarief van de groep %group% is nu %current%/%unit% en zou moeten dalen naar ongeveer %suggested%/%unit% (%percent%%). Het gezamenlijke saldo van de reguliere rijdersgroepen is %balance%."
       current_rates: Huidige tarieven per gebruikersgroep (voorgesteld nieuw tarief in vet)
       accept_all: Alle voorgestelde prijzen accepteren
       accepted: Prijs per eenheid succesvol bijgewerkt.

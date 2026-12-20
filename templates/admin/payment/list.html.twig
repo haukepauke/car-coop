@@ -36,7 +36,7 @@
                         <td class="text-center" data-label="{{ 'date.date'|trans }}">{{ payment.date|app_date }}</td>
                         <td class="text-center" data-label="{{ 'from'|trans }}">{{ payment.fromUser.name }}</td>
                         <td class="text-center" data-label="{{ 'to'|trans }}">{{ payment.toUser.name }}</td>
-                        <td class="text-center" data-label="{{ 'amount'|trans }}">{{ payment.amount|format_currency(car.currency, locale=format_locale(app.user.locale))}}</td>
+                        <td class="text-center" data-label="{{ 'amount'|trans }}">{{ payment.amount|app_money(car.currency, fallbackLocale=app.user.locale)}}</td>
                         <td class="text-center" data-label="{{ 'payments.type'|trans }}">{{ payment.type|trans }}</td>
                         <td class="text-center" data-label="{{ 'comment'|trans }}">{{ payment.comment }}</td>
                         <td class="text-center table-actions-cell" data-label="{{ 'actions'|trans }}">
@@ -50,7 +50,7 @@
             <tfoot>
                 <tr class="table-secondary fw-bold">
                     <td colspan="3" class="text-end">{{ 'filter.total'|trans }}</td>
-                    <td class="text-center">{{ total|format_currency(car.currency, locale=format_locale(app.user.locale)) }}</td>
+                    <td class="text-center">{{ total|app_money(car.currency, fallbackLocale=app.user.locale) }}</td>
                     <td colspan="3"></td>
                 </tr>
             </tfoot>
@@ -58,7 +58,7 @@
     </div>
     <div class="mobile-table-total d-lg-none mb-3">
         <div class="mobile-table-total__label">{{ 'filter.total'|trans }}</div>
-        <div class="mobile-table-total__value">{{ total|format_currency(car.currency, locale=format_locale(app.user.locale)) }}</div>
+        <div class="mobile-table-total__value">{{ total|app_money(car.currency, fallbackLocale=app.user.locale) }}</div>
     </div>
     {% if pager.haveToPaginate %}
     <div class="d-flex justify-content-center mb-3">
