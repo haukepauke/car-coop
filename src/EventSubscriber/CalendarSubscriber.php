@@ -70,6 +70,9 @@ class CalendarSubscriber implements EventSubscriberInterface
         ;
 
         foreach ($bookings as $booking) {
+            if ('declined' === $booking->getStatus()) {
+                continue; // a declined request is not on the calendar (the requester sees it in their list)
+            }
             $title = $booking->getUser()->getName();
             if ($booking->getTitle()) {
                 $title .= ' - '.$booking->getTitle();
@@ -92,7 +95,7 @@ class CalendarSubscriber implements EventSubscriberInterface
             $bookingEvent->setOptions([
                 'backgroundColor' => $booking->getUser()->getColor(),
                 'borderColor' => $booking->getUser()->getColor(),
-            ]);
+            ] + (in_array($booking->getStatus(), ['maybe', 'requested'], true) ? ['classNames' => ['booking-tentative']] : []));
             $bookingEvent->addOption(
                 'url',
                 $this->router->generate('app_booking_edit', [

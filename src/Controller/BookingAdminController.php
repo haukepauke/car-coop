@@ -8,7 +8,10 @@ use App\Form\BookingFormType;
 use App\Repository\BookingRepository;
 use App\Security\SecurityAuditLogger;
 use App\Service\ActiveCarService;
+use App\Message\Event\BookingUpdatedEvent;
 use App\Service\BookingService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,11 +23,22 @@ class BookingAdminController extends AbstractController
     use ActiveCarScopeTrait;
 
     #[Route('/admin/booking', name: 'app_booking_show')]
-    public function index(ActiveCarService $activeCarService): Response
+    public function index(ActiveCarService $activeCarService, BookingRepository $bookingRepo): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         $car = $activeCarService->getActiveCar();
+
+        // Owner approval: admins see every open request of the car, members their own requests and declines.
+        $requests = [];
+        if ($car->isBookingApproval() || [] !== $bookingRepo->findBy(['car' => $car, 'status' => 'requested'])) {
+            $requests = $car->isAdminUser($user)
+                ? $bookingRepo->findBy(['car' => $car, 'status' => 'requested'], ['startDate' => 'ASC'])
+                : array_values(array_filter(
+                    $bookingRepo->findBy(['car' => $car, 'user' => $user, 'status' => ['requested', 'declined']], ['startDate' => 'ASC']),
+                    static fn (Booking $b) => $b->getEndDate() >= new \DateTimeImmutable('today'),
+                ));
+        }
 
         return $this->render(
             'admin/booking/calendar.html.twig',
@@ -32,6 +46,7 @@ class BookingAdminController extends AbstractController
                 'controller_name' => 'BookingAdminController',
                 'car' => $car,
                 'user' => $user,
+                'requests' => $requests,
             ]
         );
     }
@@ -172,6 +187,47 @@ class BookingAdminController extends AbstractController
 
         $bookingService->deleteBooking($booking);
         $this->addFlash('success', $translator->trans('booking.deleted'));
+
+        return $this->redirectToRoute('app_booking_show');
+    }
+
+    /** Owner approval: an admin of the booking's car approves a request. */
+    #[Route('/admin/booking/{booking}/approve', name: 'app_booking_approve', methods: ['POST'], requirements: ['booking' => '\d+'])]
+    public function approve(Request $request, BookingRepository $bookingRepo, EntityManagerInterface $em, MessageBusInterface $bus, TranslatorInterface $translator, ActiveCarService $activeCarService, int $booking): Response
+    {
+        return $this->decide($request, $bookingRepo, $em, $bus, $translator, $activeCarService, $booking, 'fixed');
+    }
+
+    /** Owner approval: an admin declines a request, with an optional note for the requester. */
+    #[Route('/admin/booking/{booking}/decline', name: 'app_booking_decline', methods: ['POST'], requirements: ['booking' => '\d+'])]
+    public function decline(Request $request, BookingRepository $bookingRepo, EntityManagerInterface $em, MessageBusInterface $bus, TranslatorInterface $translator, ActiveCarService $activeCarService, int $booking): Response
+    {
+        return $this->decide($request, $bookingRepo, $em, $bus, $translator, $activeCarService, $booking, 'declined');
+    }
+
+    private function decide(Request $request, BookingRepository $bookingRepo, EntityManagerInterface $em, MessageBusInterface $bus, TranslatorInterface $translator, ActiveCarService $activeCarService, int $id, string $decision): Response
+    {
+        $booking = $bookingRepo->find($id) ?? throw $this->createNotFoundException();
+        $this->denyUnlessActiveCarScope($activeCarService, $booking->getCar());
+        $user = $this->getCurrentUserOrDeny();
+        $car = $booking->getCar();
+        if (!$car->hasUser($user) || !$car->isAdminUser($user)) {
+            throw $this->createAccessDeniedException();
+        }
+        if (!$this->isCsrfTokenValid('booking_decision_' . $booking->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        // only an open request can be decided; a second click or a stale page changes nothing
+        if ('requested' === $booking->getStatus()) {
+            $booking->setStatus($decision);
+            $note = trim((string) $request->request->get('note', ''));
+            $booking->setDecisionNote('declined' === $decision && '' !== $note ? mb_substr($note, 0, 255) : null);
+            $booking->setEditor($user);
+            $em->flush();
+            $bus->dispatch(new BookingUpdatedEvent($booking->getId()));
+            $this->addFlash('success', $translator->trans('declined' === $decision ? 'booking.request.declined' : 'booking.request.approved'));
+        }
 
         return $this->redirectToRoute('app_booking_show');
     }

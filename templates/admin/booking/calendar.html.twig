@@ -16,6 +16,44 @@
              data-next-label="{{ 'tour.btn.next'|trans }}"></div>
     </div>
 
+    {# Owner approval: open requests (admins) or your own requests and declines (members) #}
+    {% if requests is not empty %}
+    <div class="card mt-4" id="booking-requests">
+        <div class="card-header"><i class="fa-solid fa-hourglass-half me-2"></i>{{ (car.isAdminUser(user) ? 'booking.request.title' : 'booking.request.mine')|trans }}</div>
+        <ul class="list-group list-group-flush">
+            {% for request in requests %}
+            <li class="list-group-item">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <strong>{{ request.startDate|format_date('medium', locale=format_locale(app.request.locale)) }} &ndash; {{ request.endDate|format_date('medium', locale=format_locale(app.request.locale)) }}</strong>
+                        {% if request.title %}<span class="text-muted"> {{ request.title }}</span>{% endif %}
+                        {% if car.isAdminUser(user) %}<span class="text-muted small"> {{ 'booking.request.by'|trans({'%user%': request.user.name}) }}</span>{% endif %}
+                        {% if request.status == 'declined' %}
+                            <div class="small text-danger">{{ request.decisionNote ? 'booking.request.declined_note'|trans({'%note%': request.decisionNote}) : 'booking.request.declined_label'|trans }}</div>
+                        {% elseif not car.isAdminUser(user) %}
+                            <div class="small text-muted">{{ 'booking.request.waiting'|trans }}</div>
+                        {% endif %}
+                    </div>
+                    {% if car.isAdminUser(user) and request.status == 'requested' %}
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <form method="post" action="{{ path('app_booking_approve', {booking: request.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('booking_decision_' ~ request.id) }}">
+                            <button type="submit" class="btn btn-sm btn-success">{{ 'booking.request.approve'|trans }}</button>
+                        </form>
+                        <form method="post" action="{{ path('app_booking_decline', {booking: request.id}) }}" class="d-flex gap-2">
+                            <input type="hidden" name="_token" value="{{ csrf_token('booking_decision_' ~ request.id) }}">
+                            <input type="text" name="note" maxlength="255" class="form-control form-control-sm" placeholder="{{ 'booking.request.note'|trans }}" aria-label="{{ 'booking.request.note'|trans }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'booking.request.decline'|trans }}</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
     {# CalDAV subscription info #}
     {% set caldavUrl = app.request.schemeAndHttpHost ~ '/caldav/calendars/' ~ (user.email|url_encode) ~ '/car-' ~ car.id ~ '/' %}
     <div class="card mt-4">

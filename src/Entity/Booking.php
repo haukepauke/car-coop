@@ -15,6 +15,7 @@ use App\Repository\BookingRepository;
 use App\State\BookingDeleteProcessor;
 use App\State\BookingStateProcessor;
 use App\Validator\BookingNotInBlackout;
+use App\Validator\BookingSlotFree;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -52,9 +53,13 @@ use Symfony\Component\Validator\Constraints as Assert;
     order: ['startDate' => 'DESC', 'id' => 'DESC'],
 )]
 #[BookingNotInBlackout(groups: ['booking:create', 'booking:update'])]
+#[BookingSlotFree(groups: ['booking:create', 'booking:update'])]
 class Booking
 {
-    public const STATUS = ['fixed', 'maybe'];
+    public const STATUS = ['fixed', 'maybe', 'requested', 'declined'];
+
+    /** Statuses that occupy the slot when the car needs approval: nobody else may take it. */
+    public const BLOCKING = ['requested', 'fixed'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -102,6 +107,23 @@ class Booking
     #[ORM\JoinColumn(nullable: true)]
     #[Groups(['booking:read'])]
     private $editor;
+
+    /** Optional reason an admin gave when declining a request. */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $decisionNote = null;
+
+    public function getDecisionNote(): ?string
+    {
+        return $this->decisionNote;
+    }
+
+    public function setDecisionNote(?string $decisionNote): self
+    {
+        $this->decisionNote = $decisionNote;
+
+        return $this;
+    }
 
     public function canModify(User $user): bool
     {

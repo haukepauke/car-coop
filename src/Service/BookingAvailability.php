@@ -5,6 +5,8 @@ namespace App\Service;
 use App\Entity\Car;
 use App\Entity\CarBlackout;
 use App\Entity\User;
+use App\Entity\Booking;
+use App\Repository\BookingRepository;
 use App\Repository\CarBlackoutRepository;
 
 /**
@@ -18,8 +20,10 @@ use App\Repository\CarBlackoutRepository;
  */
 class BookingAvailability
 {
-    public function __construct(private readonly CarBlackoutRepository $blackouts)
-    {
+    public function __construct(
+        private readonly CarBlackoutRepository $blackouts,
+        private readonly BookingRepository $bookings,
+    ) {
     }
 
     /**
@@ -42,6 +46,27 @@ class BookingAvailability
         }
 
         return $this->blackouts->findOverlapping($car, $start, self::normalizedEnd($start, $end))[0] ?? null;
+    }
+
+    /**
+     * Owner approval: with the switch on, a request or an approved booking occupies its slot, so a member cannot
+     * take it too (without approval overlaps stay what they always were: a warning). Admins are exempt, as for
+     * blackouts. 'maybe' and 'declined' bookings never block.
+     *
+     * @return Booking|null the booking that occupies the slot, or null when it is free
+     */
+    public function blockingBooking(User $actor, Car $car, \DateTimeInterface $start, \DateTimeInterface $end, ?Booking $exclude = null): ?Booking
+    {
+        if (!$car->isBookingApproval() || $car->isAdminUser($actor)) {
+            return null;
+        }
+        foreach ($this->bookings->findOverlappingBookings($car, $start, self::normalizedEnd($start, $end), $exclude) as $other) {
+            if (in_array($other->getStatus(), Booking::BLOCKING, true)) {
+                return $other;
+            }
+        }
+
+        return null;
     }
 
     /** A booking that ends at or before its start (a zero-length interval) still occupies its start second. */

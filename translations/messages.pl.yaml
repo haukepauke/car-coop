@@ -226,7 +226,24 @@ booking:
   updated: Rezerwacja zaktualizowana.
   deleted: Rezerwacja usunięta.
   delete_not_allowed: Możesz usuwać tylko własne rezerwacje.
+  request:
+    title: 'Prośby o rezerwację'
+    mine: 'Twoje prośby'
+    none: 'Brak otwartych próśb.'
+    approve: 'Zatwierdź'
+    decline: 'Odrzuć'
+    note: 'Powód (opcjonalnie)'
+    waiting: 'Czeka na zatwierdzenie'
+    approved_label: 'Zatwierdzona'
+    declined_label: 'Odrzucona'
+    declined_note: 'Odrzucona: %note%'
+    approved: 'Prośba zatwierdzona.'
+    declined: 'Prośba odrzucona.'
+    by: 'od %user%'
 car:
+  booking_approval:
+    label: 'Nowe rezerwacje wymagają zatwierdzenia administratora'
+    help: 'Rezerwacje członków zaczynają się jako prośby; administrator je zatwierdza lub odrzuca. Zgłoszonego terminu nie można zgłosić dwa razy. Administratorzy rezerwują bez zatwierdzenia.'
   blackout:
     link: 'Niedostępny'
     title: 'Niedostępny'
@@ -479,6 +496,8 @@ log:
   remember_me: Zapamiętaj mnie
 charging: Ładowanie
 maybe: Może
+requested: Zgłoszona
+declined: Odrzucona
 members: Członkowie
 mileage:
   per:

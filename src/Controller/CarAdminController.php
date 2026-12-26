@@ -161,6 +161,7 @@ class CarAdminController extends AbstractController
         $form = $this->createForm(CarFormType::class, $car, [
             'mileage_disabled'  => $mileageDisabled,
             'currency_disabled' => $currencyDisabled,
+            'approval_editable' => $car->isAdminUser($this->getUser()),
         ]);
 
         $form->handleRequest($request);

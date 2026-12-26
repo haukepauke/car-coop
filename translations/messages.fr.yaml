@@ -226,7 +226,24 @@ booking:
   updated: Réservation mise à jour.
   deleted: Réservation supprimée.
   delete_not_allowed: Vous ne pouvez supprimer que vos propres réservations.
+  request:
+    title: 'Demandes de réservation'
+    mine: 'Vos demandes'
+    none: 'Aucune demande en attente.'
+    approve: 'Approuver'
+    decline: 'Refuser'
+    note: 'Motif (facultatif)'
+    waiting: 'En attente d''approbation'
+    approved_label: 'Approuvée'
+    declined_label: 'Refusée'
+    declined_note: 'Refusée : %note%'
+    approved: 'Demande approuvée.'
+    declined: 'Demande refusée.'
+    by: 'par %user%'
 car:
+  booking_approval:
+    label: 'Les nouvelles réservations doivent être approuvées par un administrateur'
+    help: 'Les réservations des membres commencent comme des demandes; un administrateur les approuve ou les refuse. Une période demandée ne peut pas l''être deux fois. Les administrateurs réservent sans approbation.'
   blackout:
     link: 'Indisponible'
     title: 'Indisponible'
@@ -479,6 +496,8 @@ log:
   remember_me: Se souvenir de moi
 charging: Recharge
 maybe: Peut-être
+requested: Demandée
+declined: Refusée
 members: Membres
 mileage:
   per:

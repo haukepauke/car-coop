@@ -226,7 +226,24 @@ booking:
   updated: Boeking bijgewerkt.
   deleted: Boeking verwijderd.
   delete_not_allowed: Je kunt alleen je eigen boekingen verwijderen.
+  request:
+    title: 'Boekingsaanvragen'
+    mine: 'Jouw aanvragen'
+    none: 'Geen openstaande aanvragen.'
+    approve: 'Goedkeuren'
+    decline: 'Afwijzen'
+    note: 'Reden (optioneel)'
+    waiting: 'Wacht op goedkeuring'
+    approved_label: 'Goedgekeurd'
+    declined_label: 'Afgewezen'
+    declined_note: 'Afgewezen: %note%'
+    approved: 'Aanvraag goedgekeurd.'
+    declined: 'Aanvraag afgewezen.'
+    by: 'door %user%'
 car:
+  booking_approval:
+    label: 'Nieuwe boekingen moeten door een beheerder worden goedgekeurd'
+    help: 'Boekingen van leden beginnen als aanvragen; een beheerder keurt ze goed of af. Een aangevraagde periode kan niet twee keer worden aangevraagd. Beheerders boeken zonder goedkeuring.'
   blackout:
     link: 'Niet beschikbaar'
     title: 'Niet beschikbaar'
@@ -479,6 +496,8 @@ log:
   remember_me: Onthoud mij
 charging: Opladen
 maybe: Misschien
+requested: Aangevraagd
+declined: Afgewezen
 members: Leden
 mileage:
   per:

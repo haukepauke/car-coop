@@ -5,6 +5,7 @@ trip:
   date.before_previous: De startdatum mag niet vóór de einddatum van de vorige rit liggen ({{ prevTripEndDate }}).
 booking:
   not_available: 'De auto is dan niet beschikbaar{{ reason }}.'
+  slot_taken: 'Die periode is al aangevraagd of geboekt.'
   not_in_past: Boekingen kunnen niet in het verleden worden gemaakt.
   end_before_start: De einddatum moet na de startdatum van de boeking liggen.
 payment:

@@ -110,6 +110,23 @@ class Car
     #[ORM\OneToOne(mappedBy: 'car', targetEntity: CarHandbook::class, orphanRemoval: true)]
     private ?CarHandbook $handbook = null;
 
+    /** "New bookings need an admin's approval": members' bookings start as 'requested'. Off by default. */
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    #[Groups(['car:read'])]
+    private bool $bookingApproval = false;
+
+    public function isBookingApproval(): bool
+    {
+        return $this->bookingApproval;
+    }
+
+    public function setBookingApproval(bool $bookingApproval): self
+    {
+        $this->bookingApproval = $bookingApproval;
+
+        return $this;
+    }
+
     #[ORM\Column(type: 'date_immutable', nullable: true)]
     private ?\DateTimeImmutable $lastActivityDate = null;
 

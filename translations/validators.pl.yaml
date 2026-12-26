@@ -5,6 +5,7 @@ trip:
   date.before_previous: Data rozpoczęcia nie może być wcześniejsza niż data zakończenia poprzedniego przejazdu ({{ prevTripEndDate }}).
 booking:
   not_available: 'Auto jest wtedy niedostępne{{ reason }}.'
+  slot_taken: 'Ten termin jest już zgłoszony lub zarezerwowany.'
   not_in_past: Rezerwacji nie można dokonać w przeszłości.
   end_before_start: Data zakończenia musi być późniejsza niż data rozpoczęcia rezerwacji.
 payment:

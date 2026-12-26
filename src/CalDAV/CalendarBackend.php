@@ -8,6 +8,7 @@ use App\Message\Event\BookingDeletedEvent;
 use App\Message\Event\BookingUpdatedEvent;
 use App\Repository\BookingRepository;
 use App\Service\BookingAvailability;
+use App\Service\BookingService;
 use App\Repository\CarRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,6 +28,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         private readonly EntityManagerInterface $em,
         private readonly BookingRepository $bookingRepository,
         private readonly BookingAvailability $availability,
+        private readonly BookingService $bookingService,
         private readonly CarRepository $carRepository,
         private readonly UserRepository $userRepository,
         private readonly AuthBackend $authBackend,
@@ -87,7 +89,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
 
     public function getCalendarObjects($calendarId)
     {
-        $bookings = $this->bookingRepository->findBy(['car' => $calendarId], ['startDate' => 'ASC']);
+        $bookings = $this->bookingRepository->findBy(['car' => $calendarId, 'status' => ['fixed', 'maybe', 'requested']], ['startDate' => 'ASC']);
 
         return array_values(array_filter(
             array_map(fn(Booking $b) => $this->bookingToObjectInfo($b), $bookings)
@@ -102,7 +104,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         }
 
         $booking = $this->bookingRepository->find($id);
-        if (!$booking || $booking->getCar()->getId() !== (int) $calendarId) {
+        if (!$booking || $booking->getCar()->getId() !== (int) $calendarId || 'declined' === $booking->getStatus()) {
             return false;
         }
 
@@ -144,7 +146,9 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $booking->setStatus('fixed');
 
         $this->applyVEventToBooking($booking, $vevent);
+        $this->bookingService->applyApprovalRule($booking);
         $this->assertNotInBlackout($booking, $currentUser);
+        $this->assertSlotFree($booking, $currentUser);
 
         $this->em->persist($booking);
         $this->em->flush();
@@ -159,6 +163,14 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
     {
         if (null !== $this->availability->blockingBlackout($actor, $booking->getCar(), $booking->getStartDate(), $booking->getEndDate(), $previous)) {
             throw new Forbidden('The car is not available then.');
+        }
+    }
+
+    /** Owner approval: a requested or approved booking occupies its slot (same rule as the web form and the API). */
+    private function assertSlotFree(Booking $booking, \App\Entity\User $actor): void
+    {
+        if (null !== $this->availability->blockingBooking($actor, $booking->getCar(), $booking->getStartDate(), $booking->getEndDate(), $booking)) {
+            throw new Forbidden('That time is already requested or booked.');
         }
     }
 
@@ -179,8 +191,11 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $oldStart = $booking->getStartDate();
         $oldEnd = $booking->getEndDate();
         $vcalendar = Reader::read($calendarData);
+        $booking->setEditor($currentUser);
         $this->applyVEventToBooking($booking, $vcalendar->VEVENT);
+        $this->bookingService->applyApprovalRule($booking);
         $this->assertNotInBlackout($booking, $currentUser, [$oldStart, $oldEnd]);
+        $this->assertSlotFree($booking, $currentUser);
 
         $this->em->flush();
 
@@ -277,7 +292,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
 
         $vevent->add('UID', 'booking-' . $booking->getId() . '@car-coop');
         $vevent->add('SUMMARY', $booking->getTitle() ?? '(' . $booking->getUser()?->getName() . ')');
-        $vevent->add('STATUS', $booking->getStatus() === 'maybe' ? 'TENTATIVE' : 'CONFIRMED');
+        $vevent->add('STATUS', in_array($booking->getStatus(), ['maybe', 'requested'], true) ? 'TENTATIVE' : 'CONFIRMED');
 
         if (!$booking->getStartDate() || !$booking->getEndDate()) {
             return '';

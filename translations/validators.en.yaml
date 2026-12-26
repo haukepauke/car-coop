@@ -5,6 +5,7 @@ trip:
   date.before_previous: Start date cannot be before the end date of the previous trip ({{ prevTripEndDate }}).
 booking:
   not_available: 'The car is not available then{{ reason }}.'
+  slot_taken: 'That time is already requested or booked.'
   not_in_past: Bookings cannot be made for the past.
   end_before_start: End date must be after the start date of the booking.
 payment:

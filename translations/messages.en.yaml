@@ -227,7 +227,24 @@ booking:
   updated: Booking updated.
   deleted: Booking deleted.
   delete_not_allowed: You can only delete your own bookings.
+  request:
+    title: 'Booking requests'
+    mine: 'Your requests'
+    none: 'No open requests.'
+    approve: 'Approve'
+    decline: 'Decline'
+    note: 'Reason (optional)'
+    waiting: 'Waiting for approval'
+    approved_label: 'Approved'
+    declined_label: 'Declined'
+    declined_note: 'Declined: %note%'
+    approved: 'Request approved.'
+    declined: 'Request declined.'
+    by: 'by %user%'
 car:
+  booking_approval:
+    label: 'New bookings need an admin''s approval'
+    help: 'Members'' bookings start as requests; an admin approves or declines them. A requested time cannot be requested twice. Admins book without approval.'
   blackout:
     link: 'Not available'
     title: 'Not available'
@@ -480,6 +497,8 @@ log:
   remember_me: Remember me
 charging: Charging
 maybe: Maybe
+requested: Requested
+declined: Declined
 members: Members
 mileage:
   per:

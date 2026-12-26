@@ -236,7 +236,24 @@ booking:
   updated: Buchung aktualisiert.
   deleted: Buchung gelöscht.
   delete_not_allowed: Du kannst nur deine eigenen Buchungen löschen.
+  request:
+    title: 'Buchungsanfragen'
+    mine: 'Deine Anfragen'
+    none: 'Keine offenen Anfragen.'
+    approve: 'Genehmigen'
+    decline: 'Ablehnen'
+    note: 'Grund (optional)'
+    waiting: 'Wartet auf Genehmigung'
+    approved_label: 'Genehmigt'
+    declined_label: 'Abgelehnt'
+    declined_note: 'Abgelehnt: %note%'
+    approved: 'Anfrage genehmigt.'
+    declined: 'Anfrage abgelehnt.'
+    by: 'von %user%'
 car:
+  booking_approval:
+    label: 'Neue Buchungen müssen von einem Admin genehmigt werden'
+    help: 'Buchungen von Mitgliedern beginnen als Anfragen; ein Admin genehmigt oder lehnt sie ab. Ein angefragter Zeitraum kann nicht doppelt angefragt werden. Admins buchen ohne Genehmigung.'
   blackout:
     link: 'Nicht verfügbar'
     title: 'Nicht verfügbar'
@@ -488,6 +505,8 @@ log:
   forgot_password: Passwort vergessen?
   remember_me: Angemeldet bleiben
 maybe: Vielleicht
+requested: Angefragt
+declined: Abgelehnt
 charging: Laden
 members: Mitglieder
 mileage:

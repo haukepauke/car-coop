@@ -226,7 +226,24 @@ booking:
   updated: Reserva actualizada.
   deleted: Reserva eliminada.
   delete_not_allowed: Solo puedes eliminar tus propias reservas.
+  request:
+    title: 'Solicitudes de reserva'
+    mine: 'Tus solicitudes'
+    none: 'No hay solicitudes abiertas.'
+    approve: 'Aprobar'
+    decline: 'Rechazar'
+    note: 'Motivo (opcional)'
+    waiting: 'Pendiente de aprobación'
+    approved_label: 'Aprobada'
+    declined_label: 'Rechazada'
+    declined_note: 'Rechazada: %note%'
+    approved: 'Solicitud aprobada.'
+    declined: 'Solicitud rechazada.'
+    by: 'por %user%'
 car:
+  booking_approval:
+    label: 'Las nuevas reservas necesitan la aprobación de un administrador'
+    help: 'Las reservas de los miembros empiezan como solicitudes; un administrador las aprueba o rechaza. Un horario solicitado no se puede solicitar dos veces. Los administradores reservan sin aprobación.'
   blackout:
     link: 'No disponible'
     title: 'No disponible'
@@ -479,6 +496,8 @@ log:
   remember_me: Recuérdame
 charging: Carga
 maybe: Tal vez
+requested: Solicitada
+declined: Rechazada
 members: Miembros
 mileage:
   per:
