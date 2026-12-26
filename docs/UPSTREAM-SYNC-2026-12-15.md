@@ -67,16 +67,20 @@ Already handled, so not on the list: PR 102 (importmap), fb3347f (UserChecker), 
 
 Upstream is `haukepauke/car-coop`; all PRs come from JP's account. Everything goes through GitHub, security fixes included (maintainers' word, 2026-12-15).
 
-| Fork change | Kind | Upstream | Status |
+| Fork change | Kind | Upstream | Status (2026-12-26) |
 |---|---|---|---|
-| 7299a3e locale option (`APP_FORMAT_LOCALE`) | feature | PR 103 | open |
-| 4bc38f3 expense total uses the car's currency | fix | PR 104 (also inside 103) | open |
-| login throttling, `6d5ebdc` symfony/rate-limiter | security hardening | PR 106 | open |
-| mail-route rate limit (sign-up, resend, reset) | security hardening | PR 107 (stacked on 106) | open |
-| blackout dates | feature | PR 109, proposal issue 108 | open |
-| 623d57f API login test for `UserChecker` | test only | PR 110 (the checker itself is upstream's fb3347f) | open |
+| 7299a3e locale option (`APP_FORMAT_LOCALE`) | feature | PR 103 | **merged** 12-26 (v.1.4.0) |
+| 4bc38f3 expense total uses the car's currency | fix | PR 104 | **merged** |
+| login throttling, `6d5ebdc` symfony/rate-limiter | security hardening | PR 106 | **merged** |
+| mail-route rate limit (sign-up, resend, reset) | security hardening | PR 107 | **merged** 12-26 with the maintainer's review fixes |
+| blackout dates | feature | PR 109, proposal issue 108 | **merged** 12-26 with the review fixes |
+| 623d57f API login test for `UserChecker` | test only | PR 110 | **merged** |
+| year-end upcoming-bookings list (fork PR 24) | fix | none | closed: upstream fixed it itself (144c9d7) |
+| owner approval of bookings (fork PR 28) | feature | issue 108 comment 12-26 (offered, no reply) | fork only; PR upstream if the maintainer wants it |
+| only a car's admins may edit the car | security | PR 118 | open |
+| leihbase dark mode | feature (other project) | leihbase/leihbase PR 98 | open |
 | `TRUSTED_PROXIES` config | hosted-deploy config | not upstreamed: ask first (no upstream consumer) | none |
 | terms/privacy, seed command, `APP_REGISTRATION_OPEN`, `APP_BOOKINGS_ENABLED`, 551a195 and the other brand commits | TechPorch/hosted-instance | not upstreamed by design (brand) or ask first (switches, seed) | none |
 | footer strip (#13) | TechPorch brand CSS | not upstreamed (brand) | n/a |
 
-Recheck all open upstream PRs Fri 2026-12-18.
+Recheck open upstream items (108, 118, leihbase 98) when the maintainer next answers; the fork is synced to upstream v.1.4.0 (fork PR 29).
