@@ -215,4 +215,37 @@ final class BookingApprovalChannelsScenarioTest extends ScenarioTestCase
         $groups = $attrs ? $attrs[0]->getArguments()[0] : [];
         self::assertNotContains('booking:read', (array) $groups);
     }
+
+    public function testCreatorCanSwitchApprovalOnWhenAddingACar(): void
+    {
+        $user = $this->createUser('creator@test.local', name: 'Creator');
+        $this->client->loginUser($user);
+        $crawler = $this->client->request('GET', '/admin/car/new');
+        $form = $crawler->filterXPath('//form')->form([
+            'car_form[name]' => 'Approved Car',
+            'car_form[licensePlate]' => 'B-AP-1',
+            'car_form[mileage]' => 1000,
+            'car_form[milageUnit]' => 'km',
+            'car_form[currency]' => 'EUR',
+            'car_form[make]' => 'Kombi',
+            'car_form[vendor]' => 'Coop',
+            'car_form[fuelType]' => 'hybrid',
+        ]);
+        $form['car_form[bookingApproval]']->tick();
+        $this->client->submit($form);
+
+        $this->em()->clear();
+        self::assertTrue($this->em()->getRepository(Car::class)->findOneBy(['name' => 'Approved Car'])->isBookingApproval());
+    }
+
+    public function testDecisionRoutesRefuseGet(): void
+    {
+        [$owner, $member, $car] = $this->approvalCar();
+        $b = $this->booking($car, $member, 'requested', '+30 days 00:00:00', '+30 days 23:59:59');
+        $this->client->loginUser($owner);
+        foreach (['approve', 'decline'] as $action) {
+            $this->client->request('GET', '/admin/booking/'.$b->getId().'/'.$action);
+            self::assertResponseStatusCodeSame(405);
+        }
+    }
 }

@@ -35,7 +35,7 @@ class CarAdminController extends AbstractController
     {
         $isFirstCar = empty($this->getUser()->getCars());
 
-        $form = $this->createForm(CarFormType::class, null, ['show_fuel_consumption' => false]);
+        $form = $this->createForm(CarFormType::class, null, ['show_fuel_consumption' => false, 'approval_editable' => true]);
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
