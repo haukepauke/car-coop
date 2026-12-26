@@ -216,11 +216,15 @@ final class MailRouteRateLimitScenarioTest extends ScenarioTestCase
             self::markTestSkipped('Needs MariaDB/MySQL: its utf8mb4_unicode_ci collation matches spellings that SQLite keeps apart.');
         }
         $stored = "Collation-{$this->run}@test.local";
-        $this->createUser($stored, verified: false);
+        $user = $this->createUser($stored, verified: false);
+        // Case and padding alone would also pass if the limiter used the typed address.
+        // The database matches this accent, while strtolower(trim(...)) preserves it.
+        $accented = "Cóllation-{$this->run}@test.local";
+        self::assertSame($user, $this->em()->getRepository(User::class)->findOneBy(['email' => $accented]));
         $token = $this->resendToken();
 
         $sent = 0;
-        foreach ([$stored, strtoupper($stored), strtolower($stored), $stored . ' ', ucfirst(strtolower($stored))] as $spelling) {
+        foreach ([$stored, strtoupper($stored), strtolower($stored), $stored . ' ', $accented] as $spelling) {
             $this->client->request('POST', '/register/resend-verification', ['email' => $spelling, '_token' => $token]);
             $sent += count(self::getMailerMessages());
         }

@@ -31,7 +31,8 @@ test.describe('car handbook', () => {
     await page.locator('a[href*="/handbook"]').first().click();
     await expect(page).toHaveURL(/\/admin\/car\/\d+\/handbook(?:\/edit)?$/);
 
-    if (!page.url().endsWith('/edit')) {
+    // The first handbook opens its editor directly on the show route.
+    if (!(await page.locator('#car_handbook_form_content').isVisible())) {
       await page.getByRole('link', { name: 'Edit' }).click();
       await expect(page).toHaveURL(/\/admin\/car\/\d+\/handbook\/edit$/);
     }

@@ -238,7 +238,7 @@ car:
     added: 'Periodo añadido.'
     removed: 'Periodo eliminado.'
     clashes: '%count% reserva existente coincide con este periodo. Se mantiene; habladlo con el miembro.|%count% reservas existentes coinciden con este periodo. Se mantienen; habladlo con los miembros.'
-    clash_hint: 'Al guardar se indica cuántas reservas existentes coinciden; no se modifican.'
+    clash_hint: 'Al guardar, verás si alguna reserva existente se solapa con este período. Las reservas no se modificarán.'
     form:
       start: 'Desde'
       end: 'Hasta (incluido)'

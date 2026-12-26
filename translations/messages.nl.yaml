@@ -238,7 +238,7 @@ car:
     added: 'Periode toegevoegd.'
     removed: 'Periode verwijderd.'
     clashes: '%count% bestaande boeking overlapt deze periode. Die blijft staan; overleg met het lid.|%count% bestaande boekingen overlappen deze periode. Die blijven staan; overleg met de leden.'
-    clash_hint: 'Bij opslaan zie je hoeveel bestaande boekingen overlappen; ze worden niet gewijzigd.'
+    clash_hint: 'Bij het opslaan zie je of bestaande boekingen deze periode overlappen. De boekingen zelf worden niet gewijzigd.'
     form:
       start: 'Van'
       end: 'Tot (inclusief)'

@@ -238,7 +238,7 @@ car:
     added: 'Période ajoutée.'
     removed: 'Période supprimée.'
     clashes: '%count% réservation existante chevauche cette période. Elle reste ; voyez avec le membre.|%count% réservations existantes chevauchent cette période. Elles restent ; voyez avec les membres.'
-    clash_hint: 'L''enregistrement indique combien de réservations existantes se chevauchent ; elles ne sont pas modifiées.'
+    clash_hint: 'Lors de l’enregistrement, vous verrez si des réservations existantes chevauchent cette période. Les réservations ne seront pas modifiées.'
     form:
       start: 'Du'
       end: 'Au (inclus)'

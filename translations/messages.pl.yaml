@@ -238,7 +238,7 @@ car:
     added: 'Okres dodany.'
     removed: 'Okres usunięty.'
     clashes: '%count% istniejąca rezerwacja pokrywa się z tym okresem. Zostaje; ustal z członkiem.|%count% istniejące rezerwacje pokrywają się z tym okresem. Zostają; ustal z członkami.'
-    clash_hint: 'Zapis pokaże, ile istniejących rezerwacji się pokrywa; nie są zmieniane.'
+    clash_hint: 'Po zapisaniu zobaczysz, czy istniejące rezerwacje pokrywają się z tym okresem. Same rezerwacje pozostaną bez zmian.'
     form:
       start: 'Od'
       end: 'Do (włącznie)'

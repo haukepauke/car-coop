@@ -248,7 +248,7 @@ car:
     added: 'Zeitraum hinzugefügt.'
     removed: 'Zeitraum entfernt.'
     clashes: '%count% bestehende Buchung überschneidet sich mit diesem Zeitraum. Sie bleibt bestehen; klärt es mit dem Mitglied.|%count% bestehende Buchungen überschneiden sich mit diesem Zeitraum. Sie bleiben bestehen; klärt es mit den Mitgliedern.'
-    clash_hint: 'Beim Speichern wird angezeigt, wie viele bestehende Buchungen sich überschneiden; sie werden nicht geändert.'
+    clash_hint: 'Beim Speichern wird angezeigt, ob bestehende Buchungen sich mit dem Zeitraum überschneiden. Die Buchungen selbst werden nicht geändert.'
     form:
       start: 'Von'
       end: 'Bis (einschließlich)'
