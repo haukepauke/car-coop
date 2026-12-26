@@ -821,4 +821,3 @@ activity:
   settings_updated: "Paramètres du véhicule modifiés"
   hint_cars: "Seule la dernière modification est affichée. La date et le type sont masqués pour les groupes de moins de trois membres actifs et vérifiés."
   hint_users: "Seule la période approximative d’utilisation des comptes activés est affichée. Une absence de données ne signifie pas une absence d’activité."
-  notice: "Nous conservons votre dernier jour d’utilisation ainsi que le jour et le type de la dernière modification par véhicule. Les administrateurs du serveur voient votre période approximative d’activité. À partir de trois membres actifs et vérifiés, ils voient aussi la date et le type de la dernière modification du véhicule, sans auteur ni contenu."

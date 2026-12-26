@@ -821,4 +821,3 @@ activity:
   settings_updated: "Configuración del vehículo modificada"
   hint_cars: "Solo se muestra el último cambio. La fecha y el tipo se ocultan en grupos con menos de tres miembros activos y verificados."
   hint_users: "Solo se muestra el período aproximado de uso de las cuentas habilitadas. La falta de datos no implica inactividad."
-  notice: "Guardamos el último día que usaste la aplicación y el día y tipo del último cambio por vehículo. Los administradores del servidor ven tu período aproximado de actividad. En grupos de al menos tres miembros activos y verificados también ven la fecha y el tipo del último cambio del vehículo, sin autor ni detalles."

@@ -821,4 +821,3 @@ activity:
   settings_updated: "Auto-instellingen gewijzigd"
   hint_cars: "Alleen de laatste wijziging wordt getoond. Bij minder dan drie actieve, geverifieerde leden blijven de datum en het type verborgen."
   hint_users: "Voor ingeschakelde accounts wordt alleen de globale gebruiksperiode getoond. Ontbrekende gegevens wijzen niet op inactiviteit."
-  notice: "We bewaren de laatste dag waarop je de app gebruikte en per auto de dag en het type van de laatste wijziging. Serverbeheerders zien globaal wanneer je actief was. Vanaf drie actieve, geverifieerde leden zien ze ook de datum en het type van de laatste wijziging aan de auto, zonder auteur of inhoud."

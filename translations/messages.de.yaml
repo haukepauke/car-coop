@@ -831,4 +831,3 @@ activity:
   settings_updated: "Fahrzeugeinstellungen geändert"
   hint_cars: "Nur die letzte Änderung wird angezeigt. Bei weniger als drei aktiven, bestätigten Mitgliedern bleiben Datum und Art der Änderung verborgen."
   hint_users: "Für freigeschaltete Konten wird nur der ungefähre Nutzungszeitraum angezeigt. Fehlende Daten bedeuten keine Inaktivität."
-  notice: "Wir speichern den Tag deiner letzten Nutzung sowie pro Fahrzeug den Tag und die Art der letzten Änderung. Serveradmins sehen deinen ungefähren Nutzungszeitraum. Ab drei aktiven, bestätigten Mitgliedern sehen sie auch Datum und Art der letzten Fahrzeugänderung, ohne Namen oder Inhalte."

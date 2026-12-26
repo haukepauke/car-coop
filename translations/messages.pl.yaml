@@ -821,4 +821,3 @@ activity:
   settings_updated: "Zmieniono ustawienia samochodu"
   hint_cars: "Widoczna jest tylko ostatnia zmiana. Data i rodzaj zmiany są ukryte w grupach liczących mniej niż trzech aktywnych, zweryfikowanych członków."
   hint_users: "Dla włączonych kont wyświetlany jest tylko przybliżony okres użytkowania. Brak danych nie oznacza braku aktywności."
-  notice: "Zapisujemy ostatni dzień korzystania z aplikacji oraz dzień i rodzaj ostatniej zmiany dla każdego samochodu. Administratorzy serwera widzą przybliżony okres Twojej aktywności. W grupach z co najmniej trzema aktywnymi, zweryfikowanymi członkami widzą też datę i rodzaj ostatniej zmiany dotyczącej samochodu, bez autora i szczegółów."
