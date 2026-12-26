@@ -277,10 +277,10 @@ car:
       hint: "Po dokonaniu tych płatności zarejestruj je w sekcji Płatności, aby salda zostały zaktualizowane."
     price:
       title: "Korekta ceny za %unit%"
-      actual: "Rzeczywisty koszt za %unit% na podstawie wszystkich zarejestrowanych wydatków i przejazdów: %actual% €/%unit%"
+      actual: "Rzeczywisty koszt za %unit% na podstawie wszystkich zarejestrowanych wydatków i przejazdów: %actual%/%unit%"
       balanced: "Cena za %unit% wydaje się dobrze skalibrowana — korekta nie jest potrzebna (nierównowaga < 5% całkowitych wydatków)."
-      increase: "Stawka grupy %group% wynosi obecnie %current% €/%unit% i powinna wzrosnąć do około %suggested% €/%unit% (%percent%%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
-      decrease: "Stawka grupy %group% wynosi obecnie %current% €/%unit% i powinna spaść do około %suggested% €/%unit% (%percent%%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
+      increase: "Stawka grupy %group% wynosi obecnie %current%/%unit% i powinna wzrosnąć do około %suggested%/%unit% (%percent%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
+      decrease: "Stawka grupy %group% wynosi obecnie %current%/%unit% i powinna spaść do około %suggested%/%unit% (%percent%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
       current_rates: Aktualne stawki dla grup użytkowników (sugerowana nowa stawka pogrubiona)
       accept_all: Zaakceptuj wszystkie proponowane ceny
       accepted: Cena za jednostkę zaktualizowana pomyślnie.

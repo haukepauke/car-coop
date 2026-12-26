@@ -13,6 +13,7 @@ class CarPdfExportService
     public function __construct(
         private readonly Environment $twig,
         private readonly LocaleSwitcher $localeSwitcher,
+        private readonly LocaleFormatter $localeFormatter,
     ) {
     }
 
@@ -44,7 +45,7 @@ class CarPdfExportService
             'expenses'               => $expenses,
             'payments'               => $payments,
             'bookings'               => $bookings,
-            'exportDate'             => $now->format('d.m.Y H:i'),
+            'exportDate'             => $this->localeFormatter->formatDateTime($now),
             'distanceTravelled'      => $car->getDistanceTravelled($firstDayOfYear, $lastDayOfYear),
             'moneySpent'             => $car->getMoneySpent($firstDayOfYear, $lastDayOfYear),
             'moneySpentFuel'         => $car->getMoneySpent($firstDayOfYear, $lastDayOfYear, 'fuel'),

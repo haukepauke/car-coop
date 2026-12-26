@@ -11,11 +11,11 @@
 <table class="data-table" style="margin:16px 0;">
     <tr>
         <th>{{ 'date.start'|trans }}:</th>
-        <td>{{ trip.startDate|format_datetime(locale=locale) }}</td>
+        <td>{{ trip.startDate|format_datetime(locale=format_locale(locale)) }}</td>
     </tr>
     <tr>
         <th>{{ 'date.end'|trans }}:</th>
-        <td>{{ trip.endDate|format_datetime(locale=locale) }}</td>
+        <td>{{ trip.endDate|format_datetime(locale=format_locale(locale)) }}</td>
     </tr>
     {% if trip.comment %}
     <tr>

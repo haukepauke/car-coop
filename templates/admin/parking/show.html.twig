@@ -16,7 +16,7 @@
 
     {% if location %}
     <p class="text-muted">
-        {{ 'parking.recorded_at'|trans }} {{ location.createdAt|format_datetime('medium', 'short', locale=app.user.locale) }} {{ 'parking.recorded_by'|trans }} {{ location.user.name }}
+        {{ 'parking.recorded_at'|trans }} {{ location.createdAt|format_datetime('medium', 'short', locale=format_locale(app.user.locale)) }} {{ 'parking.recorded_by'|trans }} {{ location.user.name }}
     </p>
     {% endif %}
 

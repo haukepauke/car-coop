@@ -287,10 +287,10 @@ car:
       hint: "Nachdem diese Zahlungen geleistet wurden, bitte unter Zahlungen eintragen, damit die Salden aktualisiert werden."
     price:
       title: "Preisanpassung pro %unit%"
-      actual: "Tatsächliche Kosten pro %unit% auf Basis aller erfassten Ausgaben und Fahrten: %actual% €/%unit%"
+      actual: "Tatsächliche Kosten pro %unit% auf Basis aller erfassten Ausgaben und Fahrten: %actual%/%unit%"
       balanced: "Der Preis pro %unit% scheint gut kalibriert – keine Anpassung nötig (Ungleichgewicht < 5% der Gesamtausgaben)."
-      increase: "Der Preis der Gruppe %group% liegt derzeit bei %current% €/%unit% und sollte auf etwa %suggested% €/%unit% angehoben werden (%percent%%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
-      decrease: "Der Preis der Gruppe %group% liegt derzeit bei %current% €/%unit% und sollte auf etwa %suggested% €/%unit% gesenkt werden (%percent%%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
+      increase: "Der Preis der Gruppe %group% liegt derzeit bei %current%/%unit% und sollte auf etwa %suggested%/%unit% angehoben werden (%percent%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
+      decrease: "Der Preis der Gruppe %group% liegt derzeit bei %current%/%unit% und sollte auf etwa %suggested%/%unit% gesenkt werden (%percent%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
       current_rates: Aktuelle Preise pro Benutzergruppe (empfohlener neuer Preis fett)
       accept_all: Alle vorgeschlagenen Preise übernehmen
       accepted: Preis pro Einheit erfolgreich aktualisiert.

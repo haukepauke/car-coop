@@ -9,9 +9,9 @@
             <h6 class="card-subtitle mb-2 text-muted">{{ 'trips.split.first_trip'|trans }}</h6>
             <dl class="row mb-0">
                 <dt class="col-sm-5">{{ 'date.start'|trans }}</dt>
-                <dd class="col-sm-7">{{ trip.startDate|date('d.m.Y') }}</dd>
+                <dd class="col-sm-7">{{ trip.startDate|app_date }}</dd>
                 <dt class="col-sm-5">{{ 'date.end'|trans }}</dt>
-                <dd class="col-sm-7">{{ trip.endDate ? trip.endDate|date('d.m.Y') : '-' }}</dd>
+                <dd class="col-sm-7">{{ trip.endDate ? trip.endDate|app_date : '-' }}</dd>
                 <dt class="col-sm-5">{{ 'start'|trans }} {{ car.milageUnit }}</dt>
                 <dd class="col-sm-7">{{ trip.startMileage|number_format(0, ',', '.') }}</dd>
                 <dt class="col-sm-5">{{ 'end'|trans }} {{ car.milageUnit }}</dt>

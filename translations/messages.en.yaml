@@ -278,10 +278,10 @@ car:
       hint: "After these payments are made, record them under Payments so the balances are updated."
     price:
       title: "Price per %unit% adjustment"
-      actual: "Actual cost per %unit% based on all recorded expenses and trips: %actual% €/%unit%"
+      actual: "Actual cost per %unit% based on all recorded expenses and trips: %actual%/%unit%"
       balanced: "The price per %unit% appears well calibrated — no adjustment needed (imbalance < 5% of total expenses)."
-      increase: "The %group% rate is currently %current% €/%unit% and should be raised to about %suggested% €/%unit% (%percent%%%). The combined balance of regular driver groups is %balance%."
-      decrease: "The %group% rate is currently %current% €/%unit% and should be lowered to about %suggested% €/%unit% (%percent%%%). The combined balance of regular driver groups is %balance%."
+      increase: "The %group% rate is currently %current%/%unit% and should be raised to about %suggested%/%unit% (%percent%%). The combined balance of regular driver groups is %balance%."
+      decrease: "The %group% rate is currently %current%/%unit% and should be lowered to about %suggested%/%unit% (%percent%%). The combined balance of regular driver groups is %balance%."
       current_rates: Current rates per user group (suggested new rate in bold)
       accept_all: Accept all proposed price changes
       accepted: Price per unit updated successfully.

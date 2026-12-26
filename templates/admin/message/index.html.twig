@@ -55,7 +55,7 @@
                         <i class="fa-solid fa-robot"></i> {{ 'messageboard.system'|trans }}
                     {% endif %}
                 </strong>
-                <small class="text-muted">{{ message.createdAt|format_datetime('medium', 'short', locale=app.user.locale) }}</small>
+                <small class="text-muted">{{ message.createdAt|format_datetime('medium', 'short', locale=format_locale(app.user.locale)) }}</small>
             </div>
             {% if not message.isBroadcast %}
             <div class="d-flex gap-2">

@@ -12,11 +12,11 @@
     </tr>
     <tr>
         <th>{{ 'date.start'|trans }}:</th>
-        <td>{{ booking.startDate|format_datetime(locale=locale) }}</td>
+        <td>{{ booking.startDate|format_datetime(locale=format_locale(locale)) }}</td>
     </tr>
     <tr>
         <th>{{ 'date.end'|trans }}:</th>
-        <td>{{ booking.endDate|format_datetime(locale=locale) }}</td>
+        <td>{{ booking.endDate|format_datetime(locale=format_locale(locale)) }}</td>
     </tr>
     <tr>
         <th>{{ 'status'|trans }}:</th>

@@ -32,7 +32,7 @@
                 <tr>
                     <td data-label="{{ 'user.user'|trans }}">{{ entry.user.name }}</td>
                     <td data-label="{{ 'money.balance'|trans }}" class="text-end fw-semibold {% if entry.balance > 0 %}text-success{% elseif entry.balance < 0 %}text-danger{% endif %}">
-                        {{ entry.balance|format_currency(car.currency, locale=app.user.locale) }}
+                        {{ entry.balance|app_money(car.currency, fallbackLocale=app.user.locale) }}
                     </td>
                 </tr>
                 {% endfor %}
@@ -41,7 +41,7 @@
                 <tr class="table-secondary">
                     <td><strong>{{ 'car.review.balances.total'|trans }}</strong></td>
                     <td class="text-end fw-semibold {% if totalBalance > 0 %}text-success{% elseif totalBalance < 0 %}text-danger{% endif %}">
-                        {{ totalBalance|format_currency(car.currency, locale=app.user.locale) }}
+                        {{ totalBalance|app_money(car.currency, fallbackLocale=app.user.locale) }}
                     </td>
                 </tr>
             </tfoot>
@@ -50,7 +50,7 @@
     <div class="mobile-table-total d-lg-none mb-3">
         <div class="mobile-table-total__label">{{ 'car.review.balances.total'|trans }}</div>
         <div class="mobile-table-total__value {% if totalBalance > 0 %}text-success{% elseif totalBalance < 0 %}text-danger{% endif %}">
-            {{ totalBalance|format_currency(car.currency, locale=app.user.locale) }}
+            {{ totalBalance|app_money(car.currency, fallbackLocale=app.user.locale) }}
         </div>
     </div>
 
@@ -69,7 +69,7 @@
                     <strong>{{ proposal.to.name }}</strong>
                 </span>
                 <span class="badge bg-primary rounded-pill fs-6">
-                    {{ proposal.amount|format_currency(car.currency, locale=app.user.locale) }}
+                    {{ proposal.amount|app_money(car.currency, fallbackLocale=app.user.locale) }}
                 </span>
             </li>
             {% endfor %}
@@ -80,32 +80,20 @@
     {# ── Price per unit adjustment ── #}
     <h5 class="mt-4">{{ 'car.review.price.title'|trans({'%unit%': car.milageUnit}) }}</h5>
     <p class="text-muted small">
-        {{ 'car.review.price.actual'|trans({'%actual%': actualCostPerUnit|number_format(3, '.', ','), '%unit%': car.milageUnit}) }}
+        {{ 'car.review.price.actual'|trans({'%actual%': actualCostPerUnit|app_money(car.currency, 3), '%unit%': car.milageUnit}) }}
     </p>
     {% if priceAdjustment is not null %}
-        {% if priceAdjustment.direction == 'increase' %}
+        {% set message = priceAdjustment.direction == 'increase' ? 'car.review.price.increase' : 'car.review.price.decrease' %}
         <div class="alert alert-warning">
-            {{ 'car.review.price.increase'|trans({
+            {{ message|trans({
                 '%group%': priceAdjustment.crewUserType.name,
-                '%current%': priceAdjustment.crewCurrent|number_format(2, '.', ','),
-                '%suggested%': priceAdjustment.crewSuggested|number_format(2, '.', ','),
-                '%percent%': priceAdjustment.adjustmentPercent|number_format(1, '.', ','),
-                '%balance%': priceAdjustment.regularBalanceTotal|format_currency(car.currency, locale=app.user.locale),
+                '%current%': priceAdjustment.crewCurrent|app_money(car.currency),
+                '%suggested%': priceAdjustment.crewSuggested|app_money(car.currency),
+                '%percent%': priceAdjustment.adjustmentPercent|abs|app_decimal(1),
+                '%balance%': priceAdjustment.regularBalanceTotal|app_money(car.currency, fallbackLocale=app.user.locale),
                 '%unit%': car.milageUnit
             }) }}
         </div>
-        {% else %}
-        <div class="alert alert-warning">
-            {{ 'car.review.price.decrease'|trans({
-                '%group%': priceAdjustment.crewUserType.name,
-                '%current%': priceAdjustment.crewCurrent|number_format(2, '.', ','),
-                '%suggested%': priceAdjustment.crewSuggested|number_format(2, '.', ','),
-                '%percent%': priceAdjustment.adjustmentPercent|abs|number_format(1, '.', ','),
-                '%balance%': priceAdjustment.regularBalanceTotal|format_currency(car.currency, locale=app.user.locale),
-                '%unit%': car.milageUnit
-            }) }}
-        </div>
-        {% endif %}
     {% else %}
         <p class="text-muted">{{ 'car.review.price.balanced'|trans({'%unit%': car.milageUnit}) }}</p>
     {% endif %}
@@ -118,10 +106,10 @@
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <span>{{ ut.name }}</span>
                 <span>
-                    {{ ut.pricePerUnit|number_format(2, '.', ',') }} {{ car.currencySymbol }}/{{ car.milageUnit }}
+                    {{ ut.pricePerUnit|app_money(car.currency) }}/{{ car.milageUnit }}
                     {% if entry is not null %}
                         &rarr;
-                        <strong>{{ entry.suggested|number_format(2, '.', ',') }} {{ car.currencySymbol }}/{{ car.milageUnit }}</strong>
+                        <strong>{{ entry.suggested|app_money(car.currency) }}/{{ car.milageUnit }}</strong>
                     {% endif %}
                 </span>
             </li>
