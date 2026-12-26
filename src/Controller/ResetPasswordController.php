@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Security\MailRouteLimiter;
 use App\Form\ChangePasswordFormType;
 use App\Form\ResetPasswordRequestFormType;
 use App\Service\RefreshTokenService;
@@ -42,6 +43,7 @@ class ResetPasswordController extends AbstractController
         private readonly RefreshTokenService $refreshTokenService,
         private readonly string $mailerFromEmail,
         private readonly string $mailerFromName,
+        private readonly MailRouteLimiter $mailLimiter,
     ) {
     }
 
@@ -62,7 +64,7 @@ class ResetPasswordController extends AbstractController
             /** @var string $email */
             $email = $form->get('email')->getData();
 
-            return $this->processSendingPasswordResetEmail($email, $request->getLocale(), $mailer, $translator);
+            return $this->processSendingPasswordResetEmail($request, $email, $request->getLocale(), $mailer, $translator);
         }
 
         $request->getSession()->set('reset_password_form_at', time());
@@ -163,15 +165,19 @@ class ResetPasswordController extends AbstractController
         return false;
     }
 
-    private function processSendingPasswordResetEmail(string $emailFormData, string $locale, MailerInterface $mailer, TranslatorInterface $translator): RedirectResponse
+    private function processSendingPasswordResetEmail(Request $request, string $emailFormData, string $locale, MailerInterface $mailer, TranslatorInterface $translator): RedirectResponse
     {
         $requestLocale = $this->normalizeLocale($locale);
         $user = $this->entityManager->getRepository(User::class)->findOneBy([
             'email' => $emailFormData,
         ]);
 
+        // Over the cap: send nothing, answer exactly as for an unknown address. Checked first so an
+        // existing and a missing address consume the same budget.
+        $allowed = $this->mailLimiter->accept($request, $emailFormData, MailRouteLimiter::RESET);
+
         // Do not reveal whether a user account was found or not.
-        if (!$user) {
+        if (!$allowed || !$user) {
             return $this->redirectToRoute('app_check_email', ['_locale' => $requestLocale]);
         }
 

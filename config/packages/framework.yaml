@@ -20,6 +20,26 @@ framework:
     php_errors:
         log: true
 
+    # Behind a reverse proxy set TRUSTED_PROXIES (comma list, or REMOTE_ADDR) so client IPs, and the
+    # per-IP limits below and in security.yaml, see the visitor and not the proxy. Unset = trust nobody.
+    # List ONLY the proxy's own address(es): never 0.0.0.0/0 or a whole private range, or any client
+    # can forge X-Forwarded-For and walk past the limits.
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']
+
+    # Routes that send mail to an address a stranger typed: sign-up, resend verification, password reset.
+    rate_limiter:
+        mail_ip:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+            lock_factory: null   # no symfony/lock: parallel workers can each accept before the count lands, so a burst may exceed a cap by about the number of simultaneous requests; it never blocks anyone
+        mail_address:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
+            lock_factory: null
+
     html_sanitizer:
         sanitizers:
             message:

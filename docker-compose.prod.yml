@@ -17,6 +17,7 @@ services:
     environment:
       APP_ENV: prod
       APP_SECRET: "${APP_SECRET}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
       DATABASE_URL: "mysql://${DB_USER:-carcoop}:${DB_PASSWORD}@db:3306/${DB_NAME:-carcoop}?serverVersion=10.4"
       MAILER_DSN: "${MAILER_DSN:-null://null}"
       MAILER_FROM_EMAIL: "${MAILER_FROM_EMAIL:-noreply@example.com}"
@@ -51,6 +52,7 @@ services:
     environment:
       APP_ENV: prod
       APP_SECRET: "${APP_SECRET}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
       DATABASE_URL: "mysql://${DB_USER:-carcoop}:${DB_PASSWORD}@db:3306/${DB_NAME:-carcoop}?serverVersion=10.4"
       MAILER_DSN: "${MAILER_DSN:-null://null}"
       MAILER_FROM_EMAIL: "${MAILER_FROM_EMAIL:-noreply@example.com}"
