@@ -7,7 +7,7 @@
     {% if estimatedCosts is not null %}
         <div class="alert alert-success mb-3">
             {{ 'trips.cost_calculator.result'|trans({
-                '%costs%': estimatedCosts|format_currency(car.currency, locale=app.user.locale)
+                '%costs%': estimatedCosts|app_money(car.currency, fallbackLocale=app.user.locale)
             }) }}
         </div>
         <div class="alert alert-info mb-3">

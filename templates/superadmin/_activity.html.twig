@@ -50,7 +50,7 @@
                                     <i class="fas fa-lock me-1" aria-hidden="true"></i>{{ 'activity.hidden'|trans }}
                                 </td>
                             {% else %}
-                                <td data-label="{{ 'activity.date'|trans }}">{{ row.date ? row.date|format_date('medium', timezone=false, locale=app.request.locale) : '—' }}</td>
+                                <td data-label="{{ 'activity.date'|trans }}">{{ row.date ? row.date|format_date('medium', timezone=false, locale=format_locale(app.request.locale)) : '—' }}</td>
                                 <td data-label="{{ 'activity.type'|trans }}">{{ row.type ? ('activity.' ~ row.type)|trans : '—' }}</td>
                             {% endif %}
                         {% endif %}

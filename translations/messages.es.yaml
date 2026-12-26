@@ -277,10 +277,10 @@ car:
       hint: "Una vez realizados estos pagos, regístralos en Pagos para que los saldos se actualicen."
     price:
       title: "Ajuste del precio por %unit%"
-      actual: "Coste real por %unit% basado en todos los gastos y trayectos registrados: %actual% €/%unit%"
+      actual: "Coste real por %unit% basado en todos los gastos y trayectos registrados: %actual%/%unit%"
       balanced: "El precio por %unit% parece bien calibrado — no se necesita ajuste (desequilibrio < 5% del total de gastos)."
-      increase: "La tarifa del grupo %group% es actualmente de %current% €/%unit% y debería subir a aproximadamente %suggested% €/%unit% (%percent%%%). El saldo combinado de los grupos de conductores habituales es %balance%."
-      decrease: "La tarifa del grupo %group% es actualmente de %current% €/%unit% y debería bajar a aproximadamente %suggested% €/%unit% (%percent%%%). El saldo combinado de los grupos de conductores habituales es %balance%."
+      increase: "La tarifa del grupo %group% es actualmente de %current%/%unit% y debería subir a aproximadamente %suggested%/%unit% (%percent%%). El saldo combinado de los grupos de conductores habituales es %balance%."
+      decrease: "La tarifa del grupo %group% es actualmente de %current%/%unit% y debería bajar a aproximadamente %suggested%/%unit% (%percent%%). El saldo combinado de los grupos de conductores habituales es %balance%."
       current_rates: Tarifas actuales por grupo de usuarios (nueva tarifa sugerida en negrita)
       accept_all: Aceptar todos los precios propuestos
       accepted: Precio por unidad actualizado correctamente.

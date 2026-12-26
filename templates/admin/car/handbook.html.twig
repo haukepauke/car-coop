@@ -80,7 +80,7 @@
     {% elseif handbook %}
         <div class="card">
             <div class="card-body">
-                <p class="text-muted small">{{ 'handbook.last_updated'|trans({'%date%': handbook.updatedAt|format_datetime('medium', 'short', locale=app.user.locale)}) }}</p>
+                <p class="text-muted small">{{ 'handbook.last_updated'|trans({'%date%': handbook.updatedAt|format_datetime('medium', 'short', locale=format_locale(app.user.locale))}) }}</p>
                 <div class="handbook-markdown">{{ handbook.content|markdown_to_html|sanitize_html('handbook') }}</div>
             </div>
         </div>

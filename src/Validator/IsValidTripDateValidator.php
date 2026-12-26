@@ -4,13 +4,17 @@ namespace App\Validator;
 
 use App\Entity\Trip;
 use App\Repository\TripRepository;
+use App\Service\LocaleFormatter;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedValueException;
 
 class IsValidTripDateValidator extends ConstraintValidator
 {
-    public function __construct(private TripRepository $tripRep) {}
+    public function __construct(
+        private TripRepository $tripRep,
+        private LocaleFormatter $localeFormatter = new LocaleFormatter(),
+    ) {}
 
     public function validate($trip, Constraint $constraint): void
     {
@@ -46,7 +50,7 @@ class IsValidTripDateValidator extends ConstraintValidator
 
                 if ($start < $prevEnd) {
                     $this->context->buildViolation($constraint->messageBeforePrevious)
-                        ->setParameter('{{ prevTripEndDate }}', $previousTrip->getEndDate()->format('d.m.Y'))
+                        ->setParameter('{{ prevTripEndDate }}', $this->localeFormatter->formatDate($previousTrip->getEndDate()))
                         ->atPath('startDate')
                         ->addViolation();
                 }

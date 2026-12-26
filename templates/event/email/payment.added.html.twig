@@ -8,7 +8,7 @@
 <table class="data-table" style="margin:16px 0;">
     <tr>
         <th>{{ 'amount'|trans }}:</th>
-        <td>{{ (payment.amount / 100)|number_format(2) }} {{ car.currencySymbol }}</td>
+        <td>{{ payment.amount|app_money(car.currency) }}</td>
     </tr>
     <tr>
         <th>{{ 'payments.type'|trans }}:</th>
@@ -16,7 +16,7 @@
     </tr>
     <tr>
         <th>{{ 'date.date'|trans }}:</th>
-        <td>{{ payment.date|format_date(locale=locale) }}</td>
+        <td>{{ payment.date|format_date(locale=format_locale(locale)) }}</td>
     </tr>
     {% if payment.comment %}
     <tr>

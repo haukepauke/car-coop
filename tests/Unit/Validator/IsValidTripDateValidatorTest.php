@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Validator;
 use App\Entity\Car;
 use App\Entity\Trip;
 use App\Repository\TripRepository;
+use App\Service\LocaleFormatter;
 use App\Validator\IsValidTripDate;
 use App\Validator\IsValidTripDateValidator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -145,6 +146,38 @@ class IsValidTripDateValidatorTest extends TestCase
 
         $trip = $this->makeTrip('2024-01-05', '2024-01-15', 100, 200);
         $this->validator->validate($trip, $this->constraint);
+    }
+
+    public function testPreviousTripEndDateUsesTheDefaultFormat(): void
+    {
+        $this->assertPreviousTripEndDateParameter($this->validator, '10.01.2024');
+    }
+
+    public function testPreviousTripEndDateFollowsTheFormatLocale(): void
+    {
+        $validator = new IsValidTripDateValidator($this->repo, new LocaleFormatter('en_US'));
+        $validator->initialize($this->context);
+
+        $this->assertPreviousTripEndDateParameter($validator, '01/10/2024');
+    }
+
+    private function assertPreviousTripEndDateParameter(IsValidTripDateValidator $validator, string $expected): void
+    {
+        $previous = $this->makeTrip('2024-01-01', '2024-01-10');
+        $this->repo->expects($this->once())->method('findPreviousByMileage')->willReturn($previous);
+
+        $builder = $this->createMock(ConstraintViolationBuilder::class);
+        $builder->method('atPath')->willReturn($builder);
+        $builder->expects($this->once())
+            ->method('setParameter')
+            ->with('{{ prevTripEndDate }}', $expected)
+            ->willReturn($builder);
+        $builder->expects($this->once())->method('addViolation');
+
+        $this->context->expects($this->once())->method('buildViolation')->willReturn($builder);
+
+        $trip = $this->makeTrip('2024-01-05', '2024-01-15', 100, 200);
+        $validator->validate($trip, $this->constraint);
     }
 
     public function testTripStartingBeforePreviousTripEndWhenMileageContinuousFails(): void
