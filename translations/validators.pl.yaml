@@ -4,6 +4,7 @@ trip:
   date.future: Daty przejazdu nie mogą być w przyszłości.
   date.before_previous: Data rozpoczęcia nie może być wcześniejsza niż data zakończenia poprzedniego przejazdu ({{ prevTripEndDate }}).
 booking:
+  not_available: 'Auto jest wtedy niedostępne{{ reason }}.'
   not_in_past: Rezerwacji nie można dokonać w przeszłości.
   end_before_start: Data zakończenia musi być późniejsza niż data rozpoczęcia rezerwacji.
 payment:
@@ -15,3 +16,5 @@ expense:
   amount_required: Proszę podać kwotę dodatnią.
 car:
   positive_value: Proszę wpisać wartość równą zero lub większą.
+car_blackout:
+  end_before_start: 'Data końca nie może być wcześniejsza niż data początku.'

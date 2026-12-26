@@ -4,6 +4,7 @@ trip:
   date.future: Trip dates cannot be in the future.
   date.before_previous: Start date cannot be before the end date of the previous trip ({{ prevTripEndDate }}).
 booking:
+  not_available: 'The car is not available then{{ reason }}.'
   not_in_past: Bookings cannot be made for the past.
   end_before_start: End date must be after the start date of the booking.
 payment:
@@ -15,3 +16,5 @@ expense:
   amount_required: Please provide a positive amount.
 car:
   positive_value: Please enter a value of zero or greater.
+car_blackout:
+  end_before_start: 'The end date must not be before the start date.'

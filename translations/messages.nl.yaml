@@ -227,6 +227,23 @@ booking:
   deleted: Boeking verwijderd.
   delete_not_allowed: Je kunt alleen je eigen boekingen verwijderen.
 car:
+  blackout:
+    link: 'Niet beschikbaar'
+    title: 'Niet beschikbaar'
+    intro: 'Periodes waarin leden deze auto niet kunnen boeken (afwezig, garage, winterbanden). Beheerders kunnen wel boeken. Eerdere boekingen blijven staan.'
+    none: 'Geen periodes ingesteld.'
+    add: 'Periode toevoegen'
+    remove: 'Verwijderen'
+    back: 'Terug'
+    added: 'Periode toegevoegd.'
+    removed: 'Periode verwijderd.'
+    clashes: '%count% bestaande boeking overlapt deze periode. Die blijft staan; overleg met het lid.|%count% bestaande boekingen overlappen deze periode. Die blijven staan; overleg met de leden.'
+    clash_hint: 'Bij opslaan zie je hoeveel bestaande boekingen overlappen; ze worden niet gewijzigd.'
+    form:
+      start: 'Van'
+      end: 'Tot (inclusief)'
+      reason: 'Reden (optioneel)'
+      reason_help: 'Getoond aan leden die dan proberen te boeken.'
   add: Voertuig toevoegen
   created: Voertuig succesvol aangemaakt.
   new:

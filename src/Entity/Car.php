@@ -84,6 +84,9 @@ class Car
     #[ORM\OneToMany(mappedBy: 'car', targetEntity: ParkingLocation::class, orphanRemoval: true)]
     private $parkingLocations;
 
+    #[ORM\OneToMany(mappedBy: 'car', targetEntity: CarBlackout::class, orphanRemoval: true)]
+    private $blackouts;
+
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     #[Groups(['car:read'])]
@@ -127,6 +130,15 @@ class Car
         $this->userTypes = new ArrayCollection();
         $this->payments = new ArrayCollection();
         $this->bookings = new ArrayCollection();
+        $this->blackouts = new ArrayCollection();
+    }
+
+    /**
+     * @return Collection<int, CarBlackout>
+     */
+    public function getBlackouts(): Collection
+    {
+        return $this->blackouts;
     }
 
     public function __toString(): string

@@ -227,6 +227,23 @@ booking:
   deleted: Rezerwacja usunięta.
   delete_not_allowed: Możesz usuwać tylko własne rezerwacje.
 car:
+  blackout:
+    link: 'Niedostępny'
+    title: 'Niedostępny'
+    intro: 'Okresy, w których członkowie nie mogą rezerwować tego auta (nieobecność, serwis, opony zimowe). Administratorzy nadal mogą rezerwować. Wcześniejsze rezerwacje zostają.'
+    none: 'Brak zdefiniowanych okresów.'
+    add: 'Dodaj okres'
+    remove: 'Usuń'
+    back: 'Wstecz'
+    added: 'Okres dodany.'
+    removed: 'Okres usunięty.'
+    clashes: '%count% istniejąca rezerwacja pokrywa się z tym okresem. Zostaje; ustal z członkiem.|%count% istniejące rezerwacje pokrywają się z tym okresem. Zostają; ustal z członkami.'
+    clash_hint: 'Zapis pokaże, ile istniejących rezerwacji się pokrywa; nie są zmieniane.'
+    form:
+      start: 'Od'
+      end: 'Do (włącznie)'
+      reason: 'Powód (opcjonalnie)'
+      reason_help: 'Pokazywany członkom, którzy spróbują wtedy rezerwować.'
   add: Dodaj pojazd
   created: Pojazd został pomyślnie utworzony.
   new:

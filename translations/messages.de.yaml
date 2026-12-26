@@ -237,6 +237,23 @@ booking:
   deleted: Buchung gelöscht.
   delete_not_allowed: Du kannst nur deine eigenen Buchungen löschen.
 car:
+  blackout:
+    link: 'Nicht verfügbar'
+    title: 'Nicht verfügbar'
+    intro: 'Zeiträume, in denen Mitglieder dieses Auto nicht buchen können (abwesend, Werkstatt, Winterreifen). Admins können weiter buchen. Frühere Buchungen bleiben bestehen.'
+    none: 'Keine Zeiträume eingetragen.'
+    add: 'Zeitraum hinzufügen'
+    remove: 'Entfernen'
+    back: 'Zurück'
+    added: 'Zeitraum hinzugefügt.'
+    removed: 'Zeitraum entfernt.'
+    clashes: '%count% bestehende Buchung überschneidet sich mit diesem Zeitraum. Sie bleibt bestehen; klärt es mit dem Mitglied.|%count% bestehende Buchungen überschneiden sich mit diesem Zeitraum. Sie bleiben bestehen; klärt es mit den Mitgliedern.'
+    clash_hint: 'Beim Speichern wird angezeigt, wie viele bestehende Buchungen sich überschneiden; sie werden nicht geändert.'
+    form:
+      start: 'Von'
+      end: 'Bis (einschließlich)'
+      reason: 'Grund (optional)'
+      reason_help: 'Wird Mitgliedern gezeigt, die dann buchen wollen.'
   add: Fahrzeug hinzufügen
   created: Fahrzeug erfolgreich erstellt.
   new:

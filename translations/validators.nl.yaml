@@ -4,6 +4,7 @@ trip:
   date.future: Ritdatums mogen niet in de toekomst liggen.
   date.before_previous: De startdatum mag niet vóór de einddatum van de vorige rit liggen ({{ prevTripEndDate }}).
 booking:
+  not_available: 'De auto is dan niet beschikbaar{{ reason }}.'
   not_in_past: Boekingen kunnen niet in het verleden worden gemaakt.
   end_before_start: De einddatum moet na de startdatum van de boeking liggen.
 payment:
@@ -15,3 +16,5 @@ expense:
   amount_required: Voer een positief bedrag in.
 car:
   positive_value: Voer een waarde van nul of hoger in.
+car_blackout:
+  end_before_start: 'De einddatum mag niet voor de startdatum liggen.'

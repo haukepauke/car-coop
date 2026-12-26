@@ -14,6 +14,7 @@ use ApiPlatform\State\SerializerContextBuilderInterface;
 use App\Repository\BookingRepository;
 use App\State\BookingDeleteProcessor;
 use App\State\BookingStateProcessor;
+use App\Validator\BookingNotInBlackout;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -50,6 +51,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     denormalizationContext: ['groups' => ['booking:write']],
     order: ['startDate' => 'DESC', 'id' => 'DESC'],
 )]
+#[BookingNotInBlackout(groups: ['booking:create', 'booking:update'])]
 class Booking
 {
     public const STATUS = ['fixed', 'maybe'];
@@ -69,6 +71,10 @@ class Booking
     #[Assert\Expression('this.getEndDate() > this.getStartDate()', message: 'booking.end_before_start')]
     #[Groups(['booking:read', 'booking:write'])]
     private $endDate;
+
+    // SQL DATETIME stores wall time only. Null denotes an all-day or non-CalDAV booking.
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $caldavTimeZone = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
@@ -134,6 +140,16 @@ class Booking
         $this->endDate = $endDate;
 
         return $this;
+    }
+
+    public function getCaldavTimeZone(): ?string
+    {
+        return $this->caldavTimeZone;
+    }
+
+    public function setCaldavTimeZone(?string $zone): void
+    {
+        $this->caldavTimeZone = $zone;
     }
 
     public function getTitle(): ?string

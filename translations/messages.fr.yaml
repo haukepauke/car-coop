@@ -227,6 +227,23 @@ booking:
   deleted: Réservation supprimée.
   delete_not_allowed: Vous ne pouvez supprimer que vos propres réservations.
 car:
+  blackout:
+    link: 'Indisponible'
+    title: 'Indisponible'
+    intro: 'Périodes pendant lesquelles les membres ne peuvent pas réserver cette voiture (absence, entretien, pneus hiver). Les administrateurs peuvent toujours réserver. Les réservations antérieures restent.'
+    none: 'Aucune période définie.'
+    add: 'Ajouter une période'
+    remove: 'Supprimer'
+    back: 'Retour'
+    added: 'Période ajoutée.'
+    removed: 'Période supprimée.'
+    clashes: '%count% réservation existante chevauche cette période. Elle reste ; voyez avec le membre.|%count% réservations existantes chevauchent cette période. Elles restent ; voyez avec les membres.'
+    clash_hint: 'L''enregistrement indique combien de réservations existantes se chevauchent ; elles ne sont pas modifiées.'
+    form:
+      start: 'Du'
+      end: 'Au (inclus)'
+      reason: 'Motif (facultatif)'
+      reason_help: 'Montré aux membres qui essaient de réserver à ce moment.'
   add: Ajouter un véhicule
   created: Véhicule créé avec succès.
   new:

@@ -23,10 +23,12 @@ Each car you are a member of appears as a separate calendar. All bookings for th
 | Car Coop field | Calendar field |
 |---|---|
 | Booking title | Event summary (falls back to member name if blank) |
-| Start date | DTSTART (all-day) |
-| End date | DTEND (all-day, inclusive) |
+| Start date | DTSTART (date or date and time) |
+| End date | DTEND (exclusive, the following date for all-day events) |
 | Status (`fixed` / `maybe`) | STATUS (`CONFIRMED` / `TENTATIVE`) |
 | Booking owner | ORGANIZER |
+
+Timed events keep their floating, UTC or named time zone when synced.
 
 Events created in your calendar app belong to you. You can delete your own bookings and change their title, dates or status until they end. After a booking ends you can still delete it. Other members’ bookings are read-only.
 
