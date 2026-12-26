@@ -14,7 +14,7 @@ use Twig\TwigFunction;
  *
  *   {{ trip.startDate|app_date }}                  d.m.Y, or the format locale's short date
  *   {{ amount|app_money(car.currency) }}           "1,234.56 €", or e.g. "$1,234.56"
- *   {{ x|format_currency(c, locale=format_locale(app.user.locale)) }}
+ *   {{ x|app_money(c, fallbackLocale=app.user.locale) }}
  *
  * Dates go through Twig's own date conversion first, so the timezone handling is the same
  * as the |date filter these replace.
@@ -29,6 +29,7 @@ class LocaleFormatExtension extends AbstractExtension
     {
         return [
             new TwigFilter('app_date', $this->formatDate(...), ['needs_environment' => true]),
+            new TwigFilter('app_decimal', $this->formatter->formatDecimal(...)),
             new TwigFilter('app_money', $this->formatter->formatMoney(...)),
         ];
     }

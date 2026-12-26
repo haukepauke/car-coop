@@ -172,12 +172,14 @@ abstract class ApiTestCase extends BaseApiTestCase
                 continue;
             }
 
+            // getCar() depends on membership. Keep the car so its dependent rows
+            // (including parking locations) are removed before the user.
+            $car = $user->getCar();
             foreach ($user->getUserTypes() as $ut) {
                 $ut->removeUser($user);
             }
             $em->flush();
 
-            $car = $user->getCar();
             if ($car) {
                 $em->remove($car);
                 $em->flush();

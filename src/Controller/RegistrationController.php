@@ -126,6 +126,12 @@ class RegistrationController extends AbstractController
             $form->get('email')->addError(new \Symfony\Component\Form\FormError($translator->trans('registration.closed')));
         }
 
+        // Bot checks first: a submission the honeypot or the timing check rejects must not spend the target address's
+        // quota (three rejected attempts would otherwise lock the real owner out of signing up).
+        if ($form->isSubmitted() && $form->isValid() && $this->isBotSubmission($request, $form)) {
+            return $this->redirectToRoute('app_login');
+        }
+
         // Sign-up sends a mail to an address a stranger typed: cap it per IP and per address.
         $rateLimited = false;
         if ($form->isSubmitted() && $form->isValid() && !$this->mailLimiter->accept($request, (string) $user->getEmail(), MailRouteLimiter::SIGNUP)) {
@@ -134,9 +140,6 @@ class RegistrationController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($this->isBotSubmission($request, $form)) {
-                return $this->redirectToRoute('app_login');
-            }
 
             // encode the plain password
             $user->setPassword(
@@ -353,7 +356,9 @@ class RegistrationController extends AbstractController
         $user = $userRepository->findOneBy(['email' => $email]);
 
         // Over the cap: send nothing but answer exactly as for any other address (no oracle).
-        $allowed = $this->mailLimiter->accept($request, (string) $email, MailRouteLimiter::VERIFY);
+        // Count the address the mail would go to (the stored one), not the spelling typed: the database collation
+        // matches spellings that differ in case or padding. Unknown addresses still consume quota under what was typed.
+        $allowed = $this->mailLimiter->accept($request, (string) ($user?->getEmail() ?? $email), MailRouteLimiter::VERIFY);
 
         if ($allowed && $user && !$user->isVerified()) {
             $this->emailVerifier->sendEmailConfirmation(

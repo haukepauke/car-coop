@@ -24,6 +24,8 @@ abstract class ScenarioTestCase extends WebTestCase
 
         self::ensureKernelShutdown();
         $this->client = static::createClient();
+        // The limiters' own pool starts empty in every test and is kept across the requests of that test.
+        static::getContainer()->get('cache.rate_limiter')->clear();
         // Rate-limit buckets live in the persistent app cache: give each test its own client IP so a rerun
         // inside the same hour (or another test) never eats this test's budget.
         $this->client->setServerParameter('REMOTE_ADDR', sprintf('10.%d.%d.%d', random_int(1, 254), random_int(1, 254), random_int(1, 254)));

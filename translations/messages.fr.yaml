@@ -238,12 +238,11 @@ car:
     added: 'Période ajoutée.'
     removed: 'Période supprimée.'
     clashes: '%count% réservation existante chevauche cette période. Elle reste ; voyez avec le membre.|%count% réservations existantes chevauchent cette période. Elles restent ; voyez avec les membres.'
-    clash_hint: 'L''enregistrement indique combien de réservations existantes se chevauchent ; elles ne sont pas modifiées.'
+    clash_hint: 'Lors de l’enregistrement, vous verrez si des réservations existantes chevauchent cette période. Les réservations ne seront pas modifiées.'
     form:
       start: 'Du'
       end: 'Au (inclus)'
-      reason: 'Motif (facultatif)'
-      reason_help: 'Montré aux membres qui essaient de réserver à ce moment.'
+      reason: 'Motif'
   add: Ajouter un véhicule
   created: Véhicule créé avec succès.
   new:
@@ -294,10 +293,10 @@ car:
       hint: "Une fois ces paiements effectués, enregistrez-les sous Paiements pour que les soldes soient mis à jour."
     price:
       title: "Ajustement du prix par %unit%"
-      actual: "Coût réel par %unit% basé sur toutes les dépenses et les trajets enregistrés : %actual% €/%unit%"
+      actual: "Coût réel par %unit% basé sur toutes les dépenses et les trajets enregistrés : %actual%/%unit%"
       balanced: "Le prix par %unit% semble bien étalonné — aucun ajustement nécessaire (déséquilibre < 5% des dépenses totales)."
-      increase: "Le tarif du groupe %group% est actuellement de %current% €/%unit% et devrait être relevé à environ %suggested% €/%unit% (%percent%%%). Le solde cumulé des groupes de conducteurs réguliers est de %balance%."
-      decrease: "Le tarif du groupe %group% est actuellement de %current% €/%unit% et devrait être abaissé à environ %suggested% €/%unit% (%percent%%%). Le solde cumulé des groupes de conducteurs réguliers est de %balance%."
+      increase: "Le tarif du groupe %group% est actuellement de %current%/%unit% et devrait être relevé à environ %suggested%/%unit% (%percent%%). Le solde cumulé des groupes de conducteurs réguliers est de %balance%."
+      decrease: "Le tarif du groupe %group% est actuellement de %current%/%unit% et devrait être abaissé à environ %suggested%/%unit% (%percent%%). Le solde cumulé des groupes de conducteurs réguliers est de %balance%."
       current_rates: Tarifs actuels par groupe d'utilisateurs (nouveau tarif suggéré en gras)
       accept_all: Accepter tous les tarifs proposés
       accepted: Prix par unité mis à jour avec succès.
@@ -671,6 +670,7 @@ trips:
   split.date.end_max: La date de fin du second trajet ne peut pas être postérieure à la date de début du trajet suivant.
   delete_blocked: "Suppression du trajet annulée. Des trajets plus récents existent pour ce véhicule. Seul le dernier trajet peut être supprimé."
 registration:
+  rate_limited: Trop de tentatives. Veuillez patienter une heure puis réessayer.
   form:
     headline: Inscription
     no_account: Pas encore de compte ?

@@ -72,6 +72,10 @@ class Booking
     #[Groups(['booking:read', 'booking:write'])]
     private $endDate;
 
+    // SQL DATETIME stores wall time only. Null denotes an all-day or non-CalDAV booking.
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $caldavTimeZone = null;
+
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     #[Groups(['booking:read', 'booking:write'])]
@@ -136,6 +140,16 @@ class Booking
         $this->endDate = $endDate;
 
         return $this;
+    }
+
+    public function getCaldavTimeZone(): ?string
+    {
+        return $this->caldavTimeZone;
+    }
+
+    public function setCaldavTimeZone(?string $zone): void
+    {
+        $this->caldavTimeZone = $zone;
     }
 
     public function getTitle(): ?string

@@ -248,12 +248,11 @@ car:
     added: 'Zeitraum hinzugefügt.'
     removed: 'Zeitraum entfernt.'
     clashes: '%count% bestehende Buchung überschneidet sich mit diesem Zeitraum. Sie bleibt bestehen; klärt es mit dem Mitglied.|%count% bestehende Buchungen überschneiden sich mit diesem Zeitraum. Sie bleiben bestehen; klärt es mit den Mitgliedern.'
-    clash_hint: 'Beim Speichern wird angezeigt, wie viele bestehende Buchungen sich überschneiden; sie werden nicht geändert.'
+    clash_hint: 'Beim Speichern wird angezeigt, ob bestehende Buchungen sich mit dem Zeitraum überschneiden. Die Buchungen selbst werden nicht geändert.'
     form:
       start: 'Von'
       end: 'Bis (einschließlich)'
-      reason: 'Grund (optional)'
-      reason_help: 'Wird Mitgliedern gezeigt, die dann buchen wollen.'
+      reason: 'Grund'
   add: Fahrzeug hinzufügen
   created: Fahrzeug erfolgreich erstellt.
   new:
@@ -304,10 +303,10 @@ car:
       hint: "Nachdem diese Zahlungen geleistet wurden, bitte unter Zahlungen eintragen, damit die Salden aktualisiert werden."
     price:
       title: "Preisanpassung pro %unit%"
-      actual: "Tatsächliche Kosten pro %unit% auf Basis aller erfassten Ausgaben und Fahrten: %actual% €/%unit%"
+      actual: "Tatsächliche Kosten pro %unit% auf Basis aller erfassten Ausgaben und Fahrten: %actual%/%unit%"
       balanced: "Der Preis pro %unit% scheint gut kalibriert – keine Anpassung nötig (Ungleichgewicht < 5% der Gesamtausgaben)."
-      increase: "Der Preis der Gruppe %group% liegt derzeit bei %current% €/%unit% und sollte auf etwa %suggested% €/%unit% angehoben werden (%percent%%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
-      decrease: "Der Preis der Gruppe %group% liegt derzeit bei %current% €/%unit% und sollte auf etwa %suggested% €/%unit% gesenkt werden (%percent%%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
+      increase: "Der Preis der Gruppe %group% liegt derzeit bei %current%/%unit% und sollte auf etwa %suggested%/%unit% angehoben werden (%percent%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
+      decrease: "Der Preis der Gruppe %group% liegt derzeit bei %current%/%unit% und sollte auf etwa %suggested%/%unit% gesenkt werden (%percent%%). Der gemeinsame Saldo der regulären Fahrgruppen beträgt %balance%."
       current_rates: Aktuelle Preise pro Benutzergruppe (empfohlener neuer Preis fett)
       accept_all: Alle vorgeschlagenen Preise übernehmen
       accepted: Preis pro Einheit erfolgreich aktualisiert.
@@ -681,6 +680,7 @@ trips:
   split.date.end_max: Das Enddatum der zweiten Fahrt darf nicht nach dem Startdatum der nächsten Fahrt liegen.
   delete_blocked: "Löschen abgebrochen. Es gibt neuere Fahrten für dieses Fahrzeug. Nur die letzte Fahrt kann gelöscht werden."
 registration:
+  rate_limited: Zu viele Versuche. Bitte warte eine Stunde und versuche es erneut.
   form:
     headline: Registrierung
     no_account: Noch kein Konto?

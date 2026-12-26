@@ -106,6 +106,38 @@ final class CarBlackoutBoundariesScenarioTest extends ScenarioTestCase
         self::assertSame('12:00', $booking->getEndDate()->format('H:i'));
     }
 
+    public static function calendarIntervals(): iterable
+    {
+        yield 'floating' => ['DTSTART:%sT100000', 'DTEND:%sT120000'];
+        yield 'UTC across midnight' => ['DTSTART:%sT230000Z', 'DTEND:%sT010000Z', 1];
+        yield 'end in a different zone' => ['DTSTART:%sT100000Z', 'DTEND;TZID=Asia/Tokyo:%sT210000', 0, 'DTEND:%sT120000Z'];
+        yield 'named zone' => ['DTSTART;TZID=Europe/Berlin:%sT100000', 'DTEND;TZID=Europe/Berlin:%sT120000'];
+        yield 'timed midnight' => ['DTSTART:%sT000000', 'DTEND:%sT000000', 1];
+        yield 'all-day' => ['DTSTART;VALUE=DATE:%s', 'DTEND;VALUE=DATE:%s', 1];
+        yield 'multiple days' => ['DTSTART;VALUE=DATE:%s', 'DTEND;VALUE=DATE:%s', 3];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('calendarIntervals')]
+    public function testCalDavIntervalSurvivesWriteAndRead(string $start, string $end, int $days = 0, ?string $expectedEnd = null): void
+    {
+        [, , $car] = $this->carWithMember();
+        $start = sprintf($start, $this->day('+30 days'));
+        $end = sprintf($end, $this->day('+'.(30 + $days).' days'));
+        $email = 'member@test.local';
+        self::assertSame(201, $this->calDavPut($email, $car, 'round-trip', $start."\r\n".$end));
+
+        $this->em()->clear();
+        $booking = $this->em()->getRepository(Booking::class)->findOneBy([]);
+        $path = '/caldav/calendars/'.rawurlencode($email).'/car-'.$car->getId().'/booking-'.$booking->getId().'.ics';
+        $this->client->request('GET', $path, [], [], [
+            'HTTP_AUTHORIZATION' => 'Basic '.base64_encode($email.':'.self::PASSWORD),
+        ]);
+        self::assertResponseIsSuccessful();
+        $lines = explode("\r\n", $this->client->getResponse()->getContent());
+        self::assertContains($start, $lines);
+        self::assertContains(null === $expectedEnd ? $end : sprintf($expectedEnd, $this->day('+30 days')), $lines);
+    }
+
     public function testCalDavUpdateMovingIntoTheBlackoutIsRefused(): void
     {
         [, $member, $car] = $this->carWithMember();

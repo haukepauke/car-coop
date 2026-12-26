@@ -279,7 +279,6 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $vevent->add('SUMMARY', $booking->getTitle() ?? '(' . $booking->getUser()?->getName() . ')');
         $vevent->add('STATUS', $booking->getStatus() === 'maybe' ? 'TENTATIVE' : 'CONFIRMED');
 
-        // All-day events: DATE format; DTEND is exclusive so +1 day
         if (!$booking->getStartDate() || !$booking->getEndDate()) {
             return '';
         }
@@ -287,8 +286,19 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $start = \DateTime::createFromInterface($booking->getStartDate());
         $end   = \DateTime::createFromInterface($booking->getEndDate());
 
-        $vevent->add('DTSTART', $start, ['VALUE' => 'DATE']);
-        $vevent->add('DTEND', (clone $end)->modify('+1 day'), ['VALUE' => 'DATE']);
+        $zone = $booking->getCaldavTimeZone();
+        // Older all-day bookings stored midnight on the inclusive last day.
+        if (null === $zone && '00:00:00' === $start->format('H:i:s')
+            && in_array($end->format('H:i:s'), ['00:00:00', '23:59:59'], true)) {
+            $vevent->add('DTSTART', $start, ['VALUE' => 'DATE']);
+            $vevent->add('DTEND', $end->modify('+1 day'), ['VALUE' => 'DATE']);
+        } else {
+            // Preserve stored wall times without converting through the server's timezone.
+            $params = null === $zone || in_array($zone, ['floating', 'UTC'], true) ? [] : ['TZID' => $zone];
+            $format = 'UTC' === $zone ? 'Ymd\THis\Z' : 'Ymd\THis';
+            $vevent->add('DTSTART', $start->format($format), $params);
+            $vevent->add('DTEND', $end->format($format), $params);
+        }
 
         if ($booking->getUser()) {
             $vevent->add('ORGANIZER', 'mailto:' . $booking->getUser()->getEmail());
@@ -311,6 +321,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
             if ($dateOnly) {
                 // A date-only (all-day) event covers whole days and its DTEND is exclusive (RFC 5545), absent = one day.
                 // Stored like a blackout: 00:00:00 of the first day to 23:59:59 of the last.
+                $booking->setCaldavTimeZone(null);
                 $start->setTime(0, 0, 0);
                 $end = isset($vevent->DTEND)
                     ? \DateTime::createFromInterface($vevent->DTEND->getDateTime())->modify('-1 day')
@@ -320,10 +331,13 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
                     $end = (clone $start)->setTime(23, 59, 59);
                 }
             } else {
-                // A (floating or UTC) timed event keeps its times; it is not an all-day event.
+                $zone = $dtstart->isFloating() ? 'floating' : $start->getTimezone()->getName();
+                $booking->setCaldavTimeZone($zone);
                 $end = isset($vevent->DTEND)
                     ? \DateTime::createFromInterface($vevent->DTEND->getDateTime())
                     : (clone $start)->modify('+1 hour');
+                // Both stored wall times use the start zone, even when DTEND specifies another.
+                $end->setTimezone($start->getTimezone());
             }
 
             $booking->setStartDate($start);

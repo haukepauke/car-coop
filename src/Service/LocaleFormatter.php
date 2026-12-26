@@ -22,10 +22,17 @@ class LocaleFormatter
 
     private readonly ?string $formatLocale;
 
+    /** @var array<string, \NumberFormatter> */
+    private array $numberFormatters = [];
+
     public function __construct(
         #[Autowire('%app.format_locale%')] ?string $formatLocale = null,
     ) {
-        $formatLocale       = $formatLocale === null ? '' : trim($formatLocale);
+        $formatLocale = trim($formatLocale ?? '');
+        if ($formatLocale !== '' && !in_array(\Locale::canonicalize($formatLocale), \ResourceBundle::getLocales(''), true)) {
+            throw new \InvalidArgumentException(sprintf('Unsupported APP_FORMAT_LOCALE "%s". Use an installed ICU locale such as de_DE.', $formatLocale));
+        }
+
         $this->formatLocale = $formatLocale === '' ? null : $formatLocale;
     }
 
@@ -65,36 +72,62 @@ class LocaleFormatter
     }
 
     /**
-     * @param int|null $decimals Fraction digits. Null keeps the number as it is in legacy mode
-     *                           (for values the templates used to print unformatted) and uses
-     *                           0 digits for integers and 2 otherwise in locale mode.
+     * Pass the user's locale on pages that historically used Twig's format_currency.
+     * Other callers keep their legacy number and symbol when no override is set.
      */
-    public function formatMoney(int|float|string|null $amount, string $currency, ?int $decimals = 2): string
-    {
+    public function formatMoney(
+        int|float|string|null $amount,
+        string $currency,
+        ?int $decimals = 2,
+        ?string $fallbackLocale = null,
+    ): string {
         $amount ??= 0;
-
-        if ($this->formatLocale === null) {
-            $number = $decimals === null
-                ? (string) $amount
-                : number_format((float) $amount, $decimals, '.', ',');
+        $locale = $this->resolveLocale($fallbackLocale);
+        if ($locale === null) {
+            $number = $decimals === null ? (string) $amount : $this->formatDecimal($amount, $decimals);
 
             return $number . ' ' . CurrencyService::getSymbol($currency);
         }
 
-        if ($decimals === null) {
-            $decimals = is_int($amount) ? 0 : 2;
-        }
-
-        $formatter = new \NumberFormatter($this->formatLocale, \NumberFormatter::CURRENCY);
-        $formatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, $decimals);
-        $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
-
+        $decimals ??= is_int($amount) ? 0 : 2;
+        $formatter = $this->numberFormatter($locale, \NumberFormatter::CURRENCY, $decimals);
         $formatted = $formatter->formatCurrency((float) $amount, $currency);
         if ($formatted === false) {
-            throw new \RuntimeException(sprintf('Cannot format %s %s for locale "%s": %s', $amount, $currency, $this->formatLocale, $formatter->getErrorMessage()));
+            throw new \RuntimeException($formatter->getErrorMessage());
         }
 
         return $formatted;
+    }
+
+    public function formatDecimal(int|float|string|null $amount, int $decimals = 2): string
+    {
+        if ($this->formatLocale === null) {
+            return number_format((float) $amount, $decimals, '.', ',');
+        }
+
+        $formatter = $this->numberFormatter($this->formatLocale, \NumberFormatter::DECIMAL, $decimals);
+        $formatted = $formatter->format((float) $amount);
+        if ($formatted === false) {
+            throw new \RuntimeException($formatter->getErrorMessage());
+        }
+
+        return $formatted;
+    }
+
+    private function numberFormatter(string $locale, int $style, int $decimals): \NumberFormatter
+    {
+        $key = "$locale:$style:$decimals";
+        if (!isset($this->numberFormatters[$key])) {
+            $formatter = new \NumberFormatter($locale, $style);
+            $formatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, $decimals);
+            // Without an override, user-localized amounts retain ICU's default rounding.
+            if ($this->formatLocale !== null) {
+                $formatter->setAttribute(\NumberFormatter::ROUNDING_MODE, \NumberFormatter::ROUND_HALFUP);
+            }
+            $this->numberFormatters[$key] = $formatter;
+        }
+
+        return $this->numberFormatters[$key];
     }
 
     private function formatWithSkeleton(\DateTimeInterface $date, string $skeleton): string

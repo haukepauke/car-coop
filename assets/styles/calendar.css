@@ -22,6 +22,35 @@ a:hover {
     --fc-today-bg-color: rgba(198, 238, 255, 0.28);
 }
 
+/* FullCalendar dims the entire background event and sets its fill inline. */
+.fc .fc-bg-event.car-blackout {
+    opacity: 1;
+    background-color: rgb(108 117 125 / 24%) !important;
+}
+
+.fc .car-blackout .fc-event-title {
+    color: var(--cc-text);
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.fc .fc-daygrid .fc-bg-event.car-blackout {
+    display: flex;
+    align-items: flex-end;
+    padding-top: 1.75rem;
+    overflow: hidden;
+}
+
+.fc .fc-daygrid .car-blackout .fc-event-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin: 0.25rem;
+    overflow: hidden;
+}
+
 .fc .fc-toolbar-title {
     color: var(--cc-text);
     font-weight: 800;
@@ -119,6 +148,11 @@ html[data-theme="classic"] .fc .fc-day-other .fc-daygrid-day-number {
 
     .fc .fc-daygrid-day-frame {
         min-height: 4.75rem;
+    }
+
+    .fc .fc-daygrid .car-blackout .fc-event-title {
+        margin-inline: 0.125rem;
+        font-size: 0.75rem;
     }
 
     .fc .fc-daygrid-day-number {
