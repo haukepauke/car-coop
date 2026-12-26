@@ -679,6 +679,15 @@ close: Sluiten
 transport: Transport
 vacation: Vakantie
 superadmin:
+  configuration:
+    latest: "Nieuwste versie"
+    update: "Update beschikbaar (%version%)"
+    title: "Configuratie"
+    release: "Car Coop-versie"
+    php: "PHP-versie"
+    extensions: "Vereiste PHP-extensies"
+    loaded: "Geladen"
+    missing: "Ontbreekt"
   title: Superbeheerder
   cars: Voertuigen
   users: Gebruikers

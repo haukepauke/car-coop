@@ -1,2 +1,10 @@
 parameters:
     message_attachment_directory: '%kernel.project_dir%/var/test-uploads'
+
+services:
+    Symfony\Component\HttpClient\MockHttpClient: ~
+    Symfony\Component\Cache\Adapter\ArrayAdapter: ~
+    App\Service\ReleaseChecker:
+        arguments:
+            $client: '@Symfony\Component\HttpClient\MockHttpClient'
+            $cache: '@Symfony\Component\Cache\Adapter\ArrayAdapter'

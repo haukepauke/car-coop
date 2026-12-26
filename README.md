@@ -241,6 +241,10 @@ APP_SECRET=<random-32-char-string>     # generate with: openssl rand -hex 16
 
 Any other variable from `.env` can be overridden the same way (e.g. `DATABASE_URL`, `MAILER_DSN`, `SENTRY_DSN`).
 
+### Preparing a release
+
+Before tagging a release, set `app.release` in `config/services.yaml` to the new tag. The superadmin page uses this value because the production image excludes Git metadata.
+
 ### Dependency security checks
 
 Composer dependencies are checked with:

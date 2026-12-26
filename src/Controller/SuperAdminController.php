@@ -9,6 +9,7 @@ use App\Repository\CarRepository;
 use App\Repository\ResetPasswordRequestRepository;
 use App\Repository\UserRepository;
 use App\Service\ActivityOverview;
+use App\Service\ServerConfiguration;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +30,13 @@ class SuperAdminController extends AbstractController
     ) {}
 
     #[Route('/superadmin', name: 'app_superadmin')]
-    public function index(Request $request, ActivityOverview $overview, CarRepository $carRepo, UserRepository $userRepo): Response
+    public function index(
+        Request $request,
+        ActivityOverview $overview,
+        CarRepository $carRepo,
+        UserRepository $userRepo,
+        ServerConfiguration $configuration,
+    ): Response
     {
         $view = $request->query->get('view', 'cars');
         $filter = $request->query->get('period', 'all');
@@ -51,6 +58,7 @@ class SuperAdminController extends AbstractController
             'manage' => $manage,
             'cars' => $manage ? $carRepo->findBy([], ['name' => 'ASC']) : [],
             'users' => $manage ? $userRepo->findBy([], ['name' => 'ASC']) : [],
+            'configuration' => $configuration->details(),
         ]);
         $response->headers->addCacheControlDirective('no-store');
 

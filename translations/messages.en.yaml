@@ -680,6 +680,15 @@ close: Close
 transport: Transport
 vacation: Vacation
 superadmin:
+  configuration:
+    latest: "Latest Version"
+    update: "Update available (%version%)"
+    title: "Configuration"
+    release: "Car Coop release"
+    php: "PHP version"
+    extensions: "Required PHP extensions"
+    loaded: "Loaded"
+    missing: "Missing"
   title: Super Admin
   cars: Vehicles
   users: Users

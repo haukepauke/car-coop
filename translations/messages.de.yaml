@@ -689,6 +689,15 @@ close: Schließen
 transport: Transport
 vacation: Urlaub
 superadmin:
+  configuration:
+    latest: "Neueste Version"
+    update: "Update verfügbar (%version%)"
+    title: "Konfiguration"
+    release: "Car-Coop-Version"
+    php: "PHP-Version"
+    extensions: "Erforderliche PHP-Erweiterungen"
+    loaded: "Geladen"
+    missing: "Fehlt"
   title: Super Admin
   cars: Fahrzeuge
   users: Benutzer:innen
