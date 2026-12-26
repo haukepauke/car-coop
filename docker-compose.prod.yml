@@ -16,7 +16,9 @@ services:
       - "${HTTP_PORT:-80}:80"
     environment:
       APP_ENV: prod
+      APP_FORMAT_LOCALE: "${APP_FORMAT_LOCALE:-}"
       APP_SECRET: "${APP_SECRET}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
       DATABASE_URL: "mysql://${DB_USER:-carcoop}:${DB_PASSWORD}@db:3306/${DB_NAME:-carcoop}?serverVersion=10.4"
       MAILER_DSN: "${MAILER_DSN:-null://null}"
       MAILER_FROM_EMAIL: "${MAILER_FROM_EMAIL:-noreply@example.com}"
@@ -25,10 +27,8 @@ services:
       BRAND_NAME: "${BRAND_NAME:-Car Coop}"
       APP_SOURCE_URL: "${APP_SOURCE_URL:-}"
       APP_REGISTRATION_OPEN: "${APP_REGISTRATION_OPEN:-1}"
-      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
       SUPERADMIN: "${SUPERADMIN:-}"
       APP_BOOKINGS_ENABLED: "${APP_BOOKINGS_ENABLED:-1}"
-      APP_FORMAT_LOCALE: "${APP_FORMAT_LOCALE:-}"
       SENTRY_DSN: "${SENTRY_DSN:-}"
       JWT_PASSPHRASE: "${JWT_PASSPHRASE}"
       JWT_SECRET_KEY: "%kernel.project_dir%/config/jwt/private.pem"
@@ -57,7 +57,9 @@ services:
       --memory-limit=128M
     environment:
       APP_ENV: prod
+      APP_FORMAT_LOCALE: "${APP_FORMAT_LOCALE:-}"
       APP_SECRET: "${APP_SECRET}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
       DATABASE_URL: "mysql://${DB_USER:-carcoop}:${DB_PASSWORD}@db:3306/${DB_NAME:-carcoop}?serverVersion=10.4"
       MAILER_DSN: "${MAILER_DSN:-null://null}"
       MAILER_FROM_EMAIL: "${MAILER_FROM_EMAIL:-noreply@example.com}"
@@ -66,9 +68,7 @@ services:
       BRAND_NAME: "${BRAND_NAME:-Car Coop}"
       APP_SOURCE_URL: "${APP_SOURCE_URL:-}"
       APP_REGISTRATION_OPEN: "${APP_REGISTRATION_OPEN:-1}"
-      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
       APP_BOOKINGS_ENABLED: "${APP_BOOKINGS_ENABLED:-1}"
-      APP_FORMAT_LOCALE: "${APP_FORMAT_LOCALE:-}"
       SENTRY_DSN: "${SENTRY_DSN:-}"
       JWT_PASSPHRASE: "${JWT_PASSPHRASE}"
       JWT_SECRET_KEY: "%kernel.project_dir%/config/jwt/private.pem"

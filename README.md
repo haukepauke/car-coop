@@ -115,6 +115,14 @@ Under **Post an announcement**, choose specific vehicle boards or all boards on 
 
 With email enabled, each active member of the selected vehicles receives one email, even if they belong to multiple selected vehicles. Server-wide announcements with email enabled reach every active user. Both options include users who have turned off routine event emails.
 
+### Behind a reverse proxy
+
+If TLS is terminated by a proxy in front of the app, set `TRUSTED_PROXIES` in `.env` to the proxy's own address (several addresses comma-separated, or `REMOTE_ADDR`). Without it every visitor appears to come from the proxy: the login throttling (5 attempts / 15 min) and the sign-up, resend-verification and password-reset mail limits (3 per address and purpose, 20 per client IP, per hour) then count all users as one client, and the app sees `http` instead of `https`.
+
+List **only** the proxy's address(es). Never `0.0.0.0/0` or a whole private range: any client could then forge `X-Forwarded-For` and walk past both limits. The app container's port must not be published or otherwise reachable except through the proxy, for the same reason. Unset means "trust nobody", which is right for direct access.
+
+The mail limits count attempts, including password-reset requests for which the reset bundle itself sends no mail (it already allows one reset token per account and hour). Counters are serialised with a filesystem lock, which fits the single app container of this compose file; behind several app containers use a shared lock store.
+
 ### Updating to a new version
 
 ```bash

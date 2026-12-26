@@ -239,12 +239,11 @@ car:
     added: 'Period added.'
     removed: 'Period removed.'
     clashes: '%count% existing booking overlaps this period. It stays; decide with the member.|%count% existing bookings overlap this period. They stay; decide with the members.'
-    clash_hint: 'Saving shows how many existing bookings overlap; they are not changed.'
+    clash_hint: 'When you save, you’ll see whether any existing bookings overlap with this period. The bookings themselves won’t change.'
     form:
       start: 'From'
       end: 'Until (inclusive)'
-      reason: 'Reason (optional)'
-      reason_help: 'Shown to members who try to book then.'
+      reason: 'Reason'
   add: Add vehicle
   created: Vehicle created successfully.
   new:
@@ -295,10 +294,10 @@ car:
       hint: "After these payments are made, record them under Payments so the balances are updated."
     price:
       title: "Price per %unit% adjustment"
-      actual: "Actual cost per %unit% based on all recorded expenses and trips: %actual% €/%unit%"
+      actual: "Actual cost per %unit% based on all recorded expenses and trips: %actual%/%unit%"
       balanced: "The price per %unit% appears well calibrated — no adjustment needed (imbalance < 5% of total expenses)."
-      increase: "The %group% rate is currently %current% €/%unit% and should be raised to about %suggested% €/%unit% (%percent%%%). The combined balance of regular driver groups is %balance%."
-      decrease: "The %group% rate is currently %current% €/%unit% and should be lowered to about %suggested% €/%unit% (%percent%%%). The combined balance of regular driver groups is %balance%."
+      increase: "The %group% rate is currently %current%/%unit% and should be raised to about %suggested%/%unit% (%percent%%). The combined balance of regular driver groups is %balance%."
+      decrease: "The %group% rate is currently %current%/%unit% and should be lowered to about %suggested%/%unit% (%percent%%). The combined balance of regular driver groups is %balance%."
       current_rates: Current rates per user group (suggested new rate in bold)
       accept_all: Accept all proposed price changes
       accepted: Price per unit updated successfully.

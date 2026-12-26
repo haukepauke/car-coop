@@ -238,12 +238,11 @@ car:
     added: 'Okres dodany.'
     removed: 'Okres usunięty.'
     clashes: '%count% istniejąca rezerwacja pokrywa się z tym okresem. Zostaje; ustal z członkiem.|%count% istniejące rezerwacje pokrywają się z tym okresem. Zostają; ustal z członkami.'
-    clash_hint: 'Zapis pokaże, ile istniejących rezerwacji się pokrywa; nie są zmieniane.'
+    clash_hint: 'Po zapisaniu zobaczysz, czy istniejące rezerwacje pokrywają się z tym okresem. Same rezerwacje pozostaną bez zmian.'
     form:
       start: 'Od'
       end: 'Do (włącznie)'
-      reason: 'Powód (opcjonalnie)'
-      reason_help: 'Pokazywany członkom, którzy spróbują wtedy rezerwować.'
+      reason: 'Powód'
   add: Dodaj pojazd
   created: Pojazd został pomyślnie utworzony.
   new:
@@ -294,10 +293,10 @@ car:
       hint: "Po dokonaniu tych płatności zarejestruj je w sekcji Płatności, aby salda zostały zaktualizowane."
     price:
       title: "Korekta ceny za %unit%"
-      actual: "Rzeczywisty koszt za %unit% na podstawie wszystkich zarejestrowanych wydatków i przejazdów: %actual% €/%unit%"
+      actual: "Rzeczywisty koszt za %unit% na podstawie wszystkich zarejestrowanych wydatków i przejazdów: %actual%/%unit%"
       balanced: "Cena za %unit% wydaje się dobrze skalibrowana — korekta nie jest potrzebna (nierównowaga < 5% całkowitych wydatków)."
-      increase: "Stawka grupy %group% wynosi obecnie %current% €/%unit% i powinna wzrosnąć do około %suggested% €/%unit% (%percent%%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
-      decrease: "Stawka grupy %group% wynosi obecnie %current% €/%unit% i powinna spaść do około %suggested% €/%unit% (%percent%%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
+      increase: "Stawka grupy %group% wynosi obecnie %current%/%unit% i powinna wzrosnąć do około %suggested%/%unit% (%percent%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
+      decrease: "Stawka grupy %group% wynosi obecnie %current%/%unit% i powinna spaść do około %suggested%/%unit% (%percent%%). Łączne saldo regularnych grup kierowców wynosi %balance%."
       current_rates: Aktualne stawki dla grup użytkowników (sugerowana nowa stawka pogrubiona)
       accept_all: Zaakceptuj wszystkie proponowane ceny
       accepted: Cena za jednostkę zaktualizowana pomyślnie.
@@ -671,6 +670,7 @@ trips:
   split.date.end_max: Data zakończenia drugiego przejazdu nie może być późniejsza niż data rozpoczęcia następnego przejazdu.
   delete_blocked: "Usuwanie przejazdu anulowane. Istnieją nowsze przejazdy dla tego pojazdu. Można usunąć tylko ostatni przejazd."
 registration:
+  rate_limited: Zbyt wiele prób. Odczekaj godzinę i spróbuj ponownie.
   form:
     headline: Rejestracja
     no_account: Nie masz jeszcze konta?

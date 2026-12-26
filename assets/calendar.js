@@ -80,6 +80,12 @@ document.addEventListener("DOMContentLoaded", () => {
       ],
       headerToolbar: mobileMediaQuery.matches ? mobileHeaderToolbar : desktopHeaderToolbar,
       initialView: "dayGridMonth",
+      dayCellDidMount: ({ el, view }) => {
+        if (view.type === "dayGridMonth") {
+          // Let the cell's accessible name include both the day and its visible bookings.
+          el.removeAttribute("aria-labelledby");
+        }
+      },
       navLinks: !mobileMediaQuery.matches, // can click day/week names to navigate views
       plugins: [ interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin ],
       timeZone: "UTC",

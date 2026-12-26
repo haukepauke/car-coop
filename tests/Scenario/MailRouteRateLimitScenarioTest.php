@@ -163,6 +163,90 @@ final class MailRouteRateLimitScenarioTest extends ScenarioTestCase
         self::assertNull($this->em()->getRepository(User::class)->findOneBy(['email' => $email]));
     }
 
+    public function testBotRejectedSignupAttemptsDoNotSpendTheTargetsQuota(): void
+    {
+        $email = "bot-target-{$this->run}@test.local";
+
+        // three attempts that fail the honeypot: they must cost the address nothing
+        for ($i = 0; $i < 3; ++$i) {
+            $this->submitSignup($email, website: 'http://spam.example');
+            self::assertEmailCount(0);
+        }
+
+        // so the real owner of the address can still sign up
+        $this->submitSignup($email);
+        $this->assertResponseRedirects('/register/check-email');
+        self::assertEmailCount(1);
+    }
+
+    public function testTheLimitersTakeALockSoConcurrentRequestsShareOneCount(): void
+    {
+        $limiter = static::getContainer()->get(MailRouteLimiter::class);
+        foreach (['mailIpLimiter', 'mailAddressLimiter'] as $property) {
+            $factory = (new \ReflectionProperty(MailRouteLimiter::class, $property))->getValue($limiter);
+            $lock = (new \ReflectionProperty($factory, 'lockFactory'))->getValue($factory);
+            self::assertNotNull($lock, "$property must serialise its counter updates with a lock");
+        }
+    }
+
+    public function testParallelProcessesShareTheAddressQuota(): void
+    {
+        $email = "parallel-{$this->run}@test.local";
+        $script = dirname(__DIR__) . '/bin/consume-mail-limiter.php';
+        $procs = [];
+        for ($i = 0; $i < 10; ++$i) {
+            $cmd = [PHP_BINARY, $script, sprintf('10.%d.%d.%d', random_int(1, 254), random_int(1, 254), random_int(1, 254)), $email];
+            $proc = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2), ['APP_ENV' => 'test'] + getenv());
+            $procs[] = [$proc, $pipes];
+        }
+        $accepted = 0;
+        $errors = '';
+        foreach ($procs as [$proc, $pipes]) {
+            $accepted += substr_count((string) stream_get_contents($pipes[1]), 'Y');
+            $errors .= (string) stream_get_contents($pipes[2]);
+            proc_close($proc);
+        }
+
+        self::assertSame(3, $accepted, 'ten simultaneous requests for one address: exactly the cap, not more. ' . substr($errors, 0, 600));
+    }
+
+    public function testResendCountsTheStoredAddressNotTheSpelling(): void
+    {
+        if (!str_starts_with((string) ($_ENV['DATABASE_URL'] ?? getenv('DATABASE_URL')), 'mysql')) {
+            self::markTestSkipped('Needs MariaDB/MySQL: its utf8mb4_unicode_ci collation matches spellings that SQLite keeps apart.');
+        }
+        $stored = "Collation-{$this->run}@test.local";
+        $user = $this->createUser($stored, verified: false);
+        // Case and padding alone would also pass if the limiter used the typed address.
+        // The database matches this accent, while strtolower(trim(...)) preserves it.
+        $accented = "Cóllation-{$this->run}@test.local";
+        self::assertSame($user, $this->em()->getRepository(User::class)->findOneBy(['email' => $accented]));
+        $token = $this->resendToken();
+
+        $sent = 0;
+        foreach ([$stored, strtoupper($stored), strtolower($stored), $stored . ' ', $accented] as $spelling) {
+            $this->client->request('POST', '/register/resend-verification', ['email' => $spelling, '_token' => $token]);
+            $sent += count(self::getMailerMessages());
+        }
+
+        self::assertSame(3, $sent, 'five spellings of one inbox share one budget of three');
+    }
+
+    private function submitSignup(string $email, string $website = ''): void
+    {
+        $crawler = $this->client->request('GET', '/en/register');
+        $this->ageRegistrationFormSession();
+        $form = $crawler->filterXPath('//form')->form([
+            'registration_form[email]' => $email,
+            'registration_form[name]' => 'Bot Test',
+            'registration_form[locale]' => 'en',
+            'registration_form[plainPassword]' => 'ScenarioPass123!',
+            'registration_form[agreeTerms]' => 1,
+            'registration_form[website]' => $website,
+        ]);
+        $this->client->submit($form);
+    }
+
     /** A session that already holds an address, so the check-email page renders the resend form with its CSRF token. */
     private function resendToken(): string
     {
