@@ -18,7 +18,7 @@ class CarBlackoutRepository extends ServiceEntityRepository
     }
 
     /**
-     * Blackouts of the car that overlap the given period (touching ends do not overlap).
+     * Blackouts of the car that overlap the given period (a blackout ends at 23:59:59 of its last day, so a booking starting in that last second still overlaps; a booking ending exactly when a blackout starts does not).
      *
      * @return CarBlackout[]
      */
@@ -27,7 +27,7 @@ class CarBlackoutRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->andWhere('b.car = :car')
             ->andWhere('b.startDate < :end')
-            ->andWhere('b.endDate > :start')
+            ->andWhere('b.endDate >= :start')
             ->setParameter('car', $car)
             ->setParameter('start', $start)
             ->setParameter('end', $end)

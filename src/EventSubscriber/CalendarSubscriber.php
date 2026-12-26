@@ -106,7 +106,12 @@ class CalendarSubscriber implements EventSubscriberInterface
 
         // "Not available" periods as grey background bands
         foreach ($this->blackouts->findOverlapping($car, $start, $end) as $blackout) {
-            $band = new Event($blackout->getReason() ?? '', $blackout->getStartDate(), $blackout->getEndDate());
+            // An all-day event with an EXCLUSIVE end (the following midnight): FullCalendar's month grid hides timed
+            // background events, so a whole-day blackout must be all-day to shade exactly its days.
+            $first = \DateTime::createFromInterface($blackout->getStartDate())->setTime(0, 0, 0);
+            $afterLast = \DateTime::createFromInterface($blackout->getEndDate())->setTime(0, 0, 0)->modify('+1 day');
+            $band = new Event($blackout->getReason() ?? '', $first, $afterLast);
+            $band->setAllDay(true);
             $band->setOptions([
                 'display' => 'background',
                 'backgroundColor' => '#6c757d',

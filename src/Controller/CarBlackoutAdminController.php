@@ -39,7 +39,26 @@ class CarBlackoutAdminController extends AbstractController
         $blackout = new CarBlackout();
         $blackout->setCar($car);
         $form = $this->createForm(CarBlackoutFormType::class, $blackout);
+        $form->get('carId')->setData($car->getId());
         $form->handleRequest($request);
+
+        if ($form->isSubmitted()) {
+            // Bind the submission to the car the form was opened for, not to whichever car is active now.
+            $formCarId = (int) $form->get('carId')->getData();
+            if ($formCarId !== $car->getId()) {
+                $formCar = null;
+                foreach ($user->getCars() as $candidate) {
+                    if ($candidate->getId() === $formCarId) {
+                        $formCar = $candidate;
+                    }
+                }
+                if (null === $formCar || !$formCar->hasUser($user) || !$formCar->isAdminUser($user)) {
+                    throw $this->createAccessDeniedException();
+                }
+                $car = $formCar;
+                $blackout->setCar($car);
+            }
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             // Bookings made before the blackout stay; tell the admin how many fall inside it.
