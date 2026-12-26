@@ -242,8 +242,7 @@ car:
     form:
       start: 'Du'
       end: 'Au (inclus)'
-      reason: 'Motif (facultatif)'
-      reason_help: 'Montré aux membres qui essaient de réserver à ce moment.'
+      reason: 'Motif'
   add: Ajouter un véhicule
   created: Véhicule créé avec succès.
   new:

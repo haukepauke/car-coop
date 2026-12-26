@@ -242,8 +242,7 @@ car:
     form:
       start: 'Od'
       end: 'Do (włącznie)'
-      reason: 'Powód (opcjonalnie)'
-      reason_help: 'Pokazywany członkom, którzy spróbują wtedy rezerwować.'
+      reason: 'Powód'
   add: Dodaj pojazd
   created: Pojazd został pomyślnie utworzony.
   new:

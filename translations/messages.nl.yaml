@@ -242,8 +242,7 @@ car:
     form:
       start: 'Van'
       end: 'Tot (inclusief)'
-      reason: 'Reden (optioneel)'
-      reason_help: 'Getoond aan leden die dan proberen te boeken.'
+      reason: 'Reden'
   add: Voertuig toevoegen
   created: Voertuig succesvol aangemaakt.
   new:

@@ -243,8 +243,7 @@ car:
     form:
       start: 'From'
       end: 'Until (inclusive)'
-      reason: 'Reason (optional)'
-      reason_help: 'Shown to members who try to book then.'
+      reason: 'Reason'
   add: Add vehicle
   created: Vehicle created successfully.
   new:

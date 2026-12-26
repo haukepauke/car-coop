@@ -28,7 +28,6 @@ class CarBlackoutFormType extends AbstractType
             ->add('reason', TextType::class, [
                 'required' => false,
                 'label' => 'car.blackout.form.reason',
-                'help' => 'car.blackout.form.reason_help',
                 'attr' => ['maxlength' => 255],
             ]);
     }

@@ -242,8 +242,7 @@ car:
     form:
       start: 'Desde'
       end: 'Hasta (incluido)'
-      reason: 'Motivo (opcional)'
-      reason_help: 'Se muestra a los miembros que intenten reservar entonces.'
+      reason: 'Motivo'
   add: Añadir vehículo
   created: Vehículo creado correctamente.
   new:

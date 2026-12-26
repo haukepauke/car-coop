@@ -252,8 +252,7 @@ car:
     form:
       start: 'Von'
       end: 'Bis (einschließlich)'
-      reason: 'Grund (optional)'
-      reason_help: 'Wird Mitgliedern gezeigt, die dann buchen wollen.'
+      reason: 'Grund'
   add: Fahrzeug hinzufügen
   created: Fahrzeug erfolgreich erstellt.
   new:
