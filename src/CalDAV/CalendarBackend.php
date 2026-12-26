@@ -7,6 +7,7 @@ use App\Message\Event\BookingAddedEvent;
 use App\Message\Event\BookingDeletedEvent;
 use App\Message\Event\BookingUpdatedEvent;
 use App\Repository\BookingRepository;
+use App\Service\BookingAvailability;
 use App\Repository\CarRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,6 +26,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly BookingRepository $bookingRepository,
+        private readonly BookingAvailability $availability,
         private readonly CarRepository $carRepository,
         private readonly UserRepository $userRepository,
         private readonly AuthBackend $authBackend,
@@ -142,6 +144,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $booking->setStatus('fixed');
 
         $this->applyVEventToBooking($booking, $vevent);
+        $this->assertNotInBlackout($booking, $currentUser);
 
         $this->em->persist($booking);
         $this->em->flush();
@@ -149,6 +152,14 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $this->messageBus->dispatch(new BookingAddedEvent($booking->getId()));
 
         return null;
+    }
+
+    /** The shared availability decision (see BookingAvailability): the same rule as the web form and the API. */
+    private function assertNotInBlackout(Booking $booking, \App\Entity\User $actor, ?array $previous = null): void
+    {
+        if (null !== $this->availability->blockingBlackout($actor, $booking->getCar(), $booking->getStartDate(), $booking->getEndDate(), $previous)) {
+            throw new Forbidden('The car is not available then.');
+        }
     }
 
     public function updateCalendarObject($calendarId, $objectUri, $calendarData)
@@ -165,8 +176,11 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
             throw new Forbidden('This booking cannot be edited.');
         }
 
+        $oldStart = $booking->getStartDate();
+        $oldEnd = $booking->getEndDate();
         $vcalendar = Reader::read($calendarData);
         $this->applyVEventToBooking($booking, $vcalendar->VEVENT);
+        $this->assertNotInBlackout($booking, $currentUser, [$oldStart, $oldEnd]);
 
         $this->em->flush();
 
@@ -290,16 +304,32 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         }
 
         if (isset($vevent->DTSTART)) {
-            $booking->setStartDate(\DateTime::createFromInterface($vevent->DTSTART->getDateTime()));
-        }
+            $dtstart = $vevent->DTSTART;
+            $dateOnly = !$dtstart->hasTime();
+            $start = \DateTime::createFromInterface($dtstart->getDateTime());
 
-        if (isset($vevent->DTEND)) {
-            $end = \DateTime::createFromInterface($vevent->DTEND->getDateTime());
-            // All-day events: DTEND is exclusive, subtract 1 day to get inclusive end
-            if (!isset($vevent->DTSTART['TZID']) && $vevent->DTSTART->isFloating()) {
-                $end = $end->modify('-1 day');
+            if ($dateOnly) {
+                // A date-only (all-day) event covers whole days and its DTEND is exclusive (RFC 5545), absent = one day.
+                // Stored like a blackout: 00:00:00 of the first day to 23:59:59 of the last.
+                $start->setTime(0, 0, 0);
+                $end = isset($vevent->DTEND)
+                    ? \DateTime::createFromInterface($vevent->DTEND->getDateTime())->modify('-1 day')
+                    : clone $start;
+                $end->setTime(23, 59, 59);
+                if ($end < $start) {
+                    $end = (clone $start)->setTime(23, 59, 59);
+                }
+            } else {
+                // A (floating or UTC) timed event keeps its times; it is not an all-day event.
+                $end = isset($vevent->DTEND)
+                    ? \DateTime::createFromInterface($vevent->DTEND->getDateTime())
+                    : (clone $start)->modify('+1 hour');
             }
+
+            $booking->setStartDate($start);
             $booking->setEndDate($end);
+        } elseif (isset($vevent->DTEND)) {
+            $booking->setEndDate(\DateTime::createFromInterface($vevent->DTEND->getDateTime()));
         }
 
         if (isset($vevent->STATUS)) {

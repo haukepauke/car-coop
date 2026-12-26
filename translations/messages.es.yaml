@@ -227,6 +227,23 @@ booking:
   deleted: Reserva eliminada.
   delete_not_allowed: Solo puedes eliminar tus propias reservas.
 car:
+  blackout:
+    link: 'No disponible'
+    title: 'No disponible'
+    intro: 'Periodos en los que los miembros no pueden reservar este coche (ausencia, taller, neumáticos de invierno). Los administradores sí pueden reservar. Las reservas anteriores se mantienen.'
+    none: 'No hay periodos definidos.'
+    add: 'Añadir periodo'
+    remove: 'Quitar'
+    back: 'Volver'
+    added: 'Periodo añadido.'
+    removed: 'Periodo eliminado.'
+    clashes: '%count% reserva existente coincide con este periodo. Se mantiene; habladlo con el miembro.|%count% reservas existentes coinciden con este periodo. Se mantienen; habladlo con los miembros.'
+    clash_hint: 'Al guardar se indica cuántas reservas existentes coinciden; no se modifican.'
+    form:
+      start: 'Desde'
+      end: 'Hasta (incluido)'
+      reason: 'Motivo (opcional)'
+      reason_help: 'Se muestra a los miembros que intenten reservar entonces.'
   add: Añadir vehículo
   created: Vehículo creado correctamente.
   new:
