@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use ApiPlatform\State\SerializerContextBuilderInterface;
 use App\Repository\TripRepository;
 use App\State\TripDeleteProcessor;
 use App\State\TripStateProcessor;
@@ -33,6 +34,11 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: TripStateProcessor::class,
         ),
         new Put(
+            // The custom processor persists this object directly, bypassing the default PUT merge.
+            denormalizationContext: [
+                'groups' => ['trip:write'],
+                SerializerContextBuilderInterface::ASSIGN_OBJECT_TO_POPULATE => true,
+            ],
             security: 'is_granted("ROLE_USER") and object.canModify(user)',
             securityPostDenormalize: 'object.getCar() === previous_object.getCar()',
             processor: TripStateProcessor::class,

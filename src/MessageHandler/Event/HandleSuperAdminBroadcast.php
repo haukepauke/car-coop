@@ -33,8 +33,9 @@ class HandleSuperAdminBroadcast
 
         $author = $this->userRepository->find($event->getAuthorId());
 
-        // Post the message to every car's board
-        foreach ($this->carRepository->findAll() as $car) {
+        $carIds = $event->getCarIds();
+        $cars = $carIds === null ? $this->carRepository->findAll() : $this->carRepository->findBy(['id' => $carIds]);
+        foreach ($cars as $car) {
             $message = new Message();
             $message->setCar($car);
             $message->setAuthor($author);
@@ -44,8 +45,13 @@ class HandleSuperAdminBroadcast
         }
         $this->em->flush();
 
-        // Send one email per user
-        $users = new ArrayCollection($this->userRepository->findAll());
+        if (!$event->shouldSendEmail()) {
+            return;
+        }
+
+        $users = new ArrayCollection($carIds === null
+            ? $this->userRepository->findAll()
+            : $this->userRepository->findActiveMembersOfCars($carIds));
 
         $email = (new TemplatedEmail())
             ->subject('event_email.broadcast.subject')

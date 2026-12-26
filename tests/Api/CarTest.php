@@ -31,6 +31,7 @@ class CarTest extends ApiTestCase
         $data = $response->toArray();
         $this->assertSame(static::$carId, $data['id']);
         $this->assertArrayHasKey('name', $data);
+        self::assertStringNotContainsString('lastActiv', $response->getContent());
     }
 
     public function testGetCollectionUnauthenticatedReturns401(): void

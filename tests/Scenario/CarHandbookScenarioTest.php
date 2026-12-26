@@ -38,6 +38,7 @@ final class CarHandbookScenarioTest extends ScenarioTestCase
 
         $handbook = $this->em()->getRepository(CarHandbook::class)->findOneBy(['car' => $car]);
         self::assertInstanceOf(CarHandbook::class, $handbook);
+        self::assertSame('handbook_updated', $this->em()->getConnection()->fetchOne('SELECT last_activity_type FROM car'));
 
         $this->client->request('GET', '/admin/car/show');
         $content = (string) $this->client->getResponse()->getContent();

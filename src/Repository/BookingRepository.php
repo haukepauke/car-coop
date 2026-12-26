@@ -4,7 +4,6 @@ namespace App\Repository;
 
 use App\Entity\Booking;
 use App\Entity\Car;
-use DateTime;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\OptimisticLockException;
@@ -52,27 +51,21 @@ class BookingRepository extends ServiceEntityRepository
         }
     }
 
-    public function findByCar(DateTime $startDate, DateTime $endDate, Car $car, int $limit)
-    {
-        return $this->createFindByCarQueryBuilder($startDate, $endDate, $car, $limit)
-            ->getQuery()
-            ->getResult()
-        ;
-    }
-
-    public function createFindByCarQueryBuilder(DateTime $startDate, DateTime $endDate, Car $car, int $limit)
+    /**
+     * @return Booking[]
+     */
+    public function findUpcomingByCar(Car $car, DateTimeInterface $from, int $limit): array
     {
         return $this->createQueryBuilder('b')
-            ->andWhere('b.car = :val')
-            ->andWhere('b.startDate >= :startDate')
-            ->andWhere('b.endDate <= :endDate')
-            ->setParameter('val', $car)
-            ->setParameter('startDate', $startDate)
-            ->setParameter('endDate', $endDate)
+            ->andWhere('b.car = :car')
+            ->andWhere('b.startDate >= :fromDate')
+            ->setParameter('car', $car)
+            ->setParameter('fromDate', $from)
             ->orderBy('b.startDate', 'ASC')
             ->addOrderBy('b.id', 'ASC')
             ->setMaxResults($limit)
-        ;
+            ->getQuery()
+            ->getResult();
     }
 
     /**

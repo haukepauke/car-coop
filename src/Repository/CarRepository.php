@@ -23,6 +23,16 @@ class CarRepository extends ServiceEntityRepository
         parent::__construct($registry, Car::class);
     }
 
+    /** @return list<array{id: int, name: string}> */
+    public function boardChoices(): array
+    {
+        return $this->createQueryBuilder('car')
+            ->select('car.id, car.name')
+            ->orderBy('car.name', 'ASC')
+            ->addOrderBy('car.id', 'ASC')
+            ->getQuery()->getArrayResult();
+    }
+
     /**
      * @throws ORMException
      * @throws OptimisticLockException

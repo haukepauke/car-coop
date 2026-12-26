@@ -9,7 +9,7 @@
         "ext-iconv": "*",
         "api-platform/core": "~4.3.23",
         "babdev/pagerfanta-bundle": "^4.0",
-        "doctrine/doctrine-bundle": "^2.6",
+        "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^3.2",
         "doctrine/orm": "^3.0",
         "dompdf/dompdf": "^3.1",

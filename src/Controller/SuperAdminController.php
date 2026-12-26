@@ -8,10 +8,12 @@ use App\Message\Event\SuperAdminBroadcastEvent;
 use App\Repository\CarRepository;
 use App\Repository\ResetPasswordRequestRepository;
 use App\Repository\UserRepository;
+use App\Service\ActivityOverview;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -27,12 +29,32 @@ class SuperAdminController extends AbstractController
     ) {}
 
     #[Route('/superadmin', name: 'app_superadmin')]
-    public function index(CarRepository $carRepo, UserRepository $userRepo): Response
+    public function index(Request $request, ActivityOverview $overview, CarRepository $carRepo, UserRepository $userRepo): Response
     {
-        return $this->render('superadmin/index.html.twig', [
-            'cars'  => $carRepo->findBy([], ['name' => 'ASC']),
-            'users' => $userRepo->findBy([], ['name' => 'ASC']),
+        $view = $request->query->get('view', 'cars');
+        $filter = $request->query->get('period', 'all');
+        $sort = $request->query->get('sort', 'newest');
+        if (!in_array($view, ['cars', 'users'], true)
+            || !in_array($filter, ['all', ...ActivityOverview::PERIODS], true)
+            || !in_array($sort, ['newest', 'oldest', 'name'], true)) {
+            throw $this->createNotFoundException();
+        }
+
+        $manage = $request->query->getBoolean('manage');
+        $response = $this->render('superadmin/index.html.twig', [
+            'view' => $view,
+            'period' => $filter,
+            'periods' => ActivityOverview::PERIODS,
+            'sort' => $sort,
+            'rows' => $overview->rows($view === 'users', $filter, $sort),
+            'boardChoices' => $carRepo->boardChoices(),
+            'manage' => $manage,
+            'cars' => $manage ? $carRepo->findBy([], ['name' => 'ASC']) : [],
+            'users' => $manage ? $userRepo->findBy([], ['name' => 'ASC']) : [],
         ]);
+        $response->headers->addCacheControlDirective('no-store');
+
+        return $response;
     }
 
     #[Route('/superadmin/user/{id}/delete', name: 'app_superadmin_user_delete', methods: ['POST'])]
@@ -66,7 +88,7 @@ class SuperAdminController extends AbstractController
     }
 
     #[Route('/superadmin/broadcast', name: 'app_superadmin_broadcast', methods: ['POST'])]
-    public function broadcast(Request $request, MessageBusInterface $bus): Response
+    public function broadcast(Request $request, MessageBusInterface $bus, CarRepository $carRepo): Response
     {
         if (!$this->isCsrfTokenValid('superadmin_broadcast', $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -75,16 +97,41 @@ class SuperAdminController extends AbstractController
         $subject = trim(strip_tags($request->request->get('subject', '')));
         $content = trim($this->htmlSanitizer->sanitize($request->request->get('content', '')));
 
-        if ($subject === '' || $content === '') {
+        if ($subject === '' || trim(strip_tags($content)) === '') {
             $this->addFlash('error', $this->translator->trans('superadmin.broadcast.error_empty'));
             return $this->redirectToRoute('app_superadmin');
         }
 
+        $audience = $request->request->get('audience');
+        $ids = $request->request->all('cars');
+        $carIds = [];
+        foreach ($ids as $id) {
+            if (!is_string($id) || !ctype_digit($id) || (string) (int) $id !== $id || (int) $id < 1) {
+                throw new BadRequestHttpException();
+            }
+            $carIds[(int) $id] = (int) $id;
+        }
+
+        if ($audience === 'all' && !$carIds) {
+            $carIds = null;
+        } elseif ($audience !== 'selected' || !$carIds || $carRepo->count(['id' => array_values($carIds)]) !== count($carIds)) {
+            $this->addFlash('error', $this->translator->trans('superadmin.broadcast.error_selection'));
+            return $this->redirectToRoute('app_superadmin');
+        } else {
+            $carIds = array_values($carIds);
+        }
+
         /** @var User $currentUser */
         $currentUser = $this->getUser();
-        $bus->dispatch(new SuperAdminBroadcastEvent($subject, $content, $currentUser->getId()));
+        $sendEmail = $request->request->getBoolean('send_email');
+        $bus->dispatch(new SuperAdminBroadcastEvent($subject, $content, $currentUser->getId(), $carIds, $sendEmail));
 
-        $this->addFlash('success', $this->translator->trans('superadmin.broadcast.sent'));
+        $status = match (true) {
+            $carIds === null => $sendEmail ? 'superadmin.broadcast.sent' : 'superadmin.broadcast.posted_all',
+            $sendEmail => 'superadmin.broadcast.posted_email',
+            default => 'superadmin.broadcast.posted',
+        };
+        $this->addFlash('success', $this->translator->trans($status));
         return $this->redirectToRoute('app_superadmin');
     }
 

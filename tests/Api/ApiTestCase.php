@@ -26,6 +26,15 @@ abstract class ApiTestCase extends BaseApiTestCase
     protected static string $token;
     protected static string $refreshToken;
 
+    protected function assertLastCarActivity(string $type): void
+    {
+        $activity = static::em()->getConnection()->fetchAssociative(
+            'SELECT last_activity_date, last_activity_type FROM car WHERE id = ?', [static::$carId],
+        );
+        self::assertSame($type, $activity['last_activity_type']);
+        self::assertSame(date('Y-m-d'), $activity['last_activity_date']);
+    }
+
     // ── Fixture lifecycle ─────────────────────────────────────────────────────
 
     public static function setUpBeforeClass(): void

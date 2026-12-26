@@ -13,14 +13,40 @@
 <div class="col-xl-12 mt-5">
     <h3>{{ 'superadmin.title'|trans }}</h3>
 
+    {% include 'superadmin/_activity.html.twig' %}
+
     {# ── Broadcast message ────────────────────────────────────────────────── #}
     <h5 class="mt-4">{{ 'superadmin.broadcast.title'|trans }}</h5>
-    <p class="text-muted small">{{ 'superadmin.broadcast.description'|trans }}</p>
-
     <div class="card mb-4">
         <div class="card-body">
             <form method="post" action="{{ path('app_superadmin_broadcast') }}" id="message-form">
                 <input type="hidden" name="_token" value="{{ csrf_token('superadmin_broadcast') }}">
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">{{ 'superadmin.broadcast.audience'|trans }}</legend>
+                    <label class="form-check">
+                        <input class="form-check-input" type="radio" name="audience" value="selected" checked>
+                        {{ 'superadmin.broadcast.selected'|trans }}
+                    </label>
+                    <fieldset id="broadcast-picker" class="ms-sm-4 mb-2">
+                        <legend class="visually-hidden">{{ 'superadmin.cars'|trans }}</legend>
+                        <input type="search" class="form-control mb-2" id="broadcast-search"
+                               aria-label="{{ 'superadmin.broadcast.search'|trans }}" placeholder="{{ 'superadmin.broadcast.search'|trans }}">
+                        <div class="border rounded p-2 overflow-auto" style="max-height: 13rem">
+                            {% for board in boardChoices %}
+                                <label class="form-check mb-1">
+                                    <input type="checkbox" class="form-check-input" name="cars[]" value="{{ board.id }}">
+                                    {{ board.name }} <small class="text-muted">#{{ board.id }}</small>
+                                </label>
+                            {% endfor %}
+                            <span id="broadcast-empty" class="text-muted small" hidden>{{ 'activity.empty'|trans }}</span>
+                        </div>
+                        <div class="small mt-1" aria-live="polite">{{ 'superadmin.broadcast.count'|trans }} <output id="broadcast-count">0</output></div>
+                    </fieldset>
+                    <label class="form-check">
+                        <input class="form-check-input" type="radio" name="audience" value="all">
+                        {{ 'superadmin.broadcast.description'|trans }}
+                    </label>
+                </fieldset>
                 <div class="mb-3">
                     <label for="broadcast-subject" class="form-label">{{ 'superadmin.broadcast.subject'|trans }}</label>
                     <input type="text" class="form-control" id="broadcast-subject" name="subject" required maxlength="255">
@@ -28,9 +54,12 @@
                 <label class="form-label">{{ 'superadmin.broadcast.content'|trans }}</label>
                 <div id="quill-editor" style="min-height: 8rem;"></div>
                 <input type="hidden" name="content" id="message-content">
-                <button type="button" class="btn btn-warning mt-2"
-                        data-bs-toggle="modal" data-bs-target="#broadcastConfirmModal">
-                    <i class="fas fa-bullhorn"></i> {{ 'superadmin.broadcast.submit'|trans }}
+                <label class="form-check mt-3">
+                    <input type="checkbox" class="form-check-input" name="send_email" value="1" checked>
+                    {{ 'superadmin.broadcast.send_email'|trans }}
+                </label>
+                <button type="submit" class="btn btn-primary mt-2" id="broadcast-review" disabled>
+                    <i class="fas fa-bullhorn"></i> {{ 'superadmin.broadcast.review'|trans }}
                 </button>
             </form>
         </div>
@@ -38,6 +67,12 @@
 
     <hr class="my-5">
 
+    <a id="management" class="btn btn-outline-secondary mb-3"
+       href="{{ path('app_superadmin', {view: view, period: period, sort: sort, manage: manage ? 0 : 1}) }}#management"
+       aria-expanded="{{ manage ? 'true' : 'false' }}">
+        {{ (manage ? 'activity.hide_management' : 'activity.show_management')|trans }}
+    </a>
+    {% if manage %}
     {# ── Cars ─────────────────────────────────────────────────────────────── #}
     <h5 class="mt-4">{{ 'superadmin.cars'|trans }}</h5>
     <div class="table-responsive">
@@ -92,8 +127,6 @@
                     <th class="text-center">{{ 'user.user'|trans }}</th>
                     <th class="text-center">{{ 'email'|trans }}</th>
                     <th class="text-center">{{ 'user.verified'|trans }}</th>
-                    <th class="text-center">{{ 'user.first_login'|trans }}</th>
-                    <th class="text-center">{{ 'user.last_login'|trans }}</th>
                     <th class="text-center">{{ 'superadmin.cars'|trans }}</th>
                     <th class="text-center">{{ 'user.status'|trans }}</th>
                     <th class="text-center">{{ 'superadmin.roles'|trans }}</th>
@@ -119,8 +152,6 @@
                             <i class="fas fa-times text-danger"></i>
                         {% endif %}
                     </td>
-                    <td data-label="{{ 'user.first_login'|trans }}" class="align-middle text-center">{{ user.firstLogin ? user.firstLogin|format_datetime(locale=format_locale(app.request.locale)) : '-' }}</td>
-                    <td data-label="{{ 'user.last_login'|trans }}" class="align-middle text-center">{{ user.lastLogin ? user.lastLogin|format_datetime(locale=format_locale(app.request.locale)) : '-' }}</td>
                     <td data-label="{{ 'superadmin.cars'|trans }}" class="align-middle text-center">
                         {% for car in user.cars %}
                             {{ car.name }}{% if not loop.last %}, {% endif %}
@@ -152,27 +183,38 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="9" class="text-center text-muted">{{ 'superadmin.no_users'|trans }}</td></tr>
+                <tr><td colspan="8" class="text-center text-muted">{{ 'superadmin.no_users'|trans }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% endif %}
 </div>
 
 {# ── Broadcast confirm modal ───────────────────────────────────────────────── #}
-<div class="modal fade" id="broadcastConfirmModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade" id="broadcastConfirmModal" aria-labelledby="broadcast-title" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-warning">
-                <h5 class="modal-title"><i class="fas fa-bullhorn me-2"></i>{{ 'superadmin.broadcast.title'|trans }}</h5>
+                <h5 class="modal-title" id="broadcast-title"><i class="fas fa-bullhorn me-2"></i>{{ 'superadmin.broadcast.title'|trans }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'close'|trans }}"></button>
             </div>
-            <div class="modal-body">{{ 'superadmin.broadcast.confirm'|trans }}</div>
+            <div class="modal-body">
+                <p class="fw-semibold text-break" id="broadcast-preview-subject"></p>
+                <p id="broadcast-confirm-all" hidden>{{ 'superadmin.broadcast.confirm'|trans }}</p>
+                <p id="broadcast-confirm-all-boards" hidden>{{ 'superadmin.broadcast.confirm_all_boards'|trans }}</p>
+                <div id="broadcast-confirm-selected">
+                    <p id="broadcast-confirm-email">{{ 'superadmin.broadcast.confirm_email'|trans }}</p>
+                    <p id="broadcast-confirm-boards" hidden>{{ 'superadmin.broadcast.confirm_selected'|trans }}</p>
+                    <ul id="broadcast-recipients" class="text-break"></ul>
+                </div>
+            </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'cancel'|trans }}</button>
-                <button type="button" class="btn btn-warning" id="broadcastConfirmBtn"
-                        onclick="document.getElementById('message-content').value = document.querySelector('#quill-editor .ql-editor').innerHTML; document.getElementById('message-form').submit();">
-                    <i class="fas fa-bullhorn"></i> {{ 'superadmin.broadcast.submit'|trans }}
+                <button type="submit" form="message-form" class="btn btn-warning" id="broadcastConfirmBtn">
+                    <span id="broadcast-post">{{ 'superadmin.broadcast.post'|trans }}</span>
+                    <span id="broadcast-post-email" hidden>{{ 'superadmin.broadcast.post_email'|trans }}</span>
+                    <span id="broadcast-send" hidden>{{ 'superadmin.broadcast.submit'|trans }}</span>
                 </button>
             </div>
         </div>

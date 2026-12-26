@@ -1118,9 +1118,46 @@ html[data-theme="dark"] .mobile-nav-item.active i {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Mobile layout adjustments
+   Superadmin overview
    ═══════════════════════════════════════════════════════════ */
+#management {
+    scroll-margin-top: 6rem;
+}
+
+.activity-overview .nav-tabs {
+    --bs-nav-link-color: var(--cc-primary-dark);
+    --bs-nav-link-hover-color: var(--cc-primary-dark);
+    --bs-nav-tabs-link-active-bg: var(--cc-surface);
+    --bs-nav-tabs-link-active-color: var(--cc-text);
+    --bs-nav-tabs-border-color: var(--cc-border);
+    --bs-nav-tabs-link-active-border-color: var(--cc-border) var(--cc-border) var(--cc-surface);
+}
+
+/* Mobile layout adjustments */
 @media (max-width: 991.98px) {
+    .activity-overview form label {
+        flex: 1 1 10rem;
+        max-width: 100%;
+    }
+
+    .activity-overview .mobile-data-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .activity-overview .mobile-data-table tbody td {
+        padding: .6rem .75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .activity-overview td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    .activity-overview td[colspan="2"] + td {
+        grid-area: 1 / 2;
+    }
+
     body {
         padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }

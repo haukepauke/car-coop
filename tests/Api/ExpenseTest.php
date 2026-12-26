@@ -84,6 +84,7 @@ class ExpenseTest extends ApiTestCase
         $this->assertSame('service', $data['type']);
         $this->assertSame('Oil change', $data['name']);
         $this->assertArrayHasKey('editor', $data);
+        $this->assertLastCarActivity('expense_created');
     }
 
     public function testPostRejectsUserOutsideSelectedCar(): void
@@ -138,6 +139,7 @@ class ExpenseTest extends ApiTestCase
         $this->assertSame('other', $data['type']);
         $this->assertSame('Parking fee', $data['name']);
         $this->assertEquals(12.0, $data['amount']);
+        $this->assertLastCarActivity('expense_updated');
     }
 
     public function testPutCannotReassignExpenseToAnotherCar(): void
