@@ -654,6 +654,7 @@ trips:
   split.date.end_max: De einddatum van de tweede rit mag niet na de startdatum van de volgende rit liggen.
   delete_blocked: "Verwijderen van rit afgebroken. Er bestaan nieuwere ritten voor dit voertuig. Alleen de laatste rit kan worden verwijderd."
 registration:
+  rate_limited: Te veel pogingen. Wacht een uur en probeer het opnieuw.
   form:
     headline: Registratie
     no_account: Nog geen account?

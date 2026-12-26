@@ -664,6 +664,7 @@ trips:
   split.date.end_max: Das Enddatum der zweiten Fahrt darf nicht nach dem Startdatum der nächsten Fahrt liegen.
   delete_blocked: "Löschen abgebrochen. Es gibt neuere Fahrten für dieses Fahrzeug. Nur die letzte Fahrt kann gelöscht werden."
 registration:
+  rate_limited: Zu viele Versuche. Bitte warte eine Stunde und versuche es erneut.
   form:
     headline: Registrierung
     no_account: Noch kein Konto?

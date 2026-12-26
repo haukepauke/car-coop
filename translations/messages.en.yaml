@@ -655,6 +655,7 @@ trips:
   split.date.end_max: The end date of the second trip cannot be after the start date of the following trip.
   delete_blocked: "Trip deletion aborted. Newer trips for this vehicle exist. Only the last trip can be deleted."
 registration:
+  rate_limited: Too many attempts. Please wait an hour and try again.
   form:
     headline: Registration
     no_account: Don't have an account yet?
