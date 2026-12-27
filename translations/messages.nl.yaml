@@ -522,6 +522,26 @@ service_free: Service (gratis)
 start: Start
 status: Status
 placeholder_free: Tijdelijke aanduiding (gratis)
+profile_picture:
+  upload: Eigen foto uploaden
+  avatars:
+    driver: Bloemenhemd
+    dreamer: Dromer
+    headphones: Koptelefoon
+    sunshine: Gele haarband
+    pink: Roze haar
+    thinker: Denker
+    laugh: Lachend
+    breeze: Haar in de wind
+    teal: Turquoise hoofddoek
+    bubble-car: Dwergauto
+    camper: Camper
+    cargo-bike: Bakfiets
+    ice-cream-van: IJswagen
+    off-road: Terreinwagen
+    pickup: Pick-up
+    scooter: Scooter
+    wagon: Stationwagen
 user:
   active: Actief
   retire:

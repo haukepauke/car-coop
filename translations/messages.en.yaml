@@ -523,6 +523,26 @@ service_free: Service (free)
 start: Start
 status: Status
 placeholder_free: Placeholder (free)
+profile_picture:
+  upload: Upload your own picture
+  avatars:
+    driver: Floral shirt
+    dreamer: Dreamer
+    headphones: Headphones
+    sunshine: Yellow headband
+    pink: Pink hair
+    thinker: Thinker
+    laugh: Laughing
+    breeze: Windblown hair
+    teal: Teal headscarf
+    bubble-car: Bubble car
+    camper: Camper
+    cargo-bike: Cargo bike
+    ice-cream-van: Ice cream van
+    off-road: Off-road vehicle
+    pickup: Pickup truck
+    scooter: Scooter
+    wagon: Station wagon
 user:
   active: Active
   retire:

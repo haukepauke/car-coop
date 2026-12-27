@@ -2,6 +2,7 @@
 
 namespace App\Tests\Scenario;
 
+use App\Entity\User;
 use PHPUnit\Framework\Attributes\TestWith;
 
 final class UserProfileScenarioTest extends ScenarioTestCase
@@ -20,6 +21,50 @@ final class UserProfileScenarioTest extends ScenarioTestCase
         $existing = $this->reloadUser('existing@test.local');
         self::assertSame('light', $existing->getThemePreference());
         self::assertFalse($existing->isShowWelcomeTour());
+    }
+
+    public function testProfileCanSwitchBetweenAssignedAvatarAndUpload(): void
+    {
+        $email = 'avatar@test.local';
+        $user = $this->createUser($email);
+        $this->createCarMembership($user);
+        $assigned = $user->getAvatar();
+        self::assertContains($assigned, User::AVATARS);
+
+        $this->loginThroughForm($email, 'ScenarioPass123!');
+        $this->followRedirectChain();
+        $page = $this->client->request('GET', '/admin/user/edit');
+        self::assertCount(9, $page->filterXPath('//input[@name="user_form[avatar]"]'));
+        self::assertSame($assigned, $page->filterXPath('//input[@type="radio" and @checked]')->attr('value'));
+
+        $form = $page->filterXPath('//form')->form();
+        $form['user_form[picture]']->upload(dirname(__DIR__, 2).'/assets/static/paper/tuktuk.png');
+        $this->client->submit($form);
+        self::assertResponseRedirects('/admin/user/list');
+        $user = $this->reloadUser($email);
+        self::assertNull($user->getAvatar());
+        self::assertNotNull($user->getProfilePicturePath());
+        $filename = $user->getProfilePicturePath();
+        $path = static::getContainer()->getParameter('car_picture_directory').'/users/'.$filename;
+        self::assertFileExists($path);
+
+        try {
+            $page = $this->client->request('GET', '/admin/user/edit');
+            $this->client->submit($page->filterXPath('//form')->form(['user_form[name]' => 'New name']));
+            self::assertResponseRedirects('/admin/user/list');
+            self::assertSame($filename, $this->reloadUser($email)->getProfilePicturePath());
+
+            $choice = $assigned === 'teal' ? 'breeze' : 'teal';
+            $page = $this->client->request('GET', '/admin/user/edit');
+            $this->client->submit($page->filterXPath('//form')->form(['user_form[avatar]' => $choice]));
+            self::assertResponseRedirects('/admin/user/list');
+            $page = $this->client->followRedirect();
+            self::assertSame($choice, $this->reloadUser($email)->getAvatar());
+            self::assertNull($this->reloadUser($email)->getProfilePicturePath());
+            self::assertStringContainsString('avatar-'.$choice, $page->filterXPath('//*[@id="nav-user"]//img')->attr('src'));
+        } finally {
+            unlink($path);
+        }
     }
 
     #[TestWith(['dark'])]

@@ -193,6 +193,11 @@ html[data-theme="paper"] {
     .auth-shell h1 { color: var(--raspberry); }
     .auth-links { flex-wrap: wrap; margin-top: 1.25rem; font-size: 1rem; }
     .auth-shell .form-outline { text-align: left; }
+    [data-controller="avatar"] {
+        --avatar-tile: var(--paper);
+        --avatar-selected: var(--yellow);
+        --avatar-border: var(--ink);
+    }
     .form-label { color: var(--ink); font-weight: 700; font-size: 1rem; }
     .form-control, .form-select, .form-check-input {
         border: 2px solid var(--ink);

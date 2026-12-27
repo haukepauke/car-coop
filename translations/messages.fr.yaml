@@ -522,6 +522,26 @@ service_free: Service (gratuit)
 start: Début
 status: Statut
 placeholder_free: Espace réservé (gratuit)
+profile_picture:
+  upload: Importer une photo personnelle
+  avatars:
+    driver: Chemise à fleurs
+    dreamer: Air rêveur
+    headphones: Casque audio
+    sunshine: Bandeau jaune
+    pink: Cheveux roses
+    thinker: Air pensif
+    laugh: Éclat de rire
+    breeze: Cheveux au vent
+    teal: Foulard turquoise
+    bubble-car: Voiturette
+    camper: Camping-car
+    cargo-bike: Vélo cargo
+    ice-cream-van: Camion de glaces
+    off-road: Tout-terrain
+    pickup: Pick-up
+    scooter: Scooter
+    wagon: Break
 user:
   active: Actif
   retire:

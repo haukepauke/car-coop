@@ -1,0 +1,13 @@
+{{ form_errors(carForm) }}
+{{ form_row(carForm.name) }}
+{{ form_row(carForm.licensePlate) }}
+{{ form_row(carForm.mileage) }}
+{{ form_row(carForm.milageUnit) }}
+{{ form_row(carForm.currency) }}
+{{ form_row(carForm.make) }}
+{{ form_row(carForm.vendor) }}
+{{ form_row(carForm.fuelType) }}
+{% if carForm.fuelConsumption100 is defined %}
+    {{ form_row(carForm.fuelConsumption100) }}
+{% endif %}
+{% include 'common/_profile_picture_picker.html.twig' with {form: carForm, title: 'car.form.profile.picture'} %}

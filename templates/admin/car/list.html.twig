@@ -23,7 +23,10 @@
         <tbody>
             {% for car in cars %}
                 <tr>
-                    <td data-label="{{ 'car.form.name'|trans }}">{{ car.name }}</td>
+                    <td data-label="{{ 'car.form.name'|trans }}">
+                        {% include 'common/_profile_picture.html.twig' with {owner: car, size: 40, currentTheme: currentTheme} only %}
+                        {{ car.name }}
+                    </td>
                     <td data-label="{{ 'car.form.licenseplate'|trans }}">{{ car.licensePlate }}</td>
                     <td data-label="{{ 'car.mileage'|trans }}">{{ car.mileage }}</td>
                     <td data-label="{{ 'car.form.mileageunit'|trans }}">{{ car.milageUnit }}</td>

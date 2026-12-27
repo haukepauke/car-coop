@@ -532,6 +532,26 @@ service_free: Werkstatt/Service (kostenlos)
 start: Start
 status: Status
 placeholder_free: Platzhalter (kostenlos)
+profile_picture:
+  upload: Eigenes Bild hochladen
+  avatars:
+    driver: Blumenhemd
+    dreamer: Verträumt
+    headphones: Kopfhörer
+    sunshine: Gelbes Stirnband
+    pink: Rosa Haare
+    thinker: Nachdenklich
+    laugh: Lachend
+    breeze: Zerzauste Haare
+    teal: Türkises Kopftuch
+    bubble-car: Kabinenroller
+    camper: Wohnmobil
+    cargo-bike: Lastenrad
+    ice-cream-van: Eiswagen
+    off-road: Geländewagen
+    pickup: Pick-up
+    scooter: Motorroller
+    wagon: Kombi
 user:
   active: Aktiv
   retire:

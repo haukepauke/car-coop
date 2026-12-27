@@ -30,7 +30,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    use HasProfilePicture;
+
+    public const PICTURE_DIRECTORY = 'users';
     public const LOCALES = ['en', 'de', 'nl', 'fr', 'es', 'pl'];
+    public const AVATARS = [
+        'driver', 'dreamer', 'headphones', 'sunshine', 'pink', 'thinker', 'laugh', 'breeze', 'teal',
+    ];
     public const DEFAULT_THEME = 'paper';
     public const THEMES = [self::DEFAULT_THEME, 'light', 'dark', 'classic'];
 
@@ -140,6 +146,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
+        $this->assignRandomAvatar();
         $this->expenses = new ArrayCollection();
         $this->trips = new ArrayCollection();
         $this->userTypes = new ArrayCollection();
@@ -657,18 +664,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setColor(?string $color): self
     {
         $this->color = $color;
-
-        return $this;
-    }
-
-    public function getProfilePicturePath(): ?string
-    {
-        return $this->profilePicturePath;
-    }
-
-    public function setProfilePicturePath(?string $profilePicturePath): self
-    {
-        $this->profilePicturePath = $profilePicturePath;
 
         return $this;
     }

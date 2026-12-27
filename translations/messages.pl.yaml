@@ -522,6 +522,26 @@ service_free: Serwis (bez opłat)
 start: Start
 status: Status
 placeholder_free: Symbol zastępczy (bez opłat)
+profile_picture:
+  upload: Prześlij własne zdjęcie
+  avatars:
+    driver: Koszula w kwiaty
+    dreamer: Marzyciel
+    headphones: Słuchawki
+    sunshine: Żółta opaska
+    pink: Różowe włosy
+    thinker: Zamyślenie
+    laugh: Śmiech
+    breeze: Rozwiane włosy
+    teal: Turkusowa chusta
+    bubble-car: Mikrosamochód
+    camper: Kamper
+    cargo-bike: Rower transportowy
+    ice-cream-van: Furgonetka z lodami
+    off-road: Samochód terenowy
+    pickup: Pick-up
+    scooter: Skuter
+    wagon: Kombi
 user:
   active: Aktywny
   retire:

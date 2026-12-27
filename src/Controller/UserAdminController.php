@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Invitation;
 use App\Entity\User;
 use App\Form\InvitationEntryType;
+use App\Form\ProfilePictureFields;
 use App\Form\UserFormType;
 use App\Message\Event\InvitationCreatedEvent;
 use App\Message\Event\UserRemovedEvent;
@@ -13,13 +14,11 @@ use App\Repository\UserRepository;
 use App\Security\EmailChangeService;
 use App\Security\SecurityAuditLogger;
 use App\Service\ActiveCarService;
-use App\Service\FileUploaderService;
 use App\Service\InvitationMailerService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -210,7 +209,7 @@ class UserAdminController extends AbstractController
     public function edit(
         EntityManagerInterface $em,
         Request $request,
-        FileUploaderService $fileUploader,
+        ProfilePictureFields $pictures,
         TranslatorInterface $translator,
         UserPasswordHasherInterface $hasher,
         UserRepository $users,
@@ -237,13 +236,7 @@ class UserAdminController extends AbstractController
                 $user->requestEmailChange($email);
             }
 
-            /** @var UploadedFile $picture */
-            $picture = $form->get('picture')->getData();
-            if ($picture) {
-                $pictureFilename = $fileUploader->upload($picture, 'users');
-                $user->setProfilePicturePath($pictureFilename);
-            }
-
+            $pictures->apply($form);
             $em->persist($user);
             $em->flush();
 

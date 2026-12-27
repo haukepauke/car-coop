@@ -57,3 +57,40 @@ test.describe('edit forms', () => {
     await expect(page.locator('.table > tbody').first()).toContainText('Playwright trip updated');
   });
 });
+
+test('user and vehicle avatar pickers work in every theme', async ({ page }) => {
+  await login(page);
+  for (const [path, count] of [['/admin/user/edit', 9], ['/admin/car/edit', 8]]) {
+    await page.goto(path);
+    const picker = page.locator('[data-controller="avatar"]');
+    const choices = picker.locator('.avatar-choice');
+    const preview = picker.locator('legend img');
+    const upload = picker.locator('input[type=file]');
+    await expect(choices).toHaveCount(count);
+
+    for (const theme of ['paper', 'light', 'dark', 'classic']) {
+      await test.step(`${path} in ${theme}`, async () => {
+        await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        for (const width of [1280, 375]) {
+          await page.setViewportSize({ width, height: 900 });
+          await choices.first().click();
+          await page.keyboard.press('ArrowRight');
+          const selected = choices.nth(1);
+          await expect(selected.getByRole('radio')).toBeChecked();
+          await expect(selected).toHaveCSS('outline-style', 'solid');
+          await expect(preview).toHaveJSProperty('src', await selected.locator('img').evaluate(img => img.src));
+          await expect(preview).toHaveJSProperty('complete', true);
+          expect(await preview.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+          expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+        }
+
+        await upload.setInputFiles('assets/static/paper/tuktuk.png');
+        await expect(preview).toHaveAttribute('src', /^blob:/);
+        await expect(picker.locator(':checked')).toHaveCount(0);
+        await choices.last().click();
+        await expect(upload).toHaveValue('');
+        await expect(preview).toHaveJSProperty('src', await choices.last().locator('img').evaluate(img => img.src));
+      });
+    }
+  }
+});

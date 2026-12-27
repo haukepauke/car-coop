@@ -23,18 +23,12 @@
             <nav class="navbar navbar-expand-lg fixed-top" data-bs-theme="{{ currentTheme == 'paper' ? 'light' : 'dark' }}">
                 <div class="container-fluid">
                     <a class="navbar-brand" href="{{ is_granted('IS_AUTHENTICATED_REMEMBERED') ? path('app_car_show') : '#' }}">
-                        {%if is_granted('IS_AUTHENTICATED_REMEMBERED') and car is defined %}
-                        {% if car.profilePicturePath|default %}
-                        <img id="navbar-brand-img" src="{{ asset('/uploads/cars/' ~ car.getProfilePicturePath())|imagine_filter('profile_thumb') }}" alt="" width="50"
-                            height="50" class="rounded-circle d-inline-block">
-                        {% else %}
-                        <img id="navbar-brand-img" src="{{ defaultCar }}" alt="" width="50" height="50"
-                            class="rounded-circle d-inline-block">
-                        {% endif %}
+                        {%if is_granted('IS_AUTHENTICATED_REMEMBERED') and car is defined and car %}
+                        {% include 'common/_profile_picture.html.twig' with {owner: car, id: 'navbar-brand-img', size: 50, currentTheme: currentTheme} only %}
                         <span id="navbar-brand-name">{{ car.name }}</span>
                         {% else %}
                         <img id="navbar-brand-img" src="{{ defaultCar }}" alt="" width="50" height="50"
-                            class="rounded-circle d-inline-block">
+                            class="d-inline-block">
                         <span id="navbar-brand-name">Car Coop</span>
                         {% endif %}
                     </a>
@@ -83,14 +77,7 @@
                             <li id="nav-user" class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                                     aria-expanded="false">
-                                    {% if app.user.profilePicturePath|default %}
-                                    <img class="rounded-circle"
-                                        src="{{ asset('/uploads/users/' ~ app.user.profilePicturePath)|imagine_filter('profile_thumb') }}" alt="" height="30"
-                                        width="30">
-                                    {% else %}
-                                    <img class="rounded-circle" src="{{ asset('static/default-user.png') }}" alt=""
-                                        height="30" width="30">
-                                    {% endif %}{{ app.user.name }}
+                                    {% include 'common/_profile_picture.html.twig' with {owner: app.user, size: 30} only %}{{ app.user.name }}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="{{ path('app_user_edit') }}">{{
