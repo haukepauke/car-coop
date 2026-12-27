@@ -151,9 +151,19 @@ class CarChartService
     private function getThemePalette(): array
     {
         $user = $this->security->getUser();
-        $theme = $user instanceof User ? $user->getThemePreference() : 'light';
+        $theme = $user instanceof User ? $user->getThemePreference() : User::DEFAULT_THEME;
 
         return match ($theme) {
+            'paper' => [
+                'balanceFill' => '#ffcb46',
+                'balanceBorder' => '#271e22',
+                'spentFill' => '#08665e',
+                'spentBorder' => '#271e22',
+                'axisText' => '#271e22',
+                'legendText' => '#271e22',
+                'titleText' => '#271e22',
+                'grid' => 'rgba(118, 81, 107, 0.25)',
+            ],
             'dark' => [
                 'balanceFill' => 'rgba(255, 120, 222, 0.72)',
                 'balanceBorder' => '#ff78de',

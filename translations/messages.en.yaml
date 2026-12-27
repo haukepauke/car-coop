@@ -197,8 +197,9 @@ amount: Amount
 author: Author
 banktransfer: Bank transfer
 booking:
+  no_upcoming: No upcoming bookings.
   bookings: Bookings
-  new: New Booking
+  new: New booking
   overlap:
     inline: "Warning: this period overlaps with %count% existing booking(s)."
     flash: "The booking was saved, but it overlaps with %count% existing booking(s)."
@@ -212,7 +213,7 @@ booking:
     base_url_label: Server base URL (for DAVx5 and auto-discovery clients)
   add:
     for: Add booking for
-  create: Create Booking
+  create: Create booking
   edit:
     for: Edit booking for
   form:
@@ -220,9 +221,9 @@ booking:
     enddate: End date
     title: Description
     status: Status
-  calendar: Booking Calendar
-  delete: Delete Booking
-  update: Update Booking
+  calendar: Booking calendar
+  delete: Delete booking
+  update: Update booking
   created: Booking created.
   updated: Booking updated.
   deleted: Booking deleted.
@@ -356,7 +357,7 @@ export:
   data_export: Data export
   distance: Distance
   generated: Generated
-  all_time_summary: All-time Summary
+  all_time_summary: All-time summary
   total_trips: Total trips
   total_distance: Total distance driven
   total_expenses: Total expenses
@@ -417,7 +418,7 @@ event_email:
 entry:
   created_by: Created/Last edited by
 expenses:
-  delete: Delete Expense
+  delete: Delete expense
   expenses: Expenses
   for: Expenses for
   form:
@@ -469,7 +470,7 @@ invitation:
     by: Invited by
   pending: Pending invitations
   onboarding:
-    title: Invite Members
+    title: Invite members
     description: "Your vehicle has been set up! Invite other members to share it. You can skip this step and invite members later via Administration → Manage users."
     submit: Send invitations
     invite_another: Add another member
@@ -500,7 +501,7 @@ payments:
     for: New payment for
     add: Add payment
   for: Payment for
-  delete: Delete Payment
+  delete: Delete payment
   edit:
     update: Update payment
     for: Edit payment for
@@ -562,6 +563,7 @@ user:
   inactive: Inactive
   locale: Language
   theme:
+    paper: Paper
     label: Theme
     light: Colorful light
     dark: Colorful dark

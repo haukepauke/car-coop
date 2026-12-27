@@ -2,11 +2,34 @@
 
 namespace App\Tests\Scenario;
 
+use PHPUnit\Framework\Attributes\TestWith;
+
 final class UserProfileScenarioTest extends ScenarioTestCase
 {
-    public function testUserCanChangeThemePreferenceFromProfile(): void
+    public function testNewAccountUsesPaperWithoutChangingExistingPreferences(): void
+    {
+        $existing = $this->createUser('existing@test.local');
+        $existing->setThemePreference('light');
+        $existing->setShowWelcomeTour(false);
+        $this->em()->flush();
+        $this->em()->clear();
+
+        $this->createUser('new@test.local');
+
+        self::assertSame('paper', $this->reloadUser('new@test.local')->getThemePreference());
+        $existing = $this->reloadUser('existing@test.local');
+        self::assertSame('light', $existing->getThemePreference());
+        self::assertFalse($existing->isShowWelcomeTour());
+    }
+
+    #[TestWith(['dark'])]
+    #[TestWith(['classic'])]
+    #[TestWith(['light'])]
+    #[TestWith(['paper'])]
+    public function testUserCanChangeThemePreferenceFromProfile(string $theme): void
     {
         $user = $this->createUser('theme-scenario@test.local');
+        $user->setThemePreference($theme === 'paper' ? 'light' : 'paper');
         $this->createCarMembership($user);
 
         $this->loginThroughForm('theme-scenario@test.local', 'ScenarioPass123!');
@@ -14,34 +37,14 @@ final class UserProfileScenarioTest extends ScenarioTestCase
 
         $crawler = $this->client->request('GET', '/admin/user/edit');
         $form = $crawler->filterXPath('//form')->form([
-            'user_form[themePreference]' => 'dark',
+            'user_form[themePreference]' => $theme,
         ]);
 
         $this->client->submit($form);
         $this->followRedirectChain();
 
-        self::assertSame('dark', $this->reloadUser('theme-scenario@test.local')->getThemePreference());
-        self::assertStringContainsString('data-theme="dark"', (string) $this->client->getResponse()->getContent());
-    }
-
-    public function testUserCanChangeThemePreferenceToClassicFromProfile(): void
-    {
-        $user = $this->createUser('classic-theme-scenario@test.local');
-        $this->createCarMembership($user);
-
-        $this->loginThroughForm('classic-theme-scenario@test.local', 'ScenarioPass123!');
-        $this->followRedirectChain();
-
-        $crawler = $this->client->request('GET', '/admin/user/edit');
-        $form = $crawler->filterXPath('//form')->form([
-            'user_form[themePreference]' => 'classic',
-        ]);
-
-        $this->client->submit($form);
-        $this->followRedirectChain();
-
-        self::assertSame('classic', $this->reloadUser('classic-theme-scenario@test.local')->getThemePreference());
-        self::assertStringContainsString('data-theme="classic"', (string) $this->client->getResponse()->getContent());
+        self::assertSame($theme, $this->reloadUser('theme-scenario@test.local')->getThemePreference());
+        self::assertSame($theme, $this->client->getCrawler()->filterXPath('//html')->attr('data-theme'));
     }
 
     public function testUserCanExplicitlyHideWelcomeTour(): void

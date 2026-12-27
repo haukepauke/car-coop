@@ -11,6 +11,9 @@
           <div class="card-body p-4 text-center">
 
             {% include 'auth/_header.html.twig' %}
+            {% if currentTheme == 'paper' %}
+              <img src="{{ asset('static/paper/pigeon-envelope.png') }}" alt="" width="96" height="96">
+            {% endif %}
             <h1 class="h4 mb-3">{{ 'registration.check_email.title'|trans }}</h1>
 
             <p class="mb-1">

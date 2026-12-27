@@ -60,6 +60,16 @@ test.describe('accessibility smoke checks', () => {
     await scanPage(page, '/admin/trip/list/1', 'dark');
   });
 
+  test('paper theme has no obvious axe violations on public and core pages', async ({ page }) => {
+    await scanPage(page, '/en/login', 'paper');
+    await scanPage(page, '/en/register', 'paper');
+    await login(page);
+    for (const path of ['/admin/car/show', '/admin/user/edit', '/admin/messages/1', '/admin/booking',
+      '/admin/expense/list/1', '/admin/parking', '/admin/payment/list/1', '/admin/trip/list/1']) {
+      await scanPage(page, path, 'paper');
+    }
+  });
+
   test('classic theme has no obvious axe violations on core pages', async ({ page }) => {
     await login(page);
 

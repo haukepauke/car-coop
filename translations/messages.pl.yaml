@@ -196,6 +196,7 @@ amount: Kwota
 author: Autor
 banktransfer: Przelew bankowy
 booking:
+  no_upcoming: Brak nadchodzących rezerwacji.
   bookings: Rezerwacje
   new: Nowa rezerwacja
   overlap:
@@ -561,6 +562,7 @@ user:
   inactive: Nieaktywny
   locale: Język
   theme:
+    paper: Papier
     label: Motyw
     light: Kolorowy jasny
     dark: Kolorowy ciemny

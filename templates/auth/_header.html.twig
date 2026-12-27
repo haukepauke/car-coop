@@ -1,4 +1,4 @@
 <div class="d-flex align-items-center justify-content-center gap-3 mb-3">
-    <img class="rounded-circle" src="{{ asset('static/default-car.png') }}" alt="" height="60" width="60">
-    <h3 class="mb-0">Car Coop</h3>
+    <img{% if currentTheme != 'paper' %} class="rounded-circle"{% endif %} src="{{ asset(currentTheme == 'paper' ? 'static/paper/tuktuk.png' : 'static/default-car.png') }}" alt="" height="60" width="60">
+    <h3 class="mb-0 wordmark">Car Coop</h3>
 </div>

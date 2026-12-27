@@ -60,6 +60,7 @@ class UserFormType extends AbstractType
                 ChoiceType::class,
                 [
                     'choices' => [
+                        'user.theme.paper' => 'paper',
                         'user.theme.light' => 'light',
                         'user.theme.dark' => 'dark',
                         'user.theme.classic' => 'classic',

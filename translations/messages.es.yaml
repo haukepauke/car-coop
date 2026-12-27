@@ -196,6 +196,7 @@ amount: Importe
 author: Autor
 banktransfer: Transferencia bancaria
 booking:
+  no_upcoming: No hay próximas reservas.
   bookings: Reservas
   new: Nueva reserva
   overlap:
@@ -561,6 +562,7 @@ user:
   inactive: Inactivo
   locale: Idioma
   theme:
+    paper: Papel
     label: Tema
     light: Claro colorido
     dark: Oscuro colorido

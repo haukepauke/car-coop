@@ -32,7 +32,7 @@ class BookingEditScenarioTest extends ScenarioTestCase
         self::assertSame('disabled', $crawler->filterXPath('//*[@name="booking_form[title]"]')->attr('disabled'));
         self::assertSame('disabled', $crawler->filterXPath('//*[@name="booking_form[status]"]')->attr('disabled'));
         self::assertSame('disabled', $crawler->filterXPath('//*[@name="booking_form[user]"]')->attr('disabled'));
-        self::assertCount(0, $crawler->filterXPath('//button[contains(normalize-space(), "Update Booking")]'));
+        self::assertCount(0, $crawler->filterXPath('//button[contains(normalize-space(), "Update booking")]'));
 
         $this->client->request('POST', '/admin/booking/edit/' . $booking->getId(), [
             'booking_form' => [

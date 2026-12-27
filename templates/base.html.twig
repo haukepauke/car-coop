@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-{% set currentTheme = is_granted('IS_AUTHENTICATED_REMEMBERED') and app.user ? app.user.themePreference : 'light' %}
+{% set currentTheme = is_granted('IS_AUTHENTICATED_REMEMBERED') and app.user ? app.user.themePreference : constant('App\\Entity\\User::DEFAULT_THEME') %}
+{% set defaultCar = asset(currentTheme == 'paper' ? 'static/paper/tuktuk.png' : 'static/default-car.png') %}
 <html lang="{{ app.request.locale|default('en') }}" data-theme="{{ currentTheme }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Welcome!{% endblock %}</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+    <link rel="icon" href="{{ asset('static/paper/tuktuk.png') }}">
     {% block stylesheets %}
     {{ ux_controller_link_tags() }}
     {% endblock %}
@@ -20,7 +20,7 @@
 <body>
     <div class="container-fluid">
         <header>
-            <nav class="navbar navbar-expand-lg fixed-top" data-bs-theme="dark">
+            <nav class="navbar navbar-expand-lg fixed-top" data-bs-theme="{{ currentTheme == 'paper' ? 'light' : 'dark' }}">
                 <div class="container-fluid">
                     <a class="navbar-brand" href="{{ is_granted('IS_AUTHENTICATED_REMEMBERED') ? path('app_car_show') : '#' }}">
                         {%if is_granted('IS_AUTHENTICATED_REMEMBERED') and car is defined %}
@@ -28,12 +28,12 @@
                         <img id="navbar-brand-img" src="{{ asset('/uploads/cars/' ~ car.getProfilePicturePath())|imagine_filter('profile_thumb') }}" alt="" width="50"
                             height="50" class="rounded-circle d-inline-block">
                         {% else %}
-                        <img id="navbar-brand-img" src="{{ asset('static/default-car.png') }}" alt="" width="50" height="50"
+                        <img id="navbar-brand-img" src="{{ defaultCar }}" alt="" width="50" height="50"
                             class="rounded-circle d-inline-block">
                         {% endif %}
                         <span id="navbar-brand-name">{{ car.name }}</span>
                         {% else %}
-                        <img id="navbar-brand-img" src="{{ asset('static/default-car.png') }}" alt="" width="50" height="50"
+                        <img id="navbar-brand-img" src="{{ defaultCar }}" alt="" width="50" height="50"
                             class="rounded-circle d-inline-block">
                         <span id="navbar-brand-name">Car Coop</span>
                         {% endif %}

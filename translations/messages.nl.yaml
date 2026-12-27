@@ -196,6 +196,7 @@ amount: Bedrag
 author: Auteur
 banktransfer: Bankoverschrijving
 booking:
+  no_upcoming: Geen aankomende boekingen.
   bookings: Boekingen
   new: Nieuwe boeking
   overlap:
@@ -561,6 +562,7 @@ user:
   inactive: Inactief
   locale: Taal
   theme:
+    paper: Papier
     label: Thema
     light: Kleurrijk licht
     dark: Kleurrijk donker

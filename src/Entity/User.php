@@ -31,7 +31,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     public const LOCALES = ['en', 'de', 'nl', 'fr', 'es', 'pl'];
-    public const THEMES = ['light', 'dark', 'classic'];
+    public const DEFAULT_THEME = 'paper';
+    public const THEMES = [self::DEFAULT_THEME, 'light', 'dark', 'classic'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -122,9 +123,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $lastLogin = null;
 
-    #[ORM\Column(type: 'string', length: 10)]
+    #[ORM\Column(type: 'string', length: 10, options: ['default' => self::DEFAULT_THEME])]
     #[Assert\Choice(User::THEMES)]
-    private string $themePreference = 'light';
+    private string $themePreference = self::DEFAULT_THEME;
 
     #[ORM\Column]
     private bool $showWelcomeTour = true;

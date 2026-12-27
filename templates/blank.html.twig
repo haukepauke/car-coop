@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-{% set currentTheme = is_granted('IS_AUTHENTICATED_REMEMBERED') and app.user ? app.user.themePreference : 'light' %}
+{% set currentTheme = is_granted('IS_AUTHENTICATED_REMEMBERED') and app.user ? app.user.themePreference : constant('App\\Entity\\User::DEFAULT_THEME') %}
 <html lang="{{ app.request.locale|default('en') }}" data-theme="{{ currentTheme }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{{ 'welcome'|trans({}, 'messages') }}!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text></svg>">
+        <link rel="icon" href="{{ asset('static/paper/tuktuk.png') }}">
         {% block stylesheets %}
             {{ ux_controller_link_tags() }}
         {% endblock %}

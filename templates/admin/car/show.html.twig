@@ -22,7 +22,7 @@
                 {
                     element: '#tour-overview',
                     title: 'tour.welcome.title'|trans,
-                    description: 'tour.welcome.desc'|trans({'%carImage%': asset('static/default-car.png')}),
+                    description: 'tour.welcome.desc'|trans({'%carImage%': defaultCar}),
                     side: 'bottom',
                 },
                 {
@@ -91,7 +91,13 @@
             ],
         } %}
         <div id="tour-banner" class="d-none tour-banner mb-4">
-            <div class="tour-banner__icon"><i class="fa-solid fa-map"></i></div>
+            <div class="tour-banner__icon">
+                {% if currentTheme == 'paper' %}
+                    <img src="{{ asset('static/paper/pigeon-glasses.png') }}" alt="" width="68" height="68">
+                {% else %}
+                    <i class="fa-solid fa-map"></i>
+                {% endif %}
+            </div>
             <div class="tour-banner__body">
                 <strong>{{ 'tour.banner.title'|trans }}</strong>
                 <span class="text-muted">{{ 'tour.banner.desc'|trans }}</span>
@@ -114,7 +120,7 @@
             {% set isActive = carData.car.id == activeCarId %}
             {% set logoUrl = carData.car.profilePicturePath
                 ? asset('/uploads/cars/' ~ carData.car.profilePicturePath)
-                : asset('static/default-car.png') %}
+                : defaultCar %}
             <div class="accordion-item">
                 <h2 class="accordion-header" id="heading-{{ carId }}">
                     <button class="accordion-button {% if not isActive %}collapsed{% endif %}"
@@ -141,7 +147,7 @@
                         {# ── Car data ── #}
                         <div>
                         <div class="d-flex justify-content-between align-items-center mb-3 page-header" {% if isActive %}id="tour-car-data"{% endif %}>
-                            <h3 class="mb-0">{{ 'car.data'|trans }}</h3>
+                            <h3 class="mb-0 paper-title paper-speedometer">{{ 'car.data'|trans }}</h3>
                             <div class="d-flex gap-2" {% if isActive %}id="tour-car-actions"{% endif %}>
                                 <a href="{{ path('app_car_handbook_show', {car: carData.car.id}) }}" class="btn btn-outline-dark btn-sm">
                                     {{ carData.handbook ? 'handbook.open'|trans : 'handbook.create'|trans }}
@@ -247,6 +253,11 @@
                                     </tbody>
                                 </table>
                         </div>
+                        {% elseif currentTheme == 'paper' %}
+                        <p class="mt-4 mb-0">
+                            <img src="{{ asset('static/paper/pigeon-sleeping.png') }}" alt="" width="76" height="76">
+                            {{ 'booking.no_upcoming'|trans }}
+                        </p>
                         {% endif %}
 
                         {# ── Statistics (hidden on mobile) ── #}
