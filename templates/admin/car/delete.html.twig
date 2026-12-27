@@ -14,7 +14,7 @@
     </div>
 
     <div class="d-flex gap-2">
-        <form method="post" action="{{ path('app_car_delete') }}">
+        <form method="post" action="{{ path('app_car_delete', {car: car.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('car_delete_' ~ car.id) }}">
             <input type="hidden" name="car_name" id="car-name-hidden">
             <button type="submit" id="delete-btn" class="btn btn-danger" disabled>
@@ -22,11 +22,11 @@
             </button>
         </form>
 
-        <a href="{{ path('app_car_export_pdf') }}" class="btn btn-outline-secondary">
+        <a href="{{ path('app_car_export_pdf', {car: car.id}) }}" class="btn btn-outline-secondary">
             {{ 'car.exportpdf.button'|trans }}
         </a>
 
-        <a href="{{ path('app_car_edit') }}" class="btn btn-outline-dark">
+        <a href="{{ path('app_car_edit', {car: car.id}) }}" class="btn btn-outline-dark">
             {{ 'car.delete.confirm.cancel'|trans }}
         </a>
     </div>

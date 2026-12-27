@@ -9,10 +9,8 @@
 
         <div class="d-flex gap-2 my-3">
             <button type="submit" class="btn btn-outline-dark">{{ 'car.update'|trans }}</button>
-            {% if isAdmin %}
-            <a href="{{ path('app_car_blackout') }}" class="btn btn-outline-dark">{{ 'car.blackout.link'|trans }}</a>
-            <a href="{{ path('app_car_delete_confirm') }}" class="btn btn-outline-danger">{{ 'car.delete.button'|trans }}</a>
-            {% endif %}
+            <a href="{{ path('app_car_blackout', {car: car.id}) }}" class="btn btn-outline-dark">{{ 'car.blackout.link'|trans }}</a>
+            <a href="{{ path('app_car_delete_confirm', {car: car.id}) }}" class="btn btn-outline-danger">{{ 'car.delete.button'|trans }}</a>
         </div>
     {{ form_end(carForm) }}
 </div>

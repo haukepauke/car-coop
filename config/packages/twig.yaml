@@ -1,6 +1,8 @@
 twig:
     default_path: '%kernel.project_dir%/templates'
     file_name_pattern: '*.twig'
+    globals:
+        active_car_service: '@App\Service\ActiveCarService'
     form_themes:
         - 'form/theme.html.twig'
 

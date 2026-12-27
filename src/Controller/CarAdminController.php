@@ -29,6 +29,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CarAdminController extends AbstractController
 {
+    use ActiveCarScopeTrait;
+
     #[Route('/admin/car/new', name: 'app_car_new')]
     public function new(
         EntityManagerInterface $em,
@@ -94,9 +96,7 @@ class CarAdminController extends AbstractController
     ): Response {
         $isFirstCar = (bool) $request->query->get('first_car', 0);
 
-        if (!$car->hasUser($this->getUser())) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->denyUnlessCarAdmin($car);
 
         // Skip: keep the default price and continue
         if ($request->query->get('skip')) {
@@ -106,7 +106,9 @@ class CarAdminController extends AbstractController
             return $this->redirectToRoute('app_car_show');
         }
 
-        $form = $this->createForm(CarPricingFormType::class, $car);
+        $form = $this->createForm(CarPricingFormType::class, $car, [
+            'csrf_token_id' => 'car_pricing_'.$car->getId(),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -164,11 +166,7 @@ class CarAdminController extends AbstractController
         TranslatorInterface $translator,
     ): Response
     {
-        $car = $activeCarService->getActiveCar();
-
-        if (!$car->isAdminUser($this->getUser())) {
-            throw $this->createAccessDeniedException();
-        }
+        $car = $this->requireRequestedCarAdmin($request, $activeCarService);
 
         $mileageDisabled  = count($tripRepo->findByCar($car)) > 0;
         $currencyDisabled = !$car->getTrips()->isEmpty()
@@ -176,6 +174,8 @@ class CarAdminController extends AbstractController
             || !$car->getPayments()->isEmpty();
 
         $form = $this->createForm(CarFormType::class, $car, [
+            'action' => $this->generateUrl('app_car_edit', ['car' => $car->getId()]),
+            'csrf_token_id' => 'car_edit_'.$car->getId(),
             'mileage_disabled'  => $mileageDisabled,
             'currency_disabled' => $currencyDisabled,
         ]);
@@ -185,6 +185,7 @@ class CarAdminController extends AbstractController
             $pictures->apply($form);
             $em->flush();
 
+            $activeCarService->setActiveCar($car);
             $this->addFlash('success', $translator->trans('car.updated'));
 
             return $this->redirectToRoute('app_car_show');
@@ -195,7 +196,6 @@ class CarAdminController extends AbstractController
             [
                 'carForm'         => $form->createView(),
                 'car'             => $car,
-                'isAdmin'         => $car->isAdminUser($this->getUser()),
                 'mileageDisabled' => $mileageDisabled,
             ]
         );
@@ -216,6 +216,7 @@ class CarAdminController extends AbstractController
 
     #[Route('/admin/car/show', name: 'app_car_show')]
     public function show(
+        Request $request,
         CarRepository $carRepo,
         BookingRepository $bookingRepo,
         CarChartService $charts,
@@ -229,7 +230,7 @@ class CarAdminController extends AbstractController
             return $this->redirectToRoute('app_car_new');
         }
 
-        $activeCar = $activeCarService->getActiveCar();
+        $activeCar = $this->getRequestedCarOrDeny($request, $activeCarService);
 
         $firstDayOfYear    = new \DateTime('first day of January');
         $lastDayOfYear     = new \DateTime('last day of December');
@@ -267,17 +268,16 @@ class CarAdminController extends AbstractController
             ];
         }
 
-        $calculatorCar = $activeCar ?? $cars[0];
         $calculatorForm = $this->createForm(TripCostCalculatorType::class, null, [
-            'action' => $this->generateUrl('app_car_estimate_trip_costs', ['car' => $calculatorCar->getId()]),
+            'action' => $this->generateUrl('app_car_estimate_trip_costs', ['car' => $activeCar->getId()]),
         ]);
 
         return $this->render('admin/car/show.html.twig', [
             'user'        => $user,
             'car'         => $activeCar,
-            'activeCarId' => $activeCar?->getId(),
+            'activeCarId' => $activeCar->getId(),
             'carPanels'   => $carPanels,
-            'calculatorCar' => $calculatorCar,
+            'calculatorCar' => $activeCar,
             'calculatorForm' => $calculatorForm->createView(),
             'estimatedCosts' => null,
         ]);
@@ -315,11 +315,11 @@ class CarAdminController extends AbstractController
     }
 
     #[Route('/admin/car/export/pdf', name: 'app_car_export_pdf')]
-    public function exportPdf(CarPdfExportService $pdfExport, ActiveCarService $activeCarService): Response
+    public function exportPdf(Request $request, CarPdfExportService $pdfExport, ActiveCarService $activeCarService): Response
     {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
-        $car  = $activeCarService->getActiveCar();
+        $car  = $this->getRequestedCarOrDeny($request, $activeCarService);
 
         if (!$car->hasUser($user)) {
             throw $this->createAccessDeniedException();
@@ -339,9 +339,9 @@ class CarAdminController extends AbstractController
     }
 
     #[Route('/admin/car/review', name: 'app_car_review')]
-    public function review(ActiveCarService $activeCarService, CarReviewService $reviewService): Response
+    public function review(Request $request, ActiveCarService $activeCarService, CarReviewService $reviewService): Response
     {
-        $car = $activeCarService->getActiveCar();
+        $car = $this->getRequestedCarOrDeny($request, $activeCarService);
 
         return $this->render('admin/car/review.html.twig', array_merge(
             ['car' => $car],
@@ -359,16 +359,16 @@ class CarAdminController extends AbstractController
         TranslatorInterface $translator
     ): Response
     {
-        if (!$this->isCsrfTokenValid('accept_review_prices', $request->request->get('_token'))) {
+        $car = $this->requireRequestedCarAdmin($request, $activeCarService);
+        if (!$this->isCsrfTokenValid('accept_review_prices_'.$car->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $car = $activeCarService->getActiveCar();
         $priceAdjustment = $reviewService->computePriceAdjustment($car);
         if ($priceAdjustment === null) {
             $this->addFlash('info', $translator->trans('car.review.price.accept_none'));
 
-            return $this->redirectToRoute('app_car_review');
+            return $this->redirectToRoute('app_car_review', ['car' => $car->getId()]);
         }
 
         $updatedUserTypes = [];
@@ -396,17 +396,13 @@ class CarAdminController extends AbstractController
             $this->addFlash('info', $translator->trans('car.review.price.accept_none'));
         }
 
-        return $this->redirectToRoute('app_car_review');
+        return $this->redirectToRoute('app_car_review', ['car' => $car->getId()]);
     }
 
     #[Route('/admin/car/delete', name: 'app_car_delete_confirm', methods: ['GET'])]
-    public function deleteConfirm(ActiveCarService $activeCarService): Response
+    public function deleteConfirm(Request $request, ActiveCarService $activeCarService): Response
     {
-        $car = $activeCarService->getActiveCar();
-
-        if (!$car->isAdminUser($this->getUser())) {
-            throw $this->createAccessDeniedException();
-        }
+        $car = $this->requireRequestedCarAdmin($request, $activeCarService);
 
         return $this->render('admin/car/delete.html.twig', [
             'car' => $car,
@@ -420,11 +416,7 @@ class CarAdminController extends AbstractController
         ActiveCarService $activeCarService,
         TranslatorInterface $translator
     ): Response {
-        $car = $activeCarService->getActiveCar();
-
-        if (!$car->isAdminUser($this->getUser())) {
-            throw $this->createAccessDeniedException();
-        }
+        $car = $this->requireRequestedCarAdmin($request, $activeCarService);
 
         if (!$this->isCsrfTokenValid('car_delete_' . $car->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -432,7 +424,7 @@ class CarAdminController extends AbstractController
 
         if ($request->request->get('car_name') !== $car->getName()) {
             $this->addFlash('error', $translator->trans('car.delete.name_mismatch'));
-            return $this->redirectToRoute('app_car_delete_confirm');
+            return $this->redirectToRoute('app_car_delete_confirm', ['car' => $car->getId()]);
         }
 
         $em->remove($car);
