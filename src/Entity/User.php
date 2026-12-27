@@ -30,8 +30,16 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    use HasProfilePicture;
+
+    public const PICTURE_DIRECTORY = 'users';
     public const LOCALES = ['en', 'de', 'nl', 'fr', 'es', 'pl'];
-    public const THEMES = ['auto', 'light', 'dark', 'classic'];
+    public const AVATARS = [
+        'driver', 'dreamer', 'headphones', 'sunshine', 'pink', 'thinker', 'laugh', 'breeze', 'teal',
+    ];
+    // Fork: 'auto' follows the device's light or dark setting (TechPorch brand layer); upstream's default is 'paper'.
+    public const DEFAULT_THEME = 'auto';
+    public const THEMES = [self::DEFAULT_THEME, 'paper', 'light', 'dark', 'classic'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -122,9 +130,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $lastLogin = null;
 
-    #[ORM\Column(type: 'string', length: 10, options: ['default' => 'auto'])]
+    #[ORM\Column(type: 'string', length: 10, options: ['default' => self::DEFAULT_THEME])]
     #[Assert\Choice(User::THEMES)]
-    private string $themePreference = 'auto';
+    private string $themePreference = self::DEFAULT_THEME;
 
     #[ORM\Column(options: ['default' => true])]
     private bool $showWelcomeTour = true;
@@ -139,6 +147,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
+        $this->assignRandomAvatar();
         $this->expenses = new ArrayCollection();
         $this->trips = new ArrayCollection();
         $this->userTypes = new ArrayCollection();
@@ -656,18 +665,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setColor(?string $color): self
     {
         $this->color = $color;
-
-        return $this;
-    }
-
-    public function getProfilePicturePath(): ?string
-    {
-        return $this->profilePicturePath;
-    }
-
-    public function setProfilePicturePath(?string $profilePicturePath): self
-    {
-        $this->profilePicturePath = $profilePicturePath;
 
         return $this;
     }

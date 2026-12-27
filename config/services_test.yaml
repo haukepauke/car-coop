@@ -1,4 +1,5 @@
 parameters:
+    car_picture_directory: '%kernel.project_dir%/var/test-uploads'
     message_attachment_directory: '%kernel.project_dir%/var/test-uploads'
 
 services:

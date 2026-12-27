@@ -1334,3 +1334,76 @@ html[data-theme="dark"] .mobile-nav-item.active i {
         background: rgba(14, 165, 233, 0.05);
     }
 }
+
+/* Shared user and vehicle picker */
+[data-controller="avatar"] {
+    container-type: inline-size;
+    --avatar-tile: var(--cc-surface);
+    --avatar-selected: color-mix(in srgb, var(--cc-primary) 20%, var(--avatar-tile));
+    --avatar-border: var(--cc-primary-dark);
+    --avatar-check: white;
+}
+
+html[data-theme="dark"] [data-controller="avatar"] {
+    /* Keep ink outlines legible against a light tile. */
+    --avatar-tile: var(--cc-text);
+    --avatar-check: var(--cc-bg);
+}
+
+html[data-theme="dark"] [data-avatar-target="preview"] img:not(.rounded-circle) {
+    background: var(--avatar-tile);
+    border-radius: var(--cc-radius);
+}
+
+.avatar-choices {
+    display: grid;
+    grid-template-columns: repeat(var(--avatar-count), minmax(0, 1fr));
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.avatar-choice {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: .25rem;
+    border: 2px solid var(--cc-border);
+    border-radius: var(--cc-radius);
+    background: var(--avatar-tile);
+    cursor: pointer;
+}
+
+[data-avatar-target="preview"] img { object-fit: cover; }
+
+.avatar-choice img {
+    min-width: 0;
+    width: 100%;
+    max-width: 4rem;
+    height: auto;
+}
+
+.avatar-choice:hover { border-color: var(--cc-primary-dark); }
+.avatar-choice:has(:focus-visible) { outline: 3px solid var(--cc-primary-dark); outline-offset: 2px; }
+.avatar-choice:has(:checked) {
+    background: var(--avatar-selected);
+    border-color: var(--avatar-border);
+    box-shadow: var(--cc-shadow-sm);
+}
+
+.avatar-choice:has(:checked)::after {
+    content: '✓';
+    position: absolute;
+    top: -.35rem;
+    right: -.25rem;
+    background: var(--cc-primary-dark);
+    color: var(--avatar-check);
+    font: bold .85rem/1.35rem sans-serif;
+    width: 1.35rem;
+    border-radius: 50%;
+    text-align: center;
+}
+
+@container (max-width: 34rem) {
+    .avatar-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .avatar-choices:has(:nth-child(9)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

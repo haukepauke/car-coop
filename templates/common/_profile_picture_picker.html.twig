@@ -1,0 +1,20 @@
+{% form_theme form.avatar with ['form_div_layout.html.twig'] only %}
+<fieldset class="my-4" data-controller="avatar">
+    <legend data-avatar-target="preview" class="fs-5 fw-bold d-flex align-items-center gap-3">
+        {% include 'common/_profile_picture.html.twig' with {owner: form.vars.data, avatar: form.avatar.vars.data, size: 56, currentTheme: currentTheme} only %}
+        {{ title|trans }}
+    </legend>
+    <div class="avatar-choices" style="--avatar-count: {{ form.avatar|length }}">
+        {% for choice in form.avatar %}
+            {% set label = ('profile_picture.avatars.' ~ choice.vars.value)|trans %}
+            <label class="avatar-choice" title="{{ label }}">
+                {{ form_widget(choice, {attr: {class: 'visually-hidden', 'data-action': 'change->avatar#select', 'data-avatar-target': 'icon'}}) }}
+                {% include 'common/_profile_picture.html.twig' with {owner: form.vars.data, avatar: choice.vars.value, alt: label, size: 64} only %}
+            </label>
+        {% endfor %}
+    </div>
+    {{ form_errors(form.avatar) }}
+    {{ form_label(form.picture) }}
+    {{ form_widget(form.picture, {attr: {'data-avatar-target': 'file', 'data-action': 'change->avatar#upload'}}) }}
+    {{ form_errors(form.picture) }}
+</fieldset>

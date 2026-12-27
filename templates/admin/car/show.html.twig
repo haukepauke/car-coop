@@ -22,7 +22,7 @@
                 {
                     element: '#tour-overview',
                     title: 'tour.welcome.title'|trans,
-                    description: 'tour.welcome.desc'|trans({'%carImage%': asset(brand_name != 'Car Coop' ? 'static/brand/default-car.png' : 'static/default-car.png')}),
+                    description: 'tour.welcome.desc'|trans({'%carImage%': defaultCar}),
                     side: 'bottom',
                 },
                 {
@@ -92,7 +92,13 @@
         } %}
         {% set tourConfig = tourConfig|merge({steps: tourConfig.steps|filter(s => bookings_enabled or (s.desktopElement ?? '') != '#nav-calendar')}) %}
         <div id="tour-banner" class="d-none tour-banner mb-4">
-            <div class="tour-banner__icon"><i class="fa-solid fa-map"></i></div>
+            <div class="tour-banner__icon">
+                {% if currentTheme == 'paper' %}
+                    <img src="{{ asset('static/paper/pigeon-glasses.png') }}" alt="" width="68" height="68">
+                {% else %}
+                    <i class="fa-solid fa-map"></i>
+                {% endif %}
+            </div>
             <div class="tour-banner__body">
                 <strong>{{ 'tour.banner.title'|trans }}</strong>
                 <span class="text-muted">{{ 'tour.banner.desc'|trans }}</span>
@@ -113,9 +119,6 @@
         {% for carData in carPanels %}
             {% set carId = 'car-' ~ carData.car.id %}
             {% set isActive = carData.car.id == activeCarId %}
-            {% set logoUrl = carData.car.profilePicturePath
-                ? asset('/uploads/cars/' ~ carData.car.profilePicturePath)
-                : asset(brand_name != 'Car Coop' ? 'static/brand/default-car.png' : 'static/default-car.png') %}
             <div class="accordion-item">
                 <h2 class="accordion-header" id="heading-{{ carId }}">
                     <button class="accordion-button {% if not isActive %}collapsed{% endif %}"
@@ -126,9 +129,8 @@
                             aria-controls="collapse-{{ carId }}"
                             data-car-id="{{ carData.car.id }}"
                             data-car-name="{{ carData.car.name }}"
-                            data-car-logo="{{ logoUrl }}"
                             data-activate-url="{{ path('app_car_activate', {id: carData.car.id}) }}">
-                        <img src="{{ logoUrl }}" alt="" width="30" height="30" class="rounded-circle me-2">
+                        {% include 'common/_profile_picture.html.twig' with {owner: carData.car, size: 40, class: 'me-2', currentTheme: currentTheme} only %}
                         <strong class="text-truncate" style="max-width: 45vw;">{{ carData.car.name }}</strong>
                         {% if carData.car.licensePlate %}<span class="d-none d-sm-inline">&nbsp;&middot;&nbsp;{{ carData.car.licensePlate }}</span>{% endif %}
                     </button>
@@ -142,7 +144,7 @@
                         {# ── Car data ── #}
                         <div>
                         <div class="d-flex justify-content-between align-items-center mb-3 page-header" {% if isActive %}id="tour-car-data"{% endif %}>
-                            <h3 class="mb-0">{{ 'car.data'|trans }}</h3>
+                            <h3 class="mb-0 paper-title paper-speedometer">{{ 'car.data'|trans }}</h3>
                             <div class="d-flex gap-2" {% if isActive %}id="tour-car-actions"{% endif %}>
                                 <a href="{{ path('app_car_handbook_show', {car: carData.car.id}) }}" class="btn btn-outline-dark btn-sm">
                                     {{ carData.handbook ? 'handbook.open'|trans : 'handbook.create'|trans }}
@@ -248,6 +250,11 @@
                                     </tbody>
                                 </table>
                         </div>
+                        {% elseif currentTheme == 'paper' %}
+                        <p class="mt-4 mb-0">
+                            <img src="{{ asset('static/paper/pigeon-sleeping.png') }}" alt="" width="76" height="76">
+                            {{ 'booking.no_upcoming'|trans }}
+                        </p>
                         {% endif %}
 
                         {# ── Statistics (hidden on mobile) ── #}
@@ -273,11 +280,7 @@
                                 {% for entry in carData.balanceOverview %}
                                     <div class="mobile-balance-overview__item">
                                         <div class="mobile-balance-overview__user">
-                                            {% if entry.user.profilePicturePath|default %}
-                                                <img class="mobile-balance-overview__avatar rounded-circle" src="{{ asset('/uploads/users/' ~ entry.user.profilePicturePath)|imagine_filter('profile_thumb') }}" alt="" width="40" height="40">
-                                            {% else %}
-                                                <img class="mobile-balance-overview__avatar rounded-circle" src="{{ asset('static/default-user.png') }}" alt="" width="40" height="40">
-                                            {% endif %}
+                                            {% include 'common/_profile_picture.html.twig' with {owner: entry.user, size: 40, class: 'mobile-balance-overview__avatar'} only %}
                                             <div class="mobile-balance-overview__identity">
                                                 <span class="mobile-balance-overview__name">{{ entry.user.name }}</span>
                                             </div>
@@ -342,12 +345,15 @@
         function activateCar(button) {
             const carId   = button.dataset.carId;
             const carName = button.dataset.carName;
-            const carLogo = button.dataset.carLogo;
+            const carLogo = button.querySelector('img');
             const url     = button.dataset.activateUrl;
 
             fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
 
-            if (brandImg)  brandImg.src = carLogo;
+            if (brandImg && carLogo) {
+                brandImg.src = carLogo.src;
+                brandImg.classList.toggle('rounded-circle', carLogo.classList.contains('rounded-circle'));
+            }
             if (brandName) brandName.textContent = carName;
         }
 

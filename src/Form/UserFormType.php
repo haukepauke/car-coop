@@ -3,18 +3,15 @@
 namespace App\Form;
 
 use App\Entity\User;
-use App\Service\FileUploaderService;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\ColorType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Image;
 
 class UserFormType extends AbstractType
 {
@@ -61,6 +58,7 @@ class UserFormType extends AbstractType
                 [
                     'choices' => [
                         'user.theme.auto' => 'auto',
+                        'user.theme.paper' => 'paper',
                         'user.theme.light' => 'light',
                         'user.theme.dark' => 'dark',
                         'user.theme.classic' => 'classic',
@@ -84,27 +82,6 @@ class UserFormType extends AbstractType
                 ]
             )
             ->add(
-                'picture',
-                FileType::class,
-                [
-                    'label' => 'user.profile.picture',
-                    'mapped' => false,
-                    'required' => false,
-                    'constraints' => [
-                        new Image(
-                            [
-                                'maxSize' => '4096k',
-                                'mimeTypes' => array_keys(FileUploaderService::ALLOWED_RASTER_MIME_TYPES),
-                                'mimeTypesMessage' => 'Please upload a Jpeg, PNG or GIF image file',
-                            ]
-                        ),
-                    ],
-                    'attr' => [
-                        'class' => 'form-control',
-                        'accept' => '.jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif',
-                    ],
-                ]
-            )->add(
                 'notifiedOnEvents',
                 ChoiceType::class,
                 [
@@ -126,6 +103,8 @@ class UserFormType extends AbstractType
                 ]
             )
         ;
+
+        ProfilePictureFields::addTo($builder);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

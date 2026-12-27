@@ -26,6 +26,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 class Car
 {
+    use HasProfilePicture;
+
+    public const PICTURE_DIRECTORY = 'cars';
+    public const AVATARS = [
+        'bubble-car', 'camper', 'cargo-bike', 'ice-cream-van', 'off-road', 'pickup', 'scooter', 'wagon',
+    ];
     public const MILEAGE_UNITS = ['km', 'mi'];
     public const CURRENCIES = CurrencyService::CURRENCIES;
 
@@ -141,6 +147,7 @@ class Car
 
     public function __construct()
     {
+        $this->assignRandomAvatar();
         $this->trips = new ArrayCollection();
         $this->expenses = new ArrayCollection();
         $this->parkingLocations = new ArrayCollection();
@@ -473,18 +480,6 @@ class Car
         if ($handbook !== null && $handbook->getCar() !== $this) {
             $handbook->setCar($this);
         }
-
-        return $this;
-    }
-
-    public function getProfilePicturePath(): ?string
-    {
-        return $this->profilePicturePath;
-    }
-
-    public function setProfilePicturePath(?string $profilePicturePath): self
-    {
-        $this->profilePicturePath = $profilePicturePath;
 
         return $this;
     }

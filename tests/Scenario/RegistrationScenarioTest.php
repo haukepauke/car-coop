@@ -28,6 +28,8 @@ final class RegistrationScenarioTest extends ScenarioTestCase
 
         $user = $this->reloadUser($email);
         self::assertFalse($user->isVerified());
+        $avatar = $user->getAvatar();
+        self::assertContains($avatar, User::AVATARS);
 
         $this->client->request('GET', $this->verificationPathFor($user));
         $this->assertResponseRedirects('/admin/car/new');
@@ -45,6 +47,7 @@ final class RegistrationScenarioTest extends ScenarioTestCase
 
         $verifiedUser = $this->reloadUser($email);
         self::assertTrue($verifiedUser->isVerified());
+        self::assertSame($avatar, $verifiedUser->getAvatar());
         self::assertNull($verifiedUser->getCar());
     }
 

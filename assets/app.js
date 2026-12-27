@@ -9,6 +9,7 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.css';
 import './styles/app.css';
+import './styles/paper.css';
 import './photo-upload-widget.js';
 import './photo-modal.js';
 import './techporch-charts.js';

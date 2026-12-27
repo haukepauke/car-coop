@@ -196,6 +196,7 @@ amount: Importe
 author: Autor
 banktransfer: Transferencia bancaria
 booking:
+  no_upcoming: No hay próximas reservas.
   bookings: Reservas
   new: Nueva reserva
   overlap:
@@ -540,6 +541,26 @@ service_free: Servicio (gratis)
 start: Inicio
 status: Estado
 placeholder_free: Marcador (gratis)
+profile_picture:
+  upload: Subir tu propia foto
+  avatars:
+    driver: Camisa de flores
+    dreamer: Soñando
+    headphones: Auriculares
+    sunshine: Diadema amarilla
+    pink: Pelo rosa
+    thinker: Pensando
+    laugh: Riendo
+    breeze: Pelo al viento
+    teal: Pañuelo turquesa
+    bubble-car: Microcoche
+    camper: Autocaravana
+    cargo-bike: Bicicleta de carga
+    ice-cream-van: Camión de helados
+    off-road: Todoterreno
+    pickup: Camioneta
+    scooter: Escúter
+    wagon: Coche familiar
 user:
   active: Activo
   retire:
@@ -580,6 +601,7 @@ user:
   inactive: Inactivo
   locale: Idioma
   theme:
+    paper: Papel
     label: Tema
     light: Claro colorido
     dark: Oscuro colorido

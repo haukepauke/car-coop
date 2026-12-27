@@ -3,7 +3,7 @@
 {% block title %}{{ 'car.add'|trans }}{% endblock %}
 
 {% block body %}
-<section style="background-color: #ddd; min-height: 100vh; padding: 1.5rem 0;">
+<section style="background-color: var(--paper, #ddd); min-height: 100vh; padding: 1.5rem 0;">
   <div class="container">
     <div class="row d-flex justify-content-center">
       <div class="col-12 col-md-8 col-lg-6 col-xl-5">
@@ -18,7 +18,7 @@
             </div>
 
             {{ form_start(carForm) }}
-            {{ form_widget(carForm) }}
+            {% include 'admin/car/_fields.html.twig' %}
             <button type="submit" class="btn btn-dark btn-lg btn-block w-100 mt-2">{{ 'car.create'|trans }}</button>
             {{ form_end(carForm) }}
 
