@@ -1,0 +1,11 @@
+{% set avatar = avatar|default(owner.avatar) %}
+{% if avatar %}
+    {% set src = asset('static/avatars/avatar-' ~ avatar ~ '.png') %}
+{% elseif owner.profilePicturePath %}
+    {% set src = asset('/uploads/' ~ constant('PICTURE_DIRECTORY', owner) ~ '/' ~ owner.profilePicturePath)|imagine_filter('profile_thumb') %}
+{% elseif constant('PICTURE_DIRECTORY', owner) == 'cars' %}
+    {% set src = asset(currentTheme == 'paper' ? 'static/paper/tuktuk.png' : (brand_name != 'Car Coop' ? 'static/brand/default-car.png' : 'static/default-car.png')) %}
+{% else %}
+    {% set src = asset('static/default-user.png') %}
+{% endif %}
+<img{% if id is defined %} id="{{ id }}"{% endif %} class="{{ class|default('') }}{% if not avatar and owner.profilePicturePath %} rounded-circle{% endif %}" src="{{ src }}" alt="{{ alt|default('') }}" width="{{ size }}" height="{{ size }}">

@@ -17,31 +17,9 @@
         {{ form_row(userForm.locale) }}
         {{ form_row(userForm.themePreference) }}
         {{ form_row(userForm.showWelcomeTour) }}
-        <div class="row">
-            <div class="col-sm-3">
-            {{ form_row(userForm.color) }}
-            </div>
-            <div class="col-sm-9">
-            </div>
-        </div>
+        {{ form_row(userForm.color) }}
 
-        <div class="row">
-            <div class="col-sm-9">
-            {{ form_label(userForm.picture) }}
-            {{ form_widget(userForm.picture, {
-                attr: {
-                    'aria-label': userForm.picture.vars.label|trans,
-                    title: userForm.picture.vars.label|trans
-                }
-            }) }}
-            {{ form_errors(userForm.picture) }}
-            </div>
-             <div class="col-sm-3">
-            {% if userForm.vars.data.profilePicturePath|default %}
-                <img class="rounded-circle" src="{{ asset('/uploads/users/' ~ userForm.vars.data.profilePicturePath)|imagine_filter('profile_thumb') }}" alt="" height="100" width="100">
-            {% endif %}
-            </div>
-        </div>
+        {% include 'common/_profile_picture_picker.html.twig' with {form: userForm, title: 'user.profile.picture'} %}
 
         {{ form_row(userForm.notifiedOnEvents) }}
         {{ form_row(userForm.notifiedOnOwnEvents) }}

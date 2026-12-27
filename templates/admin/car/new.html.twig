@@ -5,7 +5,7 @@
     <h4>{{ 'car.add'|trans }}</h4>
 
     {{ form_start(carForm)}}
-        {{ form_widget(carForm) }}
+        {% include 'admin/car/_fields.html.twig' %}
 
         <button type="submit" class="btn btn-outline-dark my-3">{{ 'car.create'|trans }}</button>
     {{ form_end(carForm) }}

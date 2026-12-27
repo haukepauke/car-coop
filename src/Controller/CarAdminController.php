@@ -6,6 +6,7 @@ use App\Entity\Car;
 use App\Entity\UserType;
 use App\Form\CarFormType;
 use App\Form\CarPricingFormType;
+use App\Form\ProfilePictureFields;
 use App\Form\TripCostCalculatorType;
 use App\Message\Event\PricePerUnitChangedEvent;
 use App\Repository\BookingRepository;
@@ -16,11 +17,9 @@ use App\Service\CarChartService;
 use App\Service\CarPdfExportService;
 use App\Service\CarReviewService;
 use App\Service\CurrencyService;
-use App\Service\FileUploaderService;
 use App\Service\TripService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,15 +30,22 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class CarAdminController extends AbstractController
 {
     #[Route('/admin/car/new', name: 'app_car_new')]
-    public function new(EntityManagerInterface $em, Request $request, TranslatorInterface $translator, CurrencyService $currencyService): Response
+    public function new(
+        EntityManagerInterface $em,
+        Request $request,
+        TranslatorInterface $translator,
+        CurrencyService $currencyService,
+        ProfilePictureFields $pictures,
+    ): Response
     {
         $isFirstCar = empty($this->getUser()->getCars());
 
-        $form = $this->createForm(CarFormType::class, null, ['show_fuel_consumption' => false, 'approval_editable' => true]);
+        $form = $this->createForm(CarFormType::class, new Car(), ['show_fuel_consumption' => false, 'approval_editable' => true]);
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $car = $form->getData();
+            $pictures->apply($form);
             $em->persist($car);
 
             // Set default usergroup — price will be refined on the next pricing step
@@ -149,9 +155,20 @@ class CarAdminController extends AbstractController
     }
 
     #[Route('/admin/car/edit', name: 'app_car_edit')]
-    public function edit(EntityManagerInterface $em, Request $request, FileUploaderService $fileUploader, ActiveCarService $activeCarService, TripRepository $tripRepo, TranslatorInterface $translator): Response
+    public function edit(
+        EntityManagerInterface $em,
+        Request $request,
+        ProfilePictureFields $pictures,
+        ActiveCarService $activeCarService,
+        TripRepository $tripRepo,
+        TranslatorInterface $translator,
+    ): Response
     {
         $car = $activeCarService->getActiveCar();
+
+        if (!$car->isAdminUser($this->getUser())) {
+            throw $this->createAccessDeniedException();
+        }
 
         $mileageDisabled  = count($tripRepo->findByCar($car)) > 0;
         $currencyDisabled = !$car->getTrips()->isEmpty()
@@ -166,16 +183,7 @@ class CarAdminController extends AbstractController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $car = $form->getData();
-            $em->persist($car);
-
-            /** @var UploadedFile $picture */
-            $picture = $form->get('picture')->getData();
-            if ($picture) {
-                $pictureFilename = $fileUploader->upload($picture, 'cars');
-                $car->setProfilePicturePath($pictureFilename);
-            }
-
+            $pictures->apply($form);
             $em->flush();
 
             $this->addFlash('success', $translator->trans('car.updated'));

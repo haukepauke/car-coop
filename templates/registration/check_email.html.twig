@@ -3,7 +3,7 @@
 {% block title %}{{ 'registration.check_email.title'|trans }}{% endblock %}
 
 {% block body %}
-<section class="vh-100" style="background-color: #ddd;">
+<section class="auth-shell vh-100">
   <div class="container h-100">
     <div class="row d-flex justify-content-center align-items-center h-100">
       <div class="col-12 col-md-8 col-lg-6 col-xl-5">
@@ -11,7 +11,10 @@
           <div class="card-body p-4 text-center">
 
             {% include 'auth/_header.html.twig' %}
-            <h4 class="mb-3">{{ 'registration.check_email.title'|trans }}</h4>
+            {% if currentTheme == 'paper' %}
+              <img src="{{ asset('static/paper/pigeon-celebrating.png') }}" alt="" width="96" height="96">
+            {% endif %}
+            <h1 class="h4 mb-3">{{ 'registration.check_email.title'|trans }}</h1>
 
             {% if email %}
               <p class="mb-1">{{ 'registration.check_email.message'|trans({'%email%': email}) }}</p>

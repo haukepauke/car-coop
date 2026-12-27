@@ -2,11 +2,81 @@
 
 namespace App\Tests\Scenario;
 
+use App\Entity\User;
+use PHPUnit\Framework\Attributes\TestWith;
+
 final class UserProfileScenarioTest extends ScenarioTestCase
 {
-    public function testUserCanChangeThemePreferenceFromProfile(): void
+    // Fork: new accounts follow the device theme (User::DEFAULT_THEME, 'auto'); upstream's default is 'paper'.
+    public function testNewAccountUsesTheDefaultThemeWithoutChangingExistingPreferences(): void
+    {
+        $existing = $this->createUser('existing@test.local');
+        $existing->setThemePreference('light');
+        $existing->setShowWelcomeTour(false);
+        $this->em()->flush();
+        $this->em()->clear();
+
+        $this->createUser('new@test.local');
+
+        self::assertSame(User::DEFAULT_THEME, $this->reloadUser('new@test.local')->getThemePreference());
+        self::assertSame('auto', User::DEFAULT_THEME);
+        $existing = $this->reloadUser('existing@test.local');
+        self::assertSame('light', $existing->getThemePreference());
+        self::assertFalse($existing->isShowWelcomeTour());
+    }
+
+    public function testProfileCanSwitchBetweenAssignedAvatarAndUpload(): void
+    {
+        $email = 'avatar@test.local';
+        $user = $this->createUser($email);
+        $this->createCarMembership($user);
+        $assigned = $user->getAvatar();
+        self::assertContains($assigned, User::AVATARS);
+
+        $this->loginThroughForm($email, 'ScenarioPass123!');
+        $this->followRedirectChain();
+        $page = $this->client->request('GET', '/admin/user/edit');
+        self::assertCount(9, $page->filterXPath('//input[@name="user_form[avatar]"]'));
+        self::assertSame($assigned, $page->filterXPath('//input[@type="radio" and @checked]')->attr('value'));
+
+        $form = $page->filterXPath('//form')->form();
+        $form['user_form[picture]']->upload(dirname(__DIR__, 2).'/assets/static/paper/tuktuk.png');
+        $this->client->submit($form);
+        self::assertResponseRedirects('/admin/user/list');
+        $user = $this->reloadUser($email);
+        self::assertNull($user->getAvatar());
+        self::assertNotNull($user->getProfilePicturePath());
+        $filename = $user->getProfilePicturePath();
+        $path = static::getContainer()->getParameter('car_picture_directory').'/users/'.$filename;
+        self::assertFileExists($path);
+
+        try {
+            $page = $this->client->request('GET', '/admin/user/edit');
+            $this->client->submit($page->filterXPath('//form')->form(['user_form[name]' => 'New name']));
+            self::assertResponseRedirects('/admin/user/list');
+            self::assertSame($filename, $this->reloadUser($email)->getProfilePicturePath());
+
+            $choice = $assigned === 'teal' ? 'breeze' : 'teal';
+            $page = $this->client->request('GET', '/admin/user/edit');
+            $this->client->submit($page->filterXPath('//form')->form(['user_form[avatar]' => $choice]));
+            self::assertResponseRedirects('/admin/user/list');
+            $page = $this->client->followRedirect();
+            self::assertSame($choice, $this->reloadUser($email)->getAvatar());
+            self::assertNull($this->reloadUser($email)->getProfilePicturePath());
+            self::assertStringContainsString('avatar-'.$choice, $page->filterXPath('//*[@id="nav-user"]//img')->attr('src'));
+        } finally {
+            unlink($path);
+        }
+    }
+
+    #[TestWith(['dark'])]
+    #[TestWith(['classic'])]
+    #[TestWith(['light'])]
+    #[TestWith(['paper'])]
+    public function testUserCanChangeThemePreferenceFromProfile(string $theme): void
     {
         $user = $this->createUser('theme-scenario@test.local');
+        $user->setThemePreference($theme === 'paper' ? 'light' : 'paper');
         $this->createCarMembership($user);
 
         $this->loginThroughForm('theme-scenario@test.local', 'ScenarioPass123!');
@@ -14,14 +84,14 @@ final class UserProfileScenarioTest extends ScenarioTestCase
 
         $crawler = $this->client->request('GET', '/admin/user/edit');
         $form = $crawler->filterXPath('//form')->form([
-            'user_form[themePreference]' => 'dark',
+            'user_form[themePreference]' => $theme,
         ]);
 
         $this->client->submit($form);
         $this->followRedirectChain();
 
-        self::assertSame('dark', $this->reloadUser('theme-scenario@test.local')->getThemePreference());
-        self::assertStringContainsString('data-theme="dark"', (string) $this->client->getResponse()->getContent());
+        self::assertSame($theme, $this->reloadUser('theme-scenario@test.local')->getThemePreference());
+        self::assertSame($theme, $this->client->getCrawler()->filterXPath('//html')->attr('data-theme'));
     }
 
     public function testNewUsersFollowTheDeviceThemeByDefault(): void
@@ -67,26 +137,6 @@ final class UserProfileScenarioTest extends ScenarioTestCase
         self::assertStringContainsString('techporch', $html);
         self::assertStringContainsString('class="tp-credit"', $html);
         self::assertStringContainsString('GPL-3.0', $html);
-    }
-
-    public function testUserCanChangeThemePreferenceToClassicFromProfile(): void
-    {
-        $user = $this->createUser('classic-theme-scenario@test.local');
-        $this->createCarMembership($user);
-
-        $this->loginThroughForm('classic-theme-scenario@test.local', 'ScenarioPass123!');
-        $this->followRedirectChain();
-
-        $crawler = $this->client->request('GET', '/admin/user/edit');
-        $form = $crawler->filterXPath('//form')->form([
-            'user_form[themePreference]' => 'classic',
-        ]);
-
-        $this->client->submit($form);
-        $this->followRedirectChain();
-
-        self::assertSame('classic', $this->reloadUser('classic-theme-scenario@test.local')->getThemePreference());
-        self::assertStringContainsString('data-theme="classic"', (string) $this->client->getResponse()->getContent());
     }
 
     public function testUserCanExplicitlyHideWelcomeTour(): void

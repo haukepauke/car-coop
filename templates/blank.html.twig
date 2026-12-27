@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-{% set currentTheme = is_granted('IS_AUTHENTICATED_REMEMBERED') and app.user ? app.user.themePreference : 'auto' %}
+{% set currentTheme = is_granted('IS_AUTHENTICATED_REMEMBERED') and app.user ? app.user.themePreference : constant('App\\Entity\\User::DEFAULT_THEME') %}
 <html lang="{{ app.request.locale|default('en') }}" data-theme="{{ currentTheme }}">
     <head>
         <meta charset="UTF-8">
