@@ -102,7 +102,7 @@ class Car
     #[Groups(['car:read'])]
     private ?float $fuelConsumption100 = null;
 
-    #[ORM\Column(type: 'string', length: 3)]
+    #[ORM\Column(type: 'string', length: 3, options: ['default' => 'EUR'])]
     #[Assert\Choice(Car::CURRENCIES)]
     #[Groups(['car:read'])]
     private string $currency = 'EUR';

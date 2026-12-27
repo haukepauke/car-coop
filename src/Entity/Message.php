@@ -90,7 +90,7 @@ class Message
     #[Groups(['message:read'])]
     private ?array $photos = null;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
     #[Groups(['message:read'])]
     private bool $isBroadcast = false;
 

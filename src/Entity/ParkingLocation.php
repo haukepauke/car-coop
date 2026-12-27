@@ -45,12 +45,12 @@ class ParkingLocation
     private $id;
 
     #[ORM\ManyToOne(targetEntity: Car::class, inversedBy: 'parkingLocations')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['parking:read', 'parking:write'])]
     private Car $car;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['parking:read'])]
     private User $user;
 

@@ -122,11 +122,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $lastLogin = null;
 
-    #[ORM\Column(type: 'string', length: 10)]
+    #[ORM\Column(type: 'string', length: 10, options: ['default' => 'auto'])]
     #[Assert\Choice(User::THEMES)]
     private string $themePreference = 'auto';
 
-    #[ORM\Column]
+    #[ORM\Column(options: ['default' => true])]
     private bool $showWelcomeTour = true;
 
     #[ORM\Column(type: 'date_immutable', nullable: true)]

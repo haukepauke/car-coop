@@ -49,7 +49,7 @@ class UserType
     #[ORM\Column(type: 'boolean')]
     private $fixed = false;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $occasionalUse = false;
 
     public function __construct()
