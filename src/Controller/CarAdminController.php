@@ -166,6 +166,10 @@ class CarAdminController extends AbstractController
     {
         $car = $activeCarService->getActiveCar();
 
+        if (!$car->isAdminUser($this->getUser())) {
+            throw $this->createAccessDeniedException();
+        }
+
         $mileageDisabled  = count($tripRepo->findByCar($car)) > 0;
         $currencyDisabled = !$car->getTrips()->isEmpty()
             || !$car->getExpenses()->isEmpty()
