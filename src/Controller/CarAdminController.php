@@ -88,7 +88,7 @@ class CarAdminController extends AbstractController
     ): Response {
         $isFirstCar = (bool) $request->query->get('first_car', 0);
 
-        if (!$car->hasUser($this->getUser())) {
+        if (!$car->isAdminUser($this->getUser())) {
             throw $this->createAccessDeniedException();
         }
 
@@ -361,6 +361,10 @@ class CarAdminController extends AbstractController
         }
 
         $car = $activeCarService->getActiveCar();
+        if (!$car->isAdminUser($this->getUser())) {
+            throw $this->createAccessDeniedException();
+        }
+
         $priceAdjustment = $reviewService->computePriceAdjustment($car);
         if ($priceAdjustment === null) {
             $this->addFlash('info', $translator->trans('car.review.price.accept_none'));
