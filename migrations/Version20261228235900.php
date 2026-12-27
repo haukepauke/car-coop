@@ -15,7 +15,7 @@ use Doctrine\Migrations\AbstractMigration;
  *   so it also runs on MariaDB 10.4, which has no RENAME INDEX.
  * - The column defaults and the parking_location ON DELETE CASCADE stay as they are; the mapping now declares them.
  */
-final class Version20261228000000 extends AbstractMigration
+final class Version20261228235900 extends AbstractMigration
 {
     private const DT = "COMMENT '(DC2Type:datetime_immutable)'";
 
