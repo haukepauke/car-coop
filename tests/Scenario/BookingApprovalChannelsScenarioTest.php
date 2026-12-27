@@ -135,32 +135,39 @@ final class BookingApprovalChannelsScenarioTest extends ScenarioTestCase
 
     public function testNonAdminCannotSwitchApprovalOffThroughTheCarForm(): void
     {
-        [, $member, $car] = $this->approvalCar();
-        $this->client->loginUser($member);
-
-        $crawler = $this->client->request('GET', '/admin/car/edit');
-        $form = $crawler->filterXPath('//form[.//*[starts-with(@name,"car_form[")]]')->form();
-        $values = $form->getPhpValues();
-        $values['car_form']['bookingApproval'] = '0';
+        [$owner, $member, $car] = $this->approvalCar();
+        $values = $this->carFormValuesAs($owner);
         unset($values['car_form']['bookingApproval']);
+
+        $this->client->loginUser($member);
         $this->client->request('POST', '/admin/car/edit', $values);
+        self::assertResponseStatusCodeSame(403);
         $this->em()->clear();
         self::assertTrue($this->em()->getRepository(Car::class)->find($car->getId())->isBookingApproval());
     }
 
     public function testNonAdminCannotSwitchApprovalOnThroughTheCarForm(): void
     {
-        [, $member, $car] = $this->approvalCar();
+        [$owner, $member, $car] = $this->approvalCar();
         $car->setBookingApproval(false);
         $this->em()->flush();
-        $this->client->loginUser($member);
-
-        $crawler = $this->client->request('GET', '/admin/car/edit');
-        $values = $crawler->filterXPath('//form[.//*[starts-with(@name,"car_form[")]]')->form()->getPhpValues();
+        $values = $this->carFormValuesAs($owner);
         $values['car_form']['bookingApproval'] = '1';
+
+        $this->client->loginUser($member);
         $this->client->request('POST', '/admin/car/edit', $values);
+        self::assertResponseStatusCodeSame(403);
         $this->em()->clear();
         self::assertFalse($this->em()->getRepository(Car::class)->find($car->getId())->isBookingApproval());
+    }
+
+    /** The car form as its admin sees it, so a member's POST carries a valid token and every field. */
+    private function carFormValuesAs(User $admin): array
+    {
+        $this->client->loginUser($admin);
+        $crawler = $this->client->request('GET', '/admin/car/edit');
+
+        return $crawler->filterXPath('//form[.//*[starts-with(@name,"car_form[")]]')->form()->getPhpValues();
     }
 
     public function testAdminCanSwitchApprovalThroughTheCarForm(): void

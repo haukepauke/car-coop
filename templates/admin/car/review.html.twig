@@ -115,7 +115,7 @@
             </li>
             {% endfor %}
         </ul>
-        {% if priceAdjustment is not null %}
+        {% if priceAdjustment is not null and car.isAdminUser(app.user) %}
         <form method="post" action="{{ path('app_car_review_accept_prices') }}" class="mt-3">
             <input type="hidden" name="_token" value="{{ csrf_token('accept_review_prices') }}">
             <button type="submit" class="btn btn-outline-success btn-sm">{{ 'car.review.price.accept_all'|trans }}</button>
