@@ -46,7 +46,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             ),
         ),
         new Delete(
-            security: 'is_granted("ROLE_USER") and (object.getAuthor() === user or object.getCar().isAdminUser(user))',
+            // a member only while in an active group of the car: a former member's old messages stay
+            security: 'is_granted("ROLE_USER") and object.getCar().hasUser(user) and (object.getAuthor() === user or object.getCar().isAdminUser(user))',
             processor: MessageDeleteProcessor::class,
         ),
     ],
