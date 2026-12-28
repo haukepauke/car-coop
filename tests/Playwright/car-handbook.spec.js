@@ -60,12 +60,12 @@ test.describe('car handbook', () => {
       await expect(handbookImage).toBeVisible();
       await expect(handbookImage).toHaveClass(/message-photo-thumb/);
 
-      const handbookImageSrc = await handbookImage.getAttribute('src');
+      const handbookImageSrc = await handbookImage.evaluate(image => image.src);
       expect(handbookImageSrc).toMatch(/\/admin\/car\/\d+\/handbook\/attachments\//);
 
       await handbookImage.click();
       await expect(page.locator('#photoModal')).toBeVisible();
-      await expect(page.locator('#photoModalImg')).toHaveAttribute('src', handbookImageSrc);
+      await expect(page.locator('#photoModalImg')).toHaveJSProperty('src', handbookImageSrc);
     } finally {
       fs.rmSync(path.dirname(imagePath), { recursive: true, force: true });
     }
