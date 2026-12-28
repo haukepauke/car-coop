@@ -496,6 +496,10 @@ invitation:
   invited:
     by: Eingeladen von
   pending: Offene Einladungen
+  link:
+    label: Einladungslink
+    copy: Einladungslink kopieren
+    copied: Kopiert!
   onboarding:
     title: Mitglieder einladen
     description: "Dein Fahrzeug wurde eingerichtet! Lade andere Mitglieder ein, es zu teilen. Du kannst diesen Schritt überspringen und Mitglieder später über Administration → Benutzer:innen verwalten einladen."
