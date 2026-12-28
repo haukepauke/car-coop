@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -113,7 +113,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: 'string', length: 2)]
     #[Assert\Length(max: 2)]
-    #[Assert\Choice(User::LOCALES)]
+    #[Assert\Choice(choices: User::LOCALES)]
     #[Groups(['user:read', 'user:write'])]
     private $locale;
 
@@ -130,7 +130,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeInterface $lastLogin = null;
 
     #[ORM\Column(type: 'string', length: 10, options: ['default' => self::DEFAULT_THEME])]
-    #[Assert\Choice(User::THEMES)]
+    #[Assert\Choice(choices: User::THEMES)]
     private string $themePreference = self::DEFAULT_THEME;
 
     #[ORM\Column]
@@ -270,6 +270,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @see UserInterface
      */
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
         // If you store any temporary, sensitive data on the user, clear it here

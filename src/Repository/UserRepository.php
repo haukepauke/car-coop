@@ -90,7 +90,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->join('u.userTypes', 'ut')
             ->andWhere('ut.car = :car')
             ->setParameter('car', $car)
-            ->orderBy('u.id', 'ASC')
+            ->orderBy('u.id', \SortDirection::Ascending)
             ->setMaxResults(100)
             ->getQuery()
             ->getResult()

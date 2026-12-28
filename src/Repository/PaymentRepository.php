@@ -62,7 +62,7 @@ class PaymentRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('p')
             ->andWhere('p.car = :val')
             ->setParameter('val', $car)
-            ->orderBy('p.date', 'DESC');
+            ->orderBy('p.date', \SortDirection::Descending);
 
         if ($year !== null) {
             $qb->andWhere('p.date >= :yearStart')

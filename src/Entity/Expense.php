@@ -13,7 +13,7 @@ use ApiPlatform\Metadata\Put;
 use App\Repository\ExpenseRepository;
 use App\State\ExpenseStateProcessor;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ExpenseRepository::class)]
@@ -49,7 +49,7 @@ class Expense
     private $id;
 
     #[ORM\Column(type: 'string', length: 255)]
-    #[Assert\Choice(Expense::TYPES)]
+    #[Assert\Choice(choices: Expense::TYPES)]
     #[Groups(['expense:read', 'expense:write'])]
     private $type;
 

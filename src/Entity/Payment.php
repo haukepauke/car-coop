@@ -14,7 +14,7 @@ use ApiPlatform\State\SerializerContextBuilderInterface;
 use App\Repository\PaymentRepository;
 use App\State\PaymentStateProcessor;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
@@ -64,7 +64,7 @@ class Payment
     private $amount;
 
     #[ORM\Column(type: 'string', length: 50)]
-    #[Assert\Choice(Payment::TYPES)]
+    #[Assert\Choice(choices: Payment::TYPES)]
     #[Groups(['payment:read', 'payment:write'])]
     private $type;
 

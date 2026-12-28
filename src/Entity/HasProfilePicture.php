@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 trait HasProfilePicture
 {
     #[ORM\Column(length: 20, nullable: true)]
-    #[Assert\Choice(self::AVATARS)]
+    #[Assert\Choice(choices: self::AVATARS)]
     private ?string $avatar = null;
 
     private function assignRandomAvatar(): void

@@ -18,7 +18,7 @@ class AuthBackend extends AbstractBasic
         $this->realm = 'Car Coop CalDAV';
     }
 
-    protected function validateUserPass($username, $password)
+    protected function validateUserPass($username, $password): bool
     {
         $user = $this->userRepository->findOneBy(['email' => $username]);
 
