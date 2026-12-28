@@ -129,6 +129,7 @@
                             aria-controls="collapse-{{ carId }}"
                             data-car-id="{{ carData.car.id }}"
                             data-car-name="{{ carData.car.name }}"
+                            {% if carData.car.isAdminUser(app.user) %}data-edit-url="{{ path('app_car_edit', {car: carData.car.id}) }}"{% endif %}
                             data-activate-url="{{ path('app_car_activate', {id: carData.car.id}) }}">
                         {% include 'common/_profile_picture.html.twig' with {owner: carData.car, size: 40, class: 'me-2', currentTheme: currentTheme} only %}
                         <strong class="text-truncate" style="max-width: 45vw;">{{ carData.car.name }}</strong>
@@ -157,10 +158,10 @@
                                         data-estimate-url="{{ path('app_car_estimate_trip_costs', {car: carData.car.id}) }}">
                                     {{ 'trips.cost_calculator.open'|trans }}
                                 </button>
-                                <a href="{{ path('app_car_review') }}" class="btn btn-outline-primary btn-sm">
+                                <a href="{{ path('app_car_review', {car: carData.car.id}) }}" class="btn btn-outline-primary btn-sm">
                                     &#9881; {{ 'car.review.button'|trans }}
                                 </a>
-                                <a href="{{ path('app_car_export_pdf') }}" class="btn btn-outline-secondary btn-sm">
+                                <a href="{{ path('app_car_export_pdf', {car: carData.car.id}) }}" class="btn btn-outline-secondary btn-sm">
                                     &#8659; {{ 'car.exportpdf.button'|trans }}
                                 </a>
                             </div>
@@ -342,8 +343,15 @@
         const brandImg  = document.getElementById('navbar-brand-img');
         const brandName = document.getElementById('navbar-brand-name');
 
+        const manageCar = document.getElementById('nav-manage-car');
+
         function activateCar(button) {
-            const carId   = button.dataset.carId;
+            const editUrl = button.dataset.editUrl;
+            manageCar.hidden = !editUrl;
+            const link = manageCar.querySelector('a');
+            if (editUrl) link.href = editUrl;
+            else link.removeAttribute('href');
+
             const carName = button.dataset.carName;
             const carLogo = button.querySelector('img');
             const url     = button.dataset.activateUrl;

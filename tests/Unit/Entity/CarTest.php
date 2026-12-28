@@ -284,6 +284,20 @@ class CarTest extends TestCase
         $this->assertEquals(80, $total);
     }
 
+    public function testFractionalExpensesArePreservedInTotalsAndCostPerUnit(): void
+    {
+        $car = $this->makeCar();
+        $car->addTrip($this->makeCompletedTrip(0, 20, '2024-02-01', '2024-02-05'));
+        $car->addExpense($this->makeExpense(30.25, '2024-02-02', 'fuel'));
+        $car->addExpense($this->makeExpense(12.25, '2024-02-03', 'service'));
+        $start = new \DateTime('2024-01-01');
+        $end = new \DateTime('2024-12-31');
+
+        self::assertSame(42.50, $car->getMoneySpent($start, $end));
+        self::assertSame(30.25, $car->getMoneySpent($start, $end, 'fuel'));
+        self::assertSame(2.125, $car->getCalculatedCosts($start, $end));
+    }
+
     public function testGetMoneySpentIgnoresExpensesOutsideRange(): void
     {
         $car = $this->makeCar();
@@ -291,7 +305,7 @@ class CarTest extends TestCase
 
         $total = $car->getMoneySpent(new \DateTime('2024-01-01'), new \DateTime('2024-12-31'));
 
-        $this->assertSame(0, $total);
+        $this->assertSame(0.0, $total);
     }
 
     public function testGetMoneySpentFiltersExpensesByType(): void

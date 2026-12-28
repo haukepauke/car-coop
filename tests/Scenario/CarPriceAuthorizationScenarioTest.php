@@ -45,7 +45,7 @@ final class CarPriceAuthorizationScenarioTest extends ScenarioTestCase
         $this->addCostHistory($car, $admin, $member);
         // The page no longer offers members the button, so mint a valid token for the member's own session:
         // a 403 can then only come from the admin check, never from the CSRF check.
-        $token = $this->sessionTokenAs($member, 'accept_review_prices');
+        $token = $this->sessionTokenAs($member, 'accept_review_prices_'.$car->getId());
         $this->client->request('POST', '/admin/car/review/accept-prices', ['_token' => $token]);
         self::assertResponseStatusCodeSame(403);
 
@@ -60,10 +60,10 @@ final class CarPriceAuthorizationScenarioTest extends ScenarioTestCase
     {
         [$admin, $member, $car, $crew] = $this->carWithMember();
         $this->addCostHistory($car, $admin, $member);
-        $token = $this->sessionTokenAs($admin, 'accept_review_prices');
+        $token = $this->sessionTokenAs($admin, 'accept_review_prices_'.$car->getId());
 
         $this->client->request('POST', '/admin/car/review/accept-prices', ['_token' => $token]);
-        self::assertResponseRedirects('/admin/car/review');
+        self::assertResponseRedirects('/admin/car/review?car='.$car->getId());
 
         self::assertNotSame(0.20, $this->priceOf($crew));
     }
@@ -75,7 +75,7 @@ final class CarPriceAuthorizationScenarioTest extends ScenarioTestCase
         $token = $this->acceptTokenAs($admin);
 
         $this->client->request('POST', '/admin/car/review/accept-prices', ['_token' => $token]);
-        self::assertResponseRedirects('/admin/car/review');
+        self::assertResponseRedirects('/admin/car/review?car='.$car->getId());
 
         self::assertNotSame(0.20, $this->priceOf($crew));
     }
@@ -124,7 +124,7 @@ final class CarPriceAuthorizationScenarioTest extends ScenarioTestCase
     {
         $this->client->loginUser($user);
         $crawler = $this->client->request('GET', '/admin/car/review');
-        $node = $crawler->filterXPath('//form[@action="/admin/car/review/accept-prices"]//input[@name="_token"]');
+        $node = $crawler->filterXPath('//form[starts-with(@action,"/admin/car/review/accept-prices")]//input[@name="_token"]');
         self::assertSame(1, $node->count(), 'the review page offers no price suggestion to accept');
 
         return (string) $node->attr('value');

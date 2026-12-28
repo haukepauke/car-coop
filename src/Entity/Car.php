@@ -532,9 +532,9 @@ class Car
         return $distance;
     }
 
-    public function getMoneySpent(?DateTime $start = null, ?DateTime $end = null, ?string $type = null): int
+    public function getMoneySpent(?DateTime $start = null, ?DateTime $end = null, ?string $type = null): float
     {
-        $moneySpent = 0;
+        $moneySpent = 0.0;
 
         if (null === $start) {
             $start = new \DateTime('2000-01-01');

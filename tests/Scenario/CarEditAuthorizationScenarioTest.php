@@ -50,4 +50,83 @@ final class CarEditAuthorizationScenarioTest extends ScenarioTestCase
         $this->em()->clear();
         self::assertSame('Renamed', $this->em()->getRepository(Car::class)->find($carId)->getName());
     }
+
+    public function testAccountWithoutACarCannotOpenOrSubmitTheEditForm(): void
+    {
+        $user = $this->createUser('no-car@test.local');
+        $this->client->loginUser($user);
+        foreach (['GET', 'POST'] as $method) {
+            $this->client->request($method, '/admin/car/edit');
+            self::assertResponseStatusCodeSame(403);
+        }
+        $this->client->request('GET', '/admin/car/show');
+        self::assertResponseRedirects('/admin/car/new');
+    }
+
+    public function testEditIsBoundToTheSelectedCarEvenAfterSwitchingTabs(): void
+    {
+        $admin = $this->createUser('multi@test.local');
+        [$first] = $this->createCarMembership($admin, 'First');
+        [$second] = $this->createCarMembership($admin, 'Second');
+        $this->client->loginUser($admin);
+        $this->client->request('POST', '/admin/car/activate/'.$first->getId());
+
+        $page = $this->client->request('GET', '/admin/car');
+        $url = '/admin/car/edit?car='.$second->getId();
+        $link = $page->filterXPath('//tbody//a[@href="'.$url.'"]')->link();
+        $page = $this->client->click($link);
+        $form = $page->filterXPath('//form[@name="car_form"]')->form();
+        self::assertSame('Second', $form['car_form[name]']->getValue());
+        self::assertStringEndsWith($url, $form->getUri());
+        $form['car_form[name]'] = 'Updated';
+        $this->client->request('POST', '/admin/car/activate/'.$first->getId());
+        $this->client->submit($form);
+        self::assertResponseRedirects('/admin/car/show');
+        $this->em()->clear();
+        self::assertSame('First', $this->em()->find(Car::class, $first->getId())->getName());
+        self::assertSame('Updated', $this->em()->find(Car::class, $second->getId())->getName());
+
+        $this->client->request('GET', '/admin/car/edit?car=999999');
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testMenuAndPricingFollowTheRoleForEachCar(): void
+    {
+        $actor = $this->createUser('mixed@test.local');
+        [$own] = $this->createCarMembership($actor, 'Own');
+        [$shared, $crew] = $this->createCarMembership($this->createUser('owner@test.local'), 'Shared');
+        $group = (new UserType())->setName('Members')->setPricePerUnit(0.3)->setAdmin(false);
+        $shared->addUserType($group);
+        $group->addUser($actor);
+        $this->em()->persist($group);
+        $this->em()->flush();
+        $this->client->loginUser($actor);
+        $ownId = $own->getId();
+        $sharedId = $shared->getId();
+
+        $this->client->request('POST', '/admin/car/activate/'.$sharedId);
+        $page = $this->client->request('GET', '/admin/car');
+        self::assertCount(0, $page->filterXPath('//nav//a[contains(@href,"/admin/car/edit")]'));
+        self::assertCount(1, $page->filterXPath('//tbody//a[@href="/admin/car/edit?car='.$ownId.'"]'));
+        self::assertCount(0, $page->filterXPath('//tbody//a[@href="/admin/car/edit?car='.$sharedId.'"]'));
+        $this->client->request('GET', '/admin/car/edit?car='.$ownId);
+        self::assertResponseIsSuccessful();
+
+        $this->client->request('POST', '/admin/car/activate/'.$ownId);
+        $page = $this->client->request('GET', '/admin/car/show');
+        self::assertCount(1, $page->filterXPath('//nav//a[@href="/admin/car/edit?car='.$ownId.'"]'));
+        self::assertCount(0, $page->filterXPath('//button[@data-car-id="'.$sharedId.'"][@data-edit-url]'));
+        foreach (['GET', 'POST'] as $method) {
+            $this->client->request($method, '/admin/car/edit?car='.$sharedId);
+            self::assertResponseStatusCodeSame(403);
+            $this->client->request($method, '/admin/car/pricing/'.$sharedId);
+            self::assertResponseStatusCodeSame(403);
+        }
+
+        $this->client->request('GET', '/admin/car/review?car='.$sharedId);
+        self::assertResponseIsSuccessful();
+        $this->client->request('POST', '/admin/car/review/accept-prices?car='.$sharedId);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0.2, $this->em()->find(UserType::class, $crew->getId())->getPricePerUnit());
+    }
 }

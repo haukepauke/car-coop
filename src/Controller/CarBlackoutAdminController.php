@@ -30,11 +30,7 @@ class CarBlackoutAdminController extends AbstractController
         BookingRepository $bookings,
         TranslatorInterface $translator,
     ): Response {
-        $user = $this->getCurrentUserOrDeny();
-        $car = $this->getActiveCarOrDeny($activeCarService);
-        if (!$car->hasUser($user) || !$car->isAdminUser($user)) {
-            throw $this->createAccessDeniedException();
-        }
+        $car = $this->requireRequestedCarAdmin($request, $activeCarService);
 
         $blackout = new CarBlackout();
         $blackout->setCar($car);
@@ -46,16 +42,8 @@ class CarBlackoutAdminController extends AbstractController
             // Bind the submission to the car the form was opened for, not to whichever car is active now.
             $formCarId = (int) $form->get('carId')->getData();
             if ($formCarId !== $car->getId()) {
-                $formCar = null;
-                foreach ($user->getCars() as $candidate) {
-                    if ($candidate->getId() === $formCarId) {
-                        $formCar = $candidate;
-                    }
-                }
-                if (null === $formCar || !$formCar->hasUser($user) || !$formCar->isAdminUser($user)) {
-                    throw $this->createAccessDeniedException();
-                }
-                $car = $formCar;
+                $car = $this->getMemberCarOrDeny($formCarId);
+                $this->denyUnlessCarAdmin($car);
                 $blackout->setCar($car);
             }
         }
@@ -71,7 +59,7 @@ class CarBlackoutAdminController extends AbstractController
                 $this->addFlash('warning', $translator->trans('car.blackout.clashes', ['%count%' => count($clashes)]));
             }
 
-            return $this->redirectToRoute('app_car_blackout');
+            return $this->redirectToRoute('app_car_blackout', $request->query->has('car') ? ['car' => $car->getId()] : []);
         }
 
         return $this->render('admin/car/blackout.html.twig', [
@@ -89,10 +77,8 @@ class CarBlackoutAdminController extends AbstractController
         ActiveCarService $activeCarService,
         TranslatorInterface $translator,
     ): Response {
-        $user = $this->getCurrentUserOrDeny();
-        $car = $this->getActiveCarOrDeny($activeCarService);
-        // the blackout must belong to the active car and the user must administer it
-        if ($blackout->getCar()?->getId() !== $car->getId() || !$car->hasUser($user) || !$car->isAdminUser($user)) {
+        $car = $this->requireRequestedCarAdmin($request, $activeCarService);
+        if ($blackout->getCar()?->getId() !== $car->getId()) {
             throw $this->createAccessDeniedException();
         }
         if (!$this->isCsrfTokenValid('delete_blackout_'.$blackout->getId(), (string) $request->request->get('_token'))) {
@@ -103,6 +89,6 @@ class CarBlackoutAdminController extends AbstractController
         $em->flush();
         $this->addFlash('success', $translator->trans('car.blackout.removed'));
 
-        return $this->redirectToRoute('app_car_blackout');
+        return $this->redirectToRoute('app_car_blackout', $request->query->has('car') ? ['car' => $car->getId()] : []);
     }
 }

@@ -20,14 +20,15 @@
 
 <body>
     <div class="container-fluid">
+        {% set menuCar = is_granted('IS_AUTHENTICATED_REMEMBERED') ? car|default(active_car_service.activeCar) : null %}
         <header>
             <nav class="navbar navbar-expand-lg fixed-top" data-bs-theme="{{ currentTheme == 'paper' ? 'light' : 'dark' }}">
                 <div class="container-fluid">
                     <a class="navbar-brand" href="{{ is_granted('IS_AUTHENTICATED_REMEMBERED') ? path('app_car_show') : '#' }}">
                         {% if brand_name != 'Car Coop' %}<img class="tp-mark" src="{{ asset('static/brand/favicon.svg') }}" alt="" width="28" height="28">{% endif %}
-                        {%if is_granted('IS_AUTHENTICATED_REMEMBERED') and car is defined and car %}
-                        {% include 'common/_profile_picture.html.twig' with {owner: car, id: 'navbar-brand-img', size: 50, currentTheme: currentTheme} only %}
-                        <span id="navbar-brand-name">{{ car.name }}</span>
+                        {% if menuCar %}
+                        {% include 'common/_profile_picture.html.twig' with {owner: menuCar, id: 'navbar-brand-img', size: 50, currentTheme: currentTheme} only %}
+                        <span id="navbar-brand-name">{{ menuCar.name }}</span>
                         {% else %}
                         {% if brand_name == 'Car Coop' %}<img id="navbar-brand-img" src="{{ defaultCar }}" alt="" width="50" height="50"
                             class="d-inline-block">{% endif %}
@@ -68,7 +69,12 @@
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" href="{{ path('app_car_new') }}">{{ 'car.add'|trans }}</a></li>
-                                    <li><a class="dropdown-item" href="{{ path('app_car_edit') }}">{{ 'car.manage'|trans }}</a></li>
+                                    {% set canManageCar = menuCar and menuCar.isAdminUser(app.user) %}
+                                    {% if canManageCar or carPanels is defined %}
+                                    <li id="nav-manage-car"{% if not canManageCar %} hidden{% endif %}>
+                                        <a class="dropdown-item"{% if canManageCar %} href="{{ path('app_car_edit', {car: menuCar.id}) }}"{% endif %}>{{ 'car.manage'|trans }}</a>
+                                    </li>
+                                    {% endif %}
                                     <li><a class="dropdown-item" href="{{ path('app_user_list') }}">{{ 'user.manage'|trans }}</a></li>
                                     {% if is_granted('SERVER_ADMIN') %}
                                     <li><hr class="dropdown-divider"></li>

@@ -36,7 +36,9 @@
                     <td data-label="{{ 'car.form.fuelconsumption100'|trans }}">{{ car.fuelConsumption100 ? car.fuelConsumption100|number_format(1, '.', ',') ~ ' l/100' ~ car.milageUnit : '—' }}</td>
                     <td class="table-actions-cell" data-label="{{ 'actions'|trans }}">
                         <button type="link" class="btn btn-outline-dark" onclick="location.href='{{ path('app_car_show',  {car: car.id}) }}';">Show car <span class="fa-solid fa-car"></span></button>
-                        <button type="link" class="btn btn-outline-dark" onclick="location.href='{{ path('app_car_edit',  {car: car.id}) }}';">Edit car <span class="fas fa-edit"></span></button>
+                        {% if car.isAdminUser(app.user) %}
+                        <a class="btn btn-outline-dark" href="{{ path('app_car_edit', {car: car.id}) }}">{{ 'edit'|trans }} <span class="fas fa-edit"></span></a>
+                        {% endif %}
                     </td>
                 </tr>
             {% endfor %}
