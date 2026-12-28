@@ -125,6 +125,8 @@ The mail limits count attempts, including password-reset requests for which the 
 
 ### Updating to a new version
 
+For the Symfony 7.4 upgrade, see the [v.1.6.0 deployment and rollback guide](docs/releases/v.1.6.0.md).
+
 ```bash
 git pull
 docker compose -f docker-compose.prod.yml up -d --build
