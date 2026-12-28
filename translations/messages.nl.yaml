@@ -477,6 +477,7 @@ invitation:
     register_link: Registreren voor Car Coop
     existing_user: "Je hebt al een Car Coop-account. Klik op de onderstaande link om de uitnodiging te accepteren en lid te worden van het voertuig:"
     accept_link: Uitnodiging accepteren
+    valid_for: "De link is een jaar geldig."
     cheers: Proost!
   accepted: "Je bent succesvol lid geworden van %car%."
   wrong_user: Deze uitnodiging is verstuurd naar een ander e-mailadres.

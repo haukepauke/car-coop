@@ -11,6 +11,9 @@ class Invitation
 {
     public const STATUS = ['new', 'expired'];
 
+    /** How long an invitation link opens registration or acceptance; a resend starts it again. */
+    public const VALID_FOR = '1 year';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]

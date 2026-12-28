@@ -477,6 +477,7 @@ invitation:
     register_link: S'inscrire sur Car Coop
     existing_user: "Vous avez déjà un compte Car Coop. Cliquez sur le lien ci-dessous pour accepter l'invitation et rejoindre le véhicule :"
     accept_link: Accepter l'invitation
+    valid_for: "Le lien est valable un an."
     cheers: À bientôt !
   accepted: "Vous avez rejoint %car% avec succès."
   wrong_user: Cette invitation a été envoyée à une autre adresse e-mail.
