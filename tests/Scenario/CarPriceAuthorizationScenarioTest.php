@@ -52,6 +52,22 @@ final class CarPriceAuthorizationScenarioTest extends ScenarioTestCase
         self::assertSame(0.20, $this->priceOf($crew));
     }
 
+    /**
+     * The control for the test above: a token minted the same way (sessionTokenAs) is one the CSRF check accepts,
+     * so the member's 403 there is the admin check, not a token that never works.
+     */
+    public function testATokenMintedForTheSessionPassesTheCsrfCheck(): void
+    {
+        [$admin, $member, $car, $crew] = $this->carWithMember();
+        $this->addCostHistory($car, $admin, $member);
+        $token = $this->sessionTokenAs($admin, 'accept_review_prices');
+
+        $this->client->request('POST', '/admin/car/review/accept-prices', ['_token' => $token]);
+        self::assertResponseRedirects('/admin/car/review');
+
+        self::assertNotSame(0.20, $this->priceOf($crew));
+    }
+
     public function testAdminCanStillAcceptTheSuggestedPrices(): void
     {
         [$admin, $member, $car, $crew] = $this->carWithMember();
