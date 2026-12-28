@@ -8,6 +8,7 @@ use App\Entity\Invitation;
 use App\Entity\Payment;
 use App\Entity\Trip;
 use App\Entity\User;
+use App\Entity\UserType;
 
 final class AdminRouteScopeScenarioTest extends ScenarioTestCase
 {
@@ -74,6 +75,36 @@ final class AdminRouteScopeScenarioTest extends ScenarioTestCase
         $reloadedUser = $this->em()->getRepository(User::class)->find($otherOwner->getId());
         self::assertInstanceOf(User::class, $reloadedUser);
         self::assertTrue($reloadedUser->isActive());
+    }
+
+    public function testOnlyAdminsCanAcceptSuggestedPricesForTheReviewedCar(): void
+    {
+        $owner = $this->createUser('owner@test.local');
+        [$car, $crew] = $this->createCarMembership($owner);
+        [$other] = $this->createCarMembership($owner, 'Other car');
+        $member = $this->createUser('member@test.local');
+        $group = (new UserType())->setName('Members')->setPricePerUnit(0.3)->setAdmin(false);
+        $car->addUserType($group);
+        $group->addUser($member);
+        $this->em()->persist($group);
+        $this->createTrip($car, $owner);
+        $this->createExpense($car, $owner);
+
+        $url = '/admin/car/review?car='.$car->getId();
+        $selector = '//form[contains(@action, "/admin/car/review/accept-prices")]';
+        $this->client->loginUser($member);
+        $page = $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $page->filterXPath($selector));
+
+        $this->client->loginUser($owner);
+        $page = $this->client->request('GET', $url);
+        $form = $page->filterXPath($selector)->form();
+        $this->client->request('POST', '/admin/car/activate/'.$other->getId());
+        $this->client->submit($form);
+        self::assertResponseRedirects($url);
+        $this->em()->clear();
+        self::assertGreaterThan(0.2, $this->em()->find(UserType::class, $crew->getId())->getPricePerUnit());
     }
 
     private function createTrip(\App\Entity\Car $car, User $user): Trip

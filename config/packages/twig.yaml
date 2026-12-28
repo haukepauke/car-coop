@@ -4,6 +4,7 @@ twig:
     form_themes:
         - 'form/theme.html.twig'
     globals:
+        active_car_service: '@App\Service\ActiveCarService'
         brand_name: '%env(BRAND_NAME)%'
         source_url: '%env(APP_SOURCE_URL)%'
         registration_open: '%app.registration_open%'

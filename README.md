@@ -33,9 +33,9 @@ This is `jphein/car-coop`, a fork of [haukepauke/car-coop](https://github.com/ha
 
 The software is running at [car-coop.net](https://car-coop.net). You can try it out or use it there by [creating a free account](https://app.car-coop.net/en/register). Bug reports are very welcome.
 
-## Android ~~and iOS~~ App 
+## Android App 
 
-Currently there is an Android and iOS app in development (using [flutter](https://flutter.dev/)). Release of the Android App on Google Play Store and fdroid is planned. Check out the [github project](https://github.com/haukepauke/car-coop-app). Developing open source for iOS and the apple store however is a pain and involves yearly fees which i am currently not willing to pay.
+There is an [Android app](https://github.com/haukepauke/car-coop-app) (using [flutter](https://flutter.dev/)) available through the [F-Droid store](https://f-droid.org/packages/net.carcoop.app).
 
 ---
 

@@ -6,6 +6,7 @@ use App\Entity\Car;
 use App\Entity\User;
 use App\Entity\UserType;
 use App\Service\ActiveCarService;
+use Symfony\Component\HttpFoundation\Request;
 
 trait ActiveCarScopeTrait
 {
@@ -29,6 +30,42 @@ trait ActiveCarScopeTrait
         return $car;
     }
 
+    /** An explicit selection must never silently fall back to another car. */
+    private function getRequestedCarOrDeny(Request $request, ActiveCarService $activeCarService): Car
+    {
+        if (!$request->query->has('car')) {
+            return $this->getActiveCarOrDeny($activeCarService);
+        }
+
+        return $this->getMemberCarOrDeny($request->query->getInt('car'));
+    }
+
+    private function getMemberCarOrDeny(int $id): Car
+    {
+        foreach ($this->getCurrentUserOrDeny()->getCars() as $car) {
+            if ($car->getId() === $id) {
+                return $car;
+            }
+        }
+
+        throw $this->createAccessDeniedException();
+    }
+
+    private function denyUnlessCarAdmin(Car $car): void
+    {
+        if (!$car->isAdminUser($this->getCurrentUserOrDeny())) {
+            throw $this->createAccessDeniedException();
+        }
+    }
+
+    private function requireRequestedCarAdmin(Request $request, ActiveCarService $activeCarService): Car
+    {
+        $car = $this->getRequestedCarOrDeny($request, $activeCarService);
+        $this->denyUnlessCarAdmin($car);
+
+        return $car;
+    }
+
     private function denyUnlessActiveCarScope(ActiveCarService $activeCarService, Car $resourceCar): Car
     {
         $activeCar = $this->getActiveCarOrDeny($activeCarService);
@@ -44,8 +81,8 @@ trait ActiveCarScopeTrait
     private function requireCarAdmin(ActiveCarService $activeCarService, ?UserType $group = null): Car
     {
         $car = $this->getActiveCarOrDeny($activeCarService);
-        if (!$car->isAdminUser($this->getCurrentUserOrDeny())
-            || ($group !== null && (!$group->isActive() || $group->getCar() !== $car))) {
+        $this->denyUnlessCarAdmin($car);
+        if ($group !== null && (!$group->isActive() || $group->getCar() !== $car)) {
             throw $this->createAccessDeniedException();
         }
 
