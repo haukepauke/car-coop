@@ -27,6 +27,11 @@ framework:
     trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
     trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']
 
+    # Absolute links (the invitation link to copy, invitation and other emails) take the request's Host. Set
+    # TRUSTED_HOSTS (one regex; several hosts by alternation, e.g. '^(cars|www)\.example\.org$') so a request with any other Host is refused
+    # with 400 before a link can carry it. Unset = every host accepted (upstream behaviour).
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
+
     # Serialises the limiters' counter updates so parallel requests share one count. A filesystem lock fits one app
     # container; with several app containers behind a load balancer use a shared store (e.g. a database or Redis DSN).
     lock: 'flock'

@@ -6,6 +6,7 @@
 parameters:
     env(BRAND_NAME): 'Car Coop'
     env(APP_SOURCE_URL): ''
+    env(TRUSTED_HOSTS): ''
     app.release: 'v.1.5.0'
     car_picture_directory: '%kernel.project_dir%/public/uploads'
     message_attachment_directory: '%kernel.project_dir%/var/uploads'

@@ -25,6 +25,7 @@ Branding and locale (not secret):
 | `APP_REGISTRATION_OPEN` | `1`: open sign-up (anyone may register; the e-mail must be verified before sign-in). `0` closes it to invite-only: SUPERADMIN addresses may still register and invitations still work. The TechPorch deployment runs it open: JP chose open sign-up on 2026-12-15 |
 | `APP_BOOKINGS_ENABLED` | default `1` (on). `0` hides the booking calendar and makes its routes, API and CalDAV answer 404. The TechPorch deployment runs it ON: JP chose full features on 2026-12-15 |
 | `TRUSTED_PROXIES` | the reverse proxy's own address(es) and **nothing else**: never `0.0.0.0/0`, never a whole private range such as `10.0.0.0/8`. A listed address may set `X-Forwarded-For`; if the list is too wide any client can forge the header and walk past the per-IP sign-up and login limits. Unset (default) trusts no proxy, so every visitor shares the proxy's IP bucket |
+| `TRUSTED_HOSTS` | `^cars\.techporch\.org$`: ONE regex for the Host the app answers to. A request with any other Host gets 400 before a page or e-mail is built; without it, absolute links in pages and e-mails take whatever Host the request carried. Several hosts by alternation, e.g. `^(cars\|www)\.techporch\.org$`. Single backslashes: the env file holds the raw regex, and a doubled `\\.` matches no real host, so every page answers 400. Unset (default) accepts every Host |
 | `CORS_ALLOW_ORIGIN` | leave the default unless a mobile app needs it |
 
 ## First admin: no password is shipped
