@@ -6,6 +6,7 @@ use App\Entity\Invitation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMException;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -49,14 +50,25 @@ class InvitationRepository extends ServiceEntityRepository
         }
     }
 
+    /**
+     * Invitations still waiting for an answer: status 'new' and created (or resent) within Invitation::VALID_FOR.
+     * An older one keeps status 'new' but is no longer pending: its link is dead and it does not block a new one.
+     */
+    private function pending(string $alias = 'i'): QueryBuilder
+    {
+        return $this->createQueryBuilder($alias)
+            ->andWhere($alias . '.status = :status')
+            ->andWhere($alias . '.createdAt > :since')
+            ->setParameter('status', 'new')
+            ->setParameter('since', new \DateTimeImmutable('-' . Invitation::VALID_FOR));
+    }
+
     public function findByCar($car)
     {
-        return $this->createQueryBuilder('i')
+        return $this->pending()
             ->join('i.userType', 'ut')
             ->andWhere('ut.car = :val')
-            ->andWhere('i.status = :status')
             ->setParameter('val', $car)
-            ->setParameter('status', 'new')
             ->orderBy('i.id', 'ASC')
             ->setMaxResults(100)
             ->getQuery()
@@ -66,28 +78,22 @@ class InvitationRepository extends ServiceEntityRepository
 
     public function hasPendingForEmailAndCar(string $email, $car): bool
     {
-        return (int) $this->createQueryBuilder('i')
+        return (int) $this->pending()
             ->select('COUNT(i.id)')
             ->join('i.userType', 'ut')
             ->andWhere('i.email = :email')
             ->andWhere('ut.car = :car')
-            ->andWhere('i.status = :status')
             ->setParameter('email', $email)
             ->setParameter('car', $car)
-            ->setParameter('status', 'new')
             ->getQuery()
             ->getSingleScalarResult() > 0;
     }
 
     public function findOneByHash($hash)
     {
-        return $this->createQueryBuilder('i')
+        return $this->pending()
             ->andWhere('i.hash = :val')
-            ->andWhere('i.status = :status')
-            ->andWhere('i.createdAt > :since')
             ->setParameter('val', $hash)
-            ->setParameter('status', 'new')
-            ->setParameter('since', new \DateTimeImmutable('-' . Invitation::VALID_FOR))
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult()
