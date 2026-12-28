@@ -487,8 +487,8 @@ invitation:
     by: Zaproszony przez
   pending: Oczekujące zaproszenia
   link:
-    label: Link z zaproszeniem
-    copy: Kopiuj link z zaproszeniem
+    label: Link do zaproszenia
+    copy: Kopiuj link do zaproszenia
     copied: Skopiowano!
   onboarding:
     title: Zaproś członków
