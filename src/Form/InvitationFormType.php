@@ -32,7 +32,7 @@ class InvitationFormType extends AbstractType
                             ->andWhere('ut.car = :car')
                             ->andWhere('ut.active = true')
                             ->setParameter('car', $options['car'])
-                            ->orderBy('ut.id', 'ASC')
+                            ->orderBy('ut.id', \SortDirection::Ascending)
                             ->setMaxResults(10)
                             ;
                     },

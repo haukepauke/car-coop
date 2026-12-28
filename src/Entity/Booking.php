@@ -17,7 +17,7 @@ use App\State\BookingStateProcessor;
 use App\Validator\BookingNotInBlackout;
 use App\Validator\BookingSlotFree;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: BookingRepository::class)]
@@ -99,7 +99,7 @@ class Booking
     private $car;
 
     #[ORM\Column(type: 'string', length: 50)]
-    #[Assert\Choice(Booking::STATUS)]
+    #[Assert\Choice(choices: Booking::STATUS)]
     #[Groups(['booking:read', 'booking:write'])]
     private $status;
 

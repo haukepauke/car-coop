@@ -174,13 +174,13 @@
                             </div>
                             {% endif %}
                             {% if carData.car.vendor %}
-                            <div class="stat-card">
+                            <div class="stat-card d-none d-lg-flex">
                                 <span class="stat-card__label">{{ 'car.form.vendor'|trans }}</span>
                                 <span class="stat-card__value">{{ carData.car.vendor }}</span>
                             </div>
                             {% endif %}
                             {% if carData.car.make %}
-                            <div class="stat-card">
+                            <div class="stat-card d-none d-lg-flex">
                                 <span class="stat-card__label">{{ 'car.form.make'|trans }}</span>
                                 <span class="stat-card__value">{{ carData.car.make }}</span>
                             </div>
@@ -189,21 +189,21 @@
                                 <span class="stat-card__label">{{ 'car.mileage'|trans }}</span>
                                 <span class="stat-card__value">{{ carData.car.mileage }} {{ carData.car.milageUnit }}</span>
                             </div>
-                            <div class="stat-card">
+                            <div class="stat-card d-none d-lg-flex">
                                 <span class="stat-card__label">{{ 'car.season.mileage'|trans }} {{ "now"|date("Y") }}</span>
                                 <span class="stat-card__value">{{ carData.distanceTravelled }} {{ carData.car.milageUnit }}</span>
                             </div>
-                            <div class="stat-card">
+                            <div class="stat-card d-none d-lg-flex">
                                 <span class="stat-card__label">{{ 'car.season.spent'|trans }} {{ "now"|date("Y") }}</span>
                                 <span class="stat-card__value">{{ carData.moneySpent|app_money(carData.car.currency, null) }}
                                     <small class="fw-normal text-muted">({{ 'car.season.fuel'|trans }} {{ carData.moneySpentFuel|app_money(carData.car.currency, null) }})</small>
                                 </span>
                             </div>
-                            <div class="stat-card">
+                            <div class="stat-card d-none d-lg-flex">
                                 <span class="stat-card__label">{{ 'car.costs.calculated_for_year'|trans({'%year%': 'now'|date('Y')}) }}</span>
                                 <span class="stat-card__value">{{ carData.calculatedCostsPerUnit|app_money(carData.car.currency, 3) }} / {{ carData.car.milageUnit }}</span>
                             </div>
-                            <div class="stat-card">
+                            <div class="stat-card d-none d-lg-flex">
                                 <span class="stat-card__label">{{ 'car.costs.calculated_all_years'|trans }}</span>
                                 <span class="stat-card__value">{{ carData.calculatedCostsPerUnitAllYears|app_money(carData.car.currency, 3) }} / {{ carData.car.milageUnit }}</span>
                             </div>
@@ -214,7 +214,7 @@
                             </div>
                             {% endif %}
                             {% if carData.car.fuelConsumption100 %}
-                            <div class="stat-card">
+                            <div class="stat-card d-none d-lg-flex">
                                 <span class="stat-card__label">{{ 'car.form.fuelconsumption100'|trans }}</span>
                                 <span class="stat-card__value">{{ carData.car.fuelConsumption100|number_format(1, '.', ',') }} l/100{{ carData.car.milageUnit }}</span>
                             </div>

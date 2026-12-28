@@ -62,7 +62,7 @@ class ExpenseRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('e')
             ->andWhere('e.car = :val')
             ->setParameter('val', $car)
-            ->orderBy('e.date', 'DESC');
+            ->orderBy('e.date', \SortDirection::Descending);
 
         if ($year !== null) {
             $qb->andWhere('e.date >= :yearStart')

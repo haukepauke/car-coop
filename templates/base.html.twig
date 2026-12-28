@@ -8,9 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Welcome!{% endblock %}</title>
     {% include '_brand_icons.html.twig' %}
-    {% block stylesheets %}
-    {{ ux_controller_link_tags() }}
-    {% endblock %}
+    {% block stylesheets %}{% endblock %}
 
     {% block javascripts %}
     {% block importmap %}{{ importmap('app') }}{% endblock %}

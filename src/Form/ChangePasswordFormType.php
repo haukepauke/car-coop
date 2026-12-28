@@ -26,15 +26,13 @@ class ChangePasswordFormType extends AbstractType
                 ],
                 'first_options' => [
                     'constraints' => [
-                        new NotBlank([
-                            'message' => 'reset_password.form.password_not_blank',
-                        ]),
-                        new Length([
-                            'min' => 12,
-                            'minMessage' => 'reset_password.form.password_min',
+                        new NotBlank(message: 'reset_password.form.password_not_blank'),
+                        new Length(
+                            min: 12,
+                            minMessage: 'reset_password.form.password_min',
                             // max length allowed by Symfony for security reasons
-                            'max' => 4096,
-                        ]),
+                            max: 4096,
+                        ),
                         new PasswordStrength(),
                         new NotCompromisedPassword(),
                     ],

@@ -28,8 +28,8 @@ class CarRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('car')
             ->select('car.id, car.name')
-            ->orderBy('car.name', 'ASC')
-            ->addOrderBy('car.id', 'ASC')
+            ->orderBy('car.name', \SortDirection::Ascending)
+            ->addOrderBy('car.id', \SortDirection::Ascending)
             ->getQuery()->getArrayResult();
     }
 
@@ -70,7 +70,7 @@ class CarRepository extends ServiceEntityRepository
             ->andWhere('ut.active = true')
             ->andWhere('u = :user')
             ->setParameter('user', $user)
-            ->orderBy('car.id', 'ASC')
+            ->orderBy('car.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult()
         ;

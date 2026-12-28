@@ -69,7 +69,7 @@ class InvitationRepository extends ServiceEntityRepository
             ->join('i.userType', 'ut')
             ->andWhere('ut.car = :val')
             ->setParameter('val', $car)
-            ->orderBy('i.id', 'ASC')
+            ->orderBy('i.id', \SortDirection::Ascending)
             ->setMaxResults(100)
             ->getQuery()
             ->getResult()

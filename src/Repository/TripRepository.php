@@ -62,8 +62,8 @@ class TripRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('t')
             ->andWhere('t.car = :val')
             ->setParameter('val', $car)
-            ->orderBy('t.endDate', 'DESC')
-            ->addOrderBy('t.id', 'DESC');
+            ->orderBy('t.endDate', \SortDirection::Descending)
+            ->addOrderBy('t.id', \SortDirection::Descending);
 
         if ($year !== null) {
             $qb->andWhere('t.startDate >= :yearStart')
@@ -144,7 +144,7 @@ class TripRepository extends ServiceEntityRepository
             ->andWhere('t.endMileage IS NOT NULL')
             ->setParameter('car', $trip->getCar())
             ->setParameter('startMileage', $trip->getStartMileage())
-            ->orderBy('t.endMileage', 'DESC')
+            ->orderBy('t.endMileage', \SortDirection::Descending)
             ->setMaxResults(1);
 
         if ($trip->getId() !== null) {
@@ -163,7 +163,7 @@ class TripRepository extends ServiceEntityRepository
             ->andWhere('t.car = :car')
             ->andWhere('t.endMileage IS NOT NULL')
             ->setParameter('car', $car)
-            ->orderBy('t.endMileage', 'DESC')
+            ->orderBy('t.endMileage', \SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -181,7 +181,7 @@ class TripRepository extends ServiceEntityRepository
             ->setParameter('car', $trip->getCar())
             ->setParameter('endMileage', $trip->getEndMileage())
             ->setParameter('id', $trip->getId())
-            ->orderBy('t.startMileage', 'ASC')
+            ->orderBy('t.startMileage', \SortDirection::Ascending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -196,7 +196,7 @@ class TripRepository extends ServiceEntityRepository
             ->createQueryBuilder('t')
             ->andWhere('t.car = :val')
             ->setParameter('val', $car)
-            ->orderBy('t.id', 'DESC')
+            ->orderBy('t.id', \SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult()

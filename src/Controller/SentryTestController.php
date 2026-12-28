@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('SERVER_ADMIN')]
@@ -20,9 +19,6 @@ class SentryTestController extends AbstractController
         $this->logger = $logger;
     }
 
-    /**
-     * @Route(name="sentry_test", path="/_sentry-test")
-     */
     public function testLog()
     {
         // the following code will test if monolog integration logs to sentry
