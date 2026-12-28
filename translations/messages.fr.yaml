@@ -486,6 +486,10 @@ invitation:
   invited:
     by: Invité par
   pending: Invitations en attente
+  link:
+    label: Lien d'invitation
+    copy: Copier le lien d'invitation
+    copied: Copié !
   onboarding:
     title: Inviter des membres
     description: "Votre véhicule a été configuré ! Invitez d'autres membres à le partager. Vous pouvez ignorer cette étape et inviter des membres plus tard via Administration → Gérer les utilisateurs."

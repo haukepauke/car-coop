@@ -487,6 +487,10 @@ invitation:
   invited:
     by: Invited by
   pending: Pending invitations
+  link:
+    label: Invitation link
+    copy: Copy invitation link
+    copied: Copied!
   onboarding:
     title: Invite members
     description: "Your vehicle has been set up! Invite other members to share it. You can skip this step and invite members later via Administration → Manage users."

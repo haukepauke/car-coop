@@ -486,6 +486,10 @@ invitation:
   invited:
     by: Uitgenodigd door
   pending: Openstaande uitnodigingen
+  link:
+    label: Uitnodigingslink
+    copy: Uitnodigingslink kopiëren
+    copied: Gekopieerd!
   onboarding:
     title: Leden uitnodigen
     description: "Je voertuig is ingesteld! Nodig andere leden uit om het te delen. Je kunt deze stap overslaan en later leden uitnodigen via Beheer → Gebruikers beheren."

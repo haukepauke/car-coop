@@ -486,6 +486,10 @@ invitation:
   invited:
     by: Zaproszony przez
   pending: Oczekujące zaproszenia
+  link:
+    label: Link z zaproszeniem
+    copy: Kopiuj link z zaproszeniem
+    copied: Skopiowano!
   onboarding:
     title: Zaproś członków
     description: "Twój pojazd został skonfigurowany! Zaproś innych członków do wspólnego korzystania. Możesz pominąć ten krok i zaprosić członków później przez Administracja → Zarządzaj użytkownikami."
