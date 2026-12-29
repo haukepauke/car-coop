@@ -3,16 +3,12 @@
 namespace App\CalDAV;
 
 use App\Entity\Booking;
-use App\Message\Event\BookingAddedEvent;
-use App\Message\Event\BookingDeletedEvent;
-use App\Message\Event\BookingUpdatedEvent;
 use App\Repository\BookingRepository;
-use App\Service\BookingAvailability;
 use App\Repository\CarRepository;
 use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\BookingAvailability;
+use App\Service\BookingService;
 use Sabre\CalDAV\Backend\AbstractBackend;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Sabre\CalDAV\Backend\SyncSupport;
 use Sabre\CalDAV\Xml\Property\ScheduleCalendarTransp;
 use Sabre\CalDAV\Xml\Property\SupportedCalendarComponentSet;
@@ -24,13 +20,12 @@ use Sabre\VObject\Reader;
 class CalendarBackend extends AbstractBackend implements SyncSupport
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
         private readonly BookingRepository $bookingRepository,
         private readonly BookingAvailability $availability,
         private readonly CarRepository $carRepository,
         private readonly UserRepository $userRepository,
         private readonly AuthBackend $authBackend,
-        private readonly MessageBusInterface $messageBus,
+        private readonly BookingService $bookingService,
     ) {}
 
     // -------------------------------------------------------------------------
@@ -146,10 +141,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $this->applyVEventToBooking($booking, $vevent);
         $this->assertNotInBlackout($booking, $currentUser);
 
-        $this->em->persist($booking);
-        $this->em->flush();
-
-        $this->messageBus->dispatch(new BookingAddedEvent($booking->getId()));
+        $this->bookingService->createBooking($booking);
 
         return null;
     }
@@ -182,9 +174,8 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
         $this->applyVEventToBooking($booking, $vcalendar->VEVENT);
         $this->assertNotInBlackout($booking, $currentUser, [$oldStart, $oldEnd]);
 
-        $this->em->flush();
-
-        $this->messageBus->dispatch(new BookingUpdatedEvent($booking->getId()));
+        $booking->setEditor($currentUser);
+        $this->bookingService->updateBooking($booking);
 
         return null;
     }
@@ -203,11 +194,7 @@ class CalendarBackend extends AbstractBackend implements SyncSupport
             throw new Forbidden('This booking cannot be deleted.');
         }
 
-        $event = BookingDeletedEvent::fromBooking($booking);
-        $this->em->remove($booking);
-        $this->em->flush();
-
-        $this->messageBus->dispatch($event);
+        $this->bookingService->deleteBooking($booking, $currentUser->getId());
     }
 
     // -------------------------------------------------------------------------

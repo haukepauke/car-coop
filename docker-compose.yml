@@ -51,7 +51,7 @@ services:
                 condition: service_healthy
     messenger:
         build: .
-        command: php bin/console messenger:consume async --time-limit=10
+        command: php bin/console messenger:consume async push --time-limit=10
         restart: always
         environment:
             APACHE_DOCUMENT_ROOT: /var/www/html/public/

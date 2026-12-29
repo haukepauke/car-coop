@@ -3,8 +3,9 @@
 namespace App\Message\Event;
 
 use App\Entity\Booking;
+use App\Entity\Car;
 
-class BookingDeletedEvent
+class BookingDeletedEvent extends PushEvent
 {
     public function __construct(
         private readonly int $carId,
@@ -12,10 +13,13 @@ class BookingDeletedEvent
         private readonly string $bookerName,
         private readonly string $startDate,
         private readonly string $endDate,
+        Car $car,
+        ?int $actorId,
     ) {
+        parent::__construct($car, $actorId);
     }
 
-    public static function fromBooking(Booking $booking): self
+    public static function fromBooking(Booking $booking, ?int $actorId): self
     {
         return new self(
             $booking->getCar()->getId(),
@@ -23,6 +27,8 @@ class BookingDeletedEvent
             $booking->getUser()->getName(),
             $booking->getStartDate()->format('Y-m-d H:i'),
             $booking->getEndDate()->format('Y-m-d H:i'),
+            $booking->getCar(),
+            $actorId,
         );
     }
 

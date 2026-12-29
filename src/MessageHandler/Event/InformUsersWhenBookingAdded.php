@@ -11,7 +11,7 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Mime\Address;
 
-#[AsMessageHandler]
+#[AsMessageHandler(fromTransport: 'async')]
 class InformUsersWhenBookingAdded
 {
     public function __construct(

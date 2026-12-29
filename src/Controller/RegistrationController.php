@@ -244,13 +244,12 @@ class RegistrationController extends AbstractController
             // The email-locked form replaces any previously chosen password.
             $user->setIsVerified(true);
 
-            $carId = $car->getId();
-
             $entityManager->persist($user);
             $entityManager->remove($invite);
-            $entityManager->flush();
-
-            $messageBus->dispatch(new InvitationAcceptedEvent($user->getId(), $carId));
+            $entityManager->wrapInTransaction(function () use ($entityManager, $messageBus, $user, $car) {
+                $entityManager->flush();
+                $messageBus->dispatch(new InvitationAcceptedEvent($user->getId(), $car));
+            });
 
             // log the user in directly
             return $userAuthenticator->authenticateUser($user, $authenticator, $request)
@@ -300,7 +299,6 @@ class RegistrationController extends AbstractController
 
         $userType = $invite->getUserType();
         $car = $userType->getCar();
-        $carId = $car->getId();
         if ($car->hasUser($user)) {
             throw $this->createAccessDeniedException();
         }
@@ -312,9 +310,10 @@ class RegistrationController extends AbstractController
         $user->addUserType($userType);
         $car->recordActivity(CarActivity::MemberJoined);
         $entityManager->remove($invite);
-        $entityManager->flush();
-
-        $messageBus->dispatch(new InvitationAcceptedEvent($user->getId(), $carId));
+        $entityManager->wrapInTransaction(function () use ($entityManager, $messageBus, $user, $car) {
+            $entityManager->flush();
+            $messageBus->dispatch(new InvitationAcceptedEvent($user->getId(), $car));
+        });
 
         $this->addFlash('success', $translator->trans('invitation.accepted', ['%car%' => $userType->getCar()->getName()]));
 

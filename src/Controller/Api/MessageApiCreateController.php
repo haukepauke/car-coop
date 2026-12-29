@@ -4,6 +4,7 @@ namespace App\Controller\Api;
 
 use App\Entity\Car;
 use App\Entity\Message;
+use App\Service\BoardMessageService;
 use App\Service\FileUploaderService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,9 +12,9 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Handles POST /api/messages as multipart/form-data so attachments can be
@@ -31,6 +32,7 @@ class MessageApiCreateController extends AbstractController
 
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly BoardMessageService $board,
         private readonly FileUploaderService $uploader,
         private readonly HtmlSanitizerInterface $message,
     ) {}
@@ -114,8 +116,7 @@ class MessageApiCreateController extends AbstractController
             $message->setPhotos($photoFilenames);
         }
 
-        $this->em->persist($message);
-        $this->em->flush();
+        $this->board->post($message);
 
         return $this->json($message, 201, [], ['groups' => ['message:read']]);
     }

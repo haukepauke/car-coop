@@ -30,6 +30,7 @@ class BookingServiceTest extends TestCase
             fn(object $message) => new Envelope($message)
         );
 
+        $this->em->method('wrapInTransaction')->willReturnCallback(fn (callable $work) => $work());
         $this->service = new BookingService($this->em, $this->messageBus);
     }
 

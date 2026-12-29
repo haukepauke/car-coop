@@ -18,24 +18,30 @@ class BookingService
 
     public function createBooking(Booking $booking): void
     {
-        $this->em->persist($booking);
-        $this->em->flush();
-        $this->messageBus->dispatch(new BookingAddedEvent($booking->getId()));
+        $this->em->wrapInTransaction(function () use ($booking) {
+            $this->em->persist($booking);
+            $this->em->flush();
+            $this->messageBus->dispatch(new BookingAddedEvent($booking->getId(), $booking->getCar(), $booking->getEditor()?->getId()));
+        });
     }
 
     public function updateBooking(Booking $booking): void
     {
-        $this->em->persist($booking);
-        $this->em->flush();
-        $this->messageBus->dispatch(new BookingUpdatedEvent($booking->getId()));
+        $this->em->wrapInTransaction(function () use ($booking) {
+            $this->em->persist($booking);
+            $this->em->flush();
+            $this->messageBus->dispatch(new BookingUpdatedEvent($booking->getId(), $booking->getCar(), $booking->getEditor()?->getId()));
+        });
     }
 
-    public function deleteBooking(Booking $booking): void
+    public function deleteBooking(Booking $booking, ?int $actorId = null): void
     {
-        $event = BookingDeletedEvent::fromBooking($booking);
+        $event = BookingDeletedEvent::fromBooking($booking, $actorId);
 
-        $this->em->remove($booking);
-        $this->em->flush();
-        $this->messageBus->dispatch($event);
+        $this->em->wrapInTransaction(function () use ($booking, $event) {
+            $this->em->remove($booking);
+            $this->em->flush();
+            $this->messageBus->dispatch($event);
+        });
     }
 }

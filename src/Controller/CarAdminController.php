@@ -385,11 +385,11 @@ class CarAdminController extends AbstractController
         }
 
         if ($updatedUserTypes !== []) {
-            $em->flush();
-
-            foreach ($updatedUserTypes as [$userType, $oldPrice, $suggested]) {
-                $bus->dispatch(new PricePerUnitChangedEvent($userType->getId(), $oldPrice, $suggested));
-            }
+            $em->wrapInTransaction(function () use ($bus, $updatedUserTypes) {
+                foreach ($updatedUserTypes as [$userType, $oldPrice, $suggested]) {
+                    $bus->dispatch(new PricePerUnitChangedEvent($userType, $oldPrice, $suggested, $this->getUser()->getId()));
+                }
+            });
 
             $this->addFlash('success', $translator->trans('car.review.price.accepted'));
         } else {

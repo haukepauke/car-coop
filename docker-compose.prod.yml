@@ -48,7 +48,7 @@ services:
       dockerfile: Dockerfile.prod
     restart: unless-stopped
     command: >
-      php bin/console messenger:consume async
+      php bin/console messenger:consume async push
       --time-limit=300
       --memory-limit=128M
     environment:

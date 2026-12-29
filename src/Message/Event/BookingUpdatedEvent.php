@@ -2,10 +2,13 @@
 
 namespace App\Message\Event;
 
-class BookingUpdatedEvent
+use App\Entity\Car;
+
+class BookingUpdatedEvent extends PushEvent
 {
-    public function __construct(private readonly int $bookingId)
+    public function __construct(private readonly int $bookingId, Car $car, ?int $actorId)
     {
+        parent::__construct($car, $actorId);
     }
 
     public function getBookingId(): int

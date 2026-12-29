@@ -144,7 +144,7 @@ class UserAdminController extends AbstractController
             $locale = $entry['locale'] ?? 'en';
             $this->invitationMailer->send($invitation, $locale);
 
-            $messageBus->dispatch(new InvitationCreatedEvent($invitation->getId()));
+            $messageBus->dispatch(new InvitationCreatedEvent($invitation->getId(), $car, $currentUser->getId()));
             $sent[] = $invitation->getEmail();
         }
 
@@ -199,7 +199,7 @@ class UserAdminController extends AbstractController
         $em->flush();
 
         $this->invitationMailer->send($resentInvitation, $locale);
-        $messageBus->dispatch(new InvitationCreatedEvent($resentInvitation->getId()));
+        $messageBus->dispatch(new InvitationCreatedEvent($resentInvitation->getId(), $invite->getUserType()->getCar(), $currentUser->getId()));
         $this->addFlash('success', $translator->trans('invitation.resent', ['%email%' => $resentInvitation->getEmail()]));
 
         return $this->redirectToRoute('app_user_list');

@@ -5,12 +5,13 @@ namespace App\Controller;
 use App\Entity\Message;
 use App\Repository\MessageRepository;
 use App\Service\ActiveCarService;
+use App\Service\BoardMessageService;
 use App\Service\FileUploaderService;
 use Doctrine\ORM\EntityManagerInterface;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
-use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -53,7 +54,7 @@ class MessageController extends AbstractController
     #[Route('/admin/messages/new', name: 'app_message_new', methods: ['POST'])]
     public function new(
         Request $request,
-        EntityManagerInterface $em,
+        BoardMessageService $board,
         ActiveCarService $activeCarService,
         FileUploaderService $uploader,
         TranslatorInterface $translator,
@@ -129,8 +130,7 @@ class MessageController extends AbstractController
             $message->setPhotos($photoFilenames);
         }
 
-        $em->persist($message);
-        $em->flush();
+        $board->post($message);
 
         return $this->redirectToRoute('app_message_board');
     }

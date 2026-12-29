@@ -170,7 +170,7 @@ class BookingAdminController extends AbstractController
             return $this->redirectToRoute('app_booking_show');
         }
 
-        $bookingService->deleteBooking($booking);
+        $bookingService->deleteBooking($booking, $this->getUser()->getId());
         $this->addFlash('success', $translator->trans('booking.deleted'));
 
         return $this->redirectToRoute('app_booking_show');

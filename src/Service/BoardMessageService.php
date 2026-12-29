@@ -4,11 +4,22 @@ namespace App\Service;
 
 use App\Entity\Car;
 use App\Entity\Message;
+use App\Message\Event\MessagePostedEvent;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 class BoardMessageService
 {
-    public function __construct(private EntityManagerInterface $em) {}
+    public function __construct(private EntityManagerInterface $em, private MessageBusInterface $bus) {}
+
+    public function post(Message $message): void
+    {
+        $this->em->wrapInTransaction(function () use ($message) {
+            $this->em->persist($message);
+            $this->em->flush();
+            $this->bus->dispatch(new MessagePostedEvent($message));
+        });
+    }
 
     /**
      * @param array<string, string> $params HTML-escaped plain-text values keyed by %placeholder%

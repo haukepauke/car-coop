@@ -2,13 +2,21 @@
 
 namespace App\Message\Event;
 
-class PricePerUnitChangedEvent
+use App\Entity\UserType;
+
+class PricePerUnitChangedEvent extends PushEvent
 {
+    private readonly int $userTypeId;
+
     public function __construct(
-        private readonly int $userTypeId,
+        UserType $group,
         private readonly float $oldPrice,
         private readonly float $newPrice,
-    ) {}
+        int $actorId,
+    ) {
+        parent::__construct($group->getCar(), $actorId, $group);
+        $this->userTypeId = $group->getId();
+    }
 
     public function getUserTypeId(): int
     {

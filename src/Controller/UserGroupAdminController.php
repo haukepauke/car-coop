@@ -68,11 +68,11 @@ class UserGroupAdminController extends AbstractController
                     $invite->setStatus('expired');
                 }
             }
-            $em->flush();
-
-            if ($usergroup->getPricePerUnit() !== $oldPrice) {
-                $bus->dispatch(new PricePerUnitChangedEvent($usergroup->getId(), $oldPrice, $usergroup->getPricePerUnit()));
-            }
+            $em->wrapInTransaction(function () use ($bus, $usergroup, $oldPrice) {
+                if ($usergroup->getPricePerUnit() !== $oldPrice) {
+                    $bus->dispatch(new PricePerUnitChangedEvent($usergroup, $oldPrice, $usergroup->getPricePerUnit(), $this->getUser()->getId()));
+                }
+            });
 
             $this->addFlash('success', $translator->trans('user.group.updated'));
 

@@ -12,6 +12,10 @@ framework:
                 retry_strategy:
                     max_retries: 3
                     multiplier: 2
+            push:
+                dsn: "doctrine://default?queue_name=push&auto_setup=0"
+                retry_strategy:
+                    max_retries: 0
             failed: 'doctrine://default?queue_name=failed'
             # sync: 'sync://'
 
@@ -22,11 +26,19 @@ framework:
 
             # Route your messages to the transports
             App\Message\Event\TripAddedEvent: async
-            App\Message\Event\BookingAddedEvent: async
-            App\Message\Event\BookingUpdatedEvent: async
-            App\Message\Event\BookingDeletedEvent: async
+            App\Message\Event\BookingAddedEvent: [async, push]
+            App\Message\Event\BookingUpdatedEvent: [async, push]
+            App\Message\Event\BookingDeletedEvent: [async, push]
             App\Message\Event\PaymentAddedEvent: async
-            App\Message\Event\InvitationCreatedEvent: async
-            App\Message\Event\InvitationAcceptedEvent: async
+            App\Message\Event\InvitationCreatedEvent: [async, push]
+            App\Message\Event\InvitationAcceptedEvent: [async, push]
             App\Message\Event\UserRemovedEvent: async
             App\Message\Event\MilestoneReachedEvent: async
+            App\Message\Event\PricePerUnitChangedEvent: [async, push]
+            App\Message\Event\MessagePostedEvent: push
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                push: 'in-memory://'
