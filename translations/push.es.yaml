@@ -5,3 +5,22 @@ message.posted: Nuevo mensaje en el tablón.
 invitation.created: Se ha enviado una invitación.
 invitation.accepted: Se ha incorporado un nuevo miembro.
 group.price_changed: Ha cambiado la tarifa de tu grupo.
+
+settings:
+    title: "Notificaciones push"
+    info: "Recibe avisos en cada navegador activado. No se reenviarán los avisos perdidos sin conexión. Al cerrar sesión se desconecta este navegador."
+    name: "Nombre del navegador"
+    browser: "Este navegador"
+    enable: "Activar notificaciones"
+    update: "Actualizar este navegador"
+    devices: "Navegadores conectados"
+    remove: "Desconectar"
+    events: "Evento"
+    receive: "Avisarme"
+    own: "Incluir mis acciones"
+    save: "Guardar preferencias"
+    saved: "Preferencias guardadas."
+    unavailable: "Las notificaciones push están desactivadas en este servidor."
+    unsupported: "Usa un navegador compatible con Web Push mediante HTTPS."
+    denied: "Permite las notificaciones en tu navegador y vuelve a intentarlo."
+    error: "No se pudo conectar. Inténtalo de nuevo."

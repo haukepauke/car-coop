@@ -46,7 +46,7 @@ final class PushNotificationScenarioTest extends ScenarioTestCase
 
     private function subscribe(User $user, string $id): void
     {
-        $this->em()->persist(new PushSubscription($id, $user, 'web', 'https://example.org/'.$id, 'key', 'secret'));
+        $this->em()->persist(new PushSubscription($id, $user, 'web', 'https://example.org/'.$id, 'key', 'secret', hash('sha256', 'https://example.org/'.$id)));
         $this->em()->flush();
     }
 

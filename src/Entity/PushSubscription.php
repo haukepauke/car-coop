@@ -7,9 +7,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 class PushSubscription
 {
-    #[ORM\Column(length: 64, unique: true)]
-    private string $endpointHash;
-
     #[ORM\Column]
     public bool $enabled = true;
 
@@ -26,7 +23,9 @@ class PushSubscription
         public readonly string $publicKey,
         #[ORM\Column(type: 'text')]
         public readonly string $authSecret,
-    ) {
-        $this->endpointHash = hash('sha256', $endpoint);
-    }
+        #[ORM\Column(length: 64, unique: true)]
+        public readonly string $endpointHash,
+        #[ORM\Column(length: 64, nullable: true)]
+        public readonly ?string $deviceName = null,
+    ) {}
 }

@@ -19,3 +19,4 @@ import 'bootstrap';
 import './bootstrap.js';
 
 
+import './push.js';

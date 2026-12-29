@@ -16,6 +16,7 @@
         "league/commonmark": "^2.8",
         "lexik/jwt-authentication-bundle": "^3.2",
         "liip/imagine-bundle": "^2.7",
+        "minishlink/web-push": "^11.0",
         "nelmio/cors-bundle": "^2.6",
         "nyholm/psr7": "^1.8",
         "pagerfanta/doctrine-orm-adapter": "^4.0",

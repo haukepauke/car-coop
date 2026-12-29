@@ -5,3 +5,22 @@ message.posted: Neue Nachricht auf der Pinnwand.
 invitation.created: Eine Einladung wurde verschickt.
 invitation.accepted: Ein neues Mitglied ist beigetreten.
 group.price_changed: Der Preis für deine Gruppe hat sich geändert.
+
+settings:
+    title: "Push-Benachrichtigungen"
+    info: "Du erhältst Hinweise in jedem aktivierten Browser. Verpasste Hinweise werden nicht nachgeliefert. Beim Abmelden wird dieser Browser getrennt."
+    name: "Browsername"
+    browser: "Dieser Browser"
+    enable: "Benachrichtigungen aktivieren"
+    update: "Diesen Browser aktualisieren"
+    devices: "Verbundene Browser"
+    remove: "Trennen"
+    events: "Ereignis"
+    receive: "Benachrichtigen"
+    own: "Eigene Aktionen einschließen"
+    save: "Einstellungen speichern"
+    saved: "Benachrichtigungseinstellungen gespeichert."
+    unavailable: "Push-Benachrichtigungen sind auf diesem Server deaktiviert."
+    unsupported: "Verwende einen Browser mit Web Push über HTTPS."
+    denied: "Erlaube Benachrichtigungen in den Browsereinstellungen und versuche es erneut."
+    error: "Verbindung fehlgeschlagen. Bitte versuche es erneut."

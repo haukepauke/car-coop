@@ -9,6 +9,7 @@ use App\Form\ProfilePictureFields;
 use App\Form\UserFormType;
 use App\Message\Event\InvitationCreatedEvent;
 use App\Message\Event\UserRemovedEvent;
+use App\Notification\WebPushKeys;
 use App\Repository\InvitationRepository;
 use App\Repository\UserRepository;
 use App\Security\EmailChangeService;
@@ -214,6 +215,7 @@ class UserAdminController extends AbstractController
         UserPasswordHasherInterface $hasher,
         UserRepository $users,
         EmailChangeService $changes,
+        WebPushKeys $webPush,
     ): Response
     {
         /** @var User */
@@ -260,6 +262,7 @@ class UserAdminController extends AbstractController
             'admin/user/edit.html.twig',
             [
                 'userForm' => $form->createView(),
+                'webPushEnabled' => $webPush->publicKey() !== null,
             ]
         );
     }

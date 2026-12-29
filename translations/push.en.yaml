@@ -5,3 +5,22 @@ message.posted: New message on the board.
 invitation.created: An invitation was sent.
 invitation.accepted: A new member joined.
 group.price_changed: Your group’s price changed.
+
+settings:
+    title: "Push notifications"
+    info: "Receive alerts on each browser you enable. Offline browsers won’t receive a backlog. Signing out disconnects this browser."
+    name: "Browser name"
+    browser: "This browser"
+    enable: "Enable notifications"
+    update: "Update this browser"
+    devices: "Connected browsers"
+    remove: "Disconnect"
+    events: "Event"
+    receive: "Notify me"
+    own: "Include my actions"
+    save: "Save preferences"
+    saved: "Notification preferences saved."
+    unavailable: "Push notifications are disabled on this server."
+    unsupported: "Use a browser with Web Push over HTTPS."
+    denied: "Allow notifications in your browser settings and try again."
+    error: "Couldn’t connect this browser. Please try again."

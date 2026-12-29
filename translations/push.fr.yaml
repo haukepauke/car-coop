@@ -5,3 +5,22 @@ message.posted: Nouveau message sur le tableau.
 invitation.created: Une invitation a été envoyée.
 invitation.accepted: Un nouveau membre a rejoint le groupe.
 group.price_changed: Le tarif de votre groupe a changé.
+
+settings:
+    title: "Notifications push"
+    info: "Recevez les alertes dans chaque navigateur activé. Les alertes manquées hors ligne ne sont pas renvoyées. La déconnexion retire ce navigateur."
+    name: "Nom du navigateur"
+    browser: "Ce navigateur"
+    enable: "Activer les notifications"
+    update: "Mettre à jour ce navigateur"
+    devices: "Navigateurs connectés"
+    remove: "Retirer"
+    events: "Événement"
+    receive: "Me prévenir"
+    own: "Inclure mes actions"
+    save: "Enregistrer les préférences"
+    saved: "Préférences enregistrées."
+    unavailable: "Les notifications push sont désactivées sur ce serveur."
+    unsupported: "Utilisez un navigateur compatible Web Push avec HTTPS."
+    denied: "Autorisez les notifications dans le navigateur et réessayez."
+    error: "Connexion impossible. Veuillez réessayer."

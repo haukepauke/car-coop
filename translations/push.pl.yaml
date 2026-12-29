@@ -5,3 +5,22 @@ message.posted: Nowa wiadomość na tablicy.
 invitation.created: Wysłano zaproszenie.
 invitation.accepted: Dołączyła nowa osoba.
 group.price_changed: Zmieniła się cena dla Twojej grupy.
+
+settings:
+    title: "Powiadomienia push"
+    info: "Otrzymuj powiadomienia w każdej włączonej przeglądarce. Zaległe powiadomienia nie będą wysyłane. Wylogowanie odłącza tę przeglądarkę."
+    name: "Nazwa przeglądarki"
+    browser: "Ta przeglądarka"
+    enable: "Włącz powiadomienia"
+    update: "Aktualizuj tę przeglądarkę"
+    devices: "Połączone przeglądarki"
+    remove: "Odłącz"
+    events: "Zdarzenie"
+    receive: "Powiadom mnie"
+    own: "Uwzględnij moje działania"
+    save: "Zapisz ustawienia"
+    saved: "Zapisano ustawienia powiadomień."
+    unavailable: "Powiadomienia push są wyłączone na tym serwerze."
+    unsupported: "Użyj przeglądarki z Web Push przez HTTPS."
+    denied: "Zezwól na powiadomienia w przeglądarce i spróbuj ponownie."
+    error: "Nie udało się połączyć. Spróbuj ponownie."

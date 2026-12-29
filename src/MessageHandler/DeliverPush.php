@@ -27,13 +27,13 @@ final readonly class DeliverPush
         private LoggerInterface $logger,
         #[Autowire('%app.push_max_age%')]
         private int $maxAge,
-        private ?PushTransportInterface $transport = null,
+        private PushTransportInterface $transport,
     ) {}
 
     public function __invoke(PushEvent $event): void
     {
-        // No provider in phase one. Older serialized events also lack freshness metadata.
-        if (!$this->transport || !isset($event->occurredAt)) {
+        // Older serialized events lack freshness metadata.
+        if (!isset($event->occurredAt)) {
             return;
         }
         $expires = $event->occurredAt + $this->maxAge;
@@ -82,7 +82,7 @@ final readonly class DeliverPush
                 $this->db->update('push_subscription', ['enabled' => 0], [
                     'installation_id' => $device->installationId,
                     'user_id' => $device->user->getId(),
-                    'endpoint_hash' => hash('sha256', $device->endpoint),
+                    'endpoint_hash' => $device->endpointHash,
                 ]);
             }
         }

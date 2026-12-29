@@ -5,3 +5,22 @@ message.posted: Nieuw bericht op het prikbord.
 invitation.created: Er is een uitnodiging verstuurd.
 invitation.accepted: Er is een nieuw lid bijgekomen.
 group.price_changed: De prijs voor je groep is gewijzigd.
+
+settings:
+    title: "Pushmeldingen"
+    info: "Ontvang meldingen in elke geactiveerde browser. Gemiste meldingen worden niet opnieuw verzonden. Bij uitloggen wordt deze browser losgekoppeld."
+    name: "Browsernaam"
+    browser: "Deze browser"
+    enable: "Meldingen inschakelen"
+    update: "Deze browser bijwerken"
+    devices: "Gekoppelde browsers"
+    remove: "Loskoppelen"
+    events: "Gebeurtenis"
+    receive: "Melden"
+    own: "Ook eigen acties"
+    save: "Voorkeuren opslaan"
+    saved: "Voorkeuren opgeslagen."
+    unavailable: "Pushmeldingen zijn uitgeschakeld op deze server."
+    unsupported: "Gebruik een browser met Web Push via HTTPS."
+    denied: "Sta meldingen toe in je browser en probeer het opnieuw."
+    error: "Koppelen mislukt. Probeer het opnieuw."

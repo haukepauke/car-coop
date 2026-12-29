@@ -41,6 +41,11 @@ services:
             - '../src/Kernel.php'
             - '../src/ValueObject/'
 
+    App\Notification\WebPushTransport:
+        factory: ['App\Notification\WebPushTransport', 'create']
+
+    App\Notification\PushTransportInterface: '@App\Notification\WebPushTransport'
+
     App\EventSubscriber\CalendarSubscriber:
 
     App\EventSubscriber\UserLocaleSubscriber:

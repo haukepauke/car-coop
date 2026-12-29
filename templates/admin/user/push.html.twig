@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'push' %}
+{% block title %}{{ 'settings.title'|trans }} · Car Coop{% endblock %}
+{% block content_body %}
+{% set token = csrf_token('push-' ~ app.user.id) %}
+<section class="col-xl-7 my-5">
+    <a href="{{ path('app_user_edit') }}">{{ 'user.profile.edit'|trans({}, 'messages') }}</a>
+    <h1 class="h4 mt-3">{{ 'settings.title'|trans }}</h1>
+    {% if publicKey %}
+        <p>{{ 'settings.info'|trans }}</p>
+        {% set here = devices|filter(device => device.installationId == current)|first %}
+        <form id="push-browser" action="{{ path('app_push_subscribe') }}" method="post"
+              data-key="{{ publicKey }}" data-worker="{{ app.request.basePath }}/push-worker.js"
+              data-unsupported="{{ 'settings.unsupported'|trans }}" data-error="{{ 'settings.error'|trans }}"
+              data-denied="{{ 'settings.denied'|trans }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <label for="push-name" class="form-label">{{ 'settings.name'|trans }}</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input id="push-name" class="form-control w-auto" name="name" maxlength="64" required
+                       value="{{ here.deviceName|default('settings.browser'|trans) }}">
+                <button class="btn btn-primary" type="submit" disabled>{{ (here ? 'settings.update' : 'settings.enable')|trans }}</button>
+            </div>
+            <p role="status" class="mt-2"></p>
+        </form>
+    {% else %}
+        <p>{{ 'settings.unavailable'|trans }}</p>
+    {% endif %}
+
+    {% if devices %}
+        <h2 class="h5 mt-4">{{ 'settings.devices'|trans }}</h2>
+        {% for device in devices %}
+            <form method="post" class="d-flex align-items-center gap-2 py-2 border-bottom"
+                  action="{{ path('app_push_remove', {id: device.installationId}) }}"
+                  {% if device.installationId == current %}id="push-remove-current"{% endif %}>
+                <input type="hidden" name="_token" value="{{ token }}">
+                <span class="text-break">{{ device.deviceName }}
+                    {% if device.installationId == current %}<small>({{ 'settings.browser'|trans }})</small>{% endif %}
+                </span>
+                <button class="btn btn-outline-danger btn-sm ms-auto">{{ 'settings.remove'|trans }}</button>
+            </form>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" class="mt-4" action="{{ path('app_push_preferences') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <table class="table align-middle">
+            <thead><tr>
+                <th scope="col">{{ 'settings.events'|trans }}</th>
+                <th scope="col" class="text-center">{{ 'settings.receive'|trans }}</th>
+                <th scope="col" class="text-center">{{ 'settings.own'|trans }}</th>
+            </tr></thead>
+            <tbody>
+            {% for type in types %}
+                {% set pref = preferences[type.value] ?? null %}
+                <tr>
+                    <th scope="row" class="fw-normal">{{ type.value|trans }}</th>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" name="enabled[]" value="{{ type.value }}"
+                        aria-label="{{ 'settings.receive'|trans }} · {{ type.value|trans }}" {% if pref.enabled ?? true %}checked{% endif %}></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" name="own[]" value="{{ type.value }}"
+                        aria-label="{{ 'settings.own'|trans }} · {{ type.value|trans }}" {% if pref.includeOwn ?? false %}checked{% endif %}></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <button class="btn btn-primary">{{ 'settings.save'|trans }}</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,9 +1,37 @@
 # Push notifications
 
-Phase 1 provides event routing, subscription and preference storage, localized
-payloads and per-installation delivery claims. The test container uses a recording
-transport. Production workers discard push events until a provider implements
-`PushTransportInterface`. No client registration endpoints are exposed yet.
+Web Push is optional. With server keys configured, open **Edit profile → Push
+notifications**, give the browser a recognizable name and select **Enable
+notifications**. Approve the browser prompt. Repeat on each browser that should
+receive alerts. The event and own-action preferences apply across browsers.
+The car name and a short localized description may appear on the lock screen.
+Message text, booking titles and invitation addresses stay out of the payload.
+
+Use **Update this browser** to rename it or register its current endpoint again
+after a subscription changes. **Disconnect** removes a browser remotely or
+locally. Logging out removes the current browser from the account. Signing in
+as another user with the same installation cookie also revokes the previous
+registration. If cookies are cleared, disconnect the old entry from the device
+list. No push permission is requested on page load.
+
+## Server setup
+
+1. Serve Car Coop over HTTPS with the service worker at `/push-worker.js`.
+   Use localhost for development. Install Composer dependencies and ensure the
+   web and worker PHP runtimes have Sodium, OpenSSL, cURL and mbstring.
+2. Run `php bin/console app:push:generate-keys` once in a private terminal.
+   Store the complete `WEB_PUSH_KEYS=...` line in the server's private
+   environment or secret store. Use the same value for both the web process
+   and the Messenger worker. The production Compose file reads it from the
+   Compose environment. Set `MAILER_FROM_EMAIL` to a monitored contact address.
+3. Keep the generated value private and backed up. It includes the VAPID
+   private key and the key used to encrypt endpoints and authentication secrets
+   at rest. Replacing it requires browsers to register again. Leave it empty to
+   disable Web Push. Recreate Compose services after changing the environment.
+4. Allow outbound HTTPS to the browser providers listed in
+   `WebPushTransport::acceptsEndpoint()` (Google, Mozilla, Apple and Windows).
+   Custom push servers require an explicit policy change. Redirects are
+   disabled and the HTTP client blocks private network destinations.
 
 ## Deployment
 
@@ -41,13 +69,28 @@ this retention period.
 - The push queue has zero retries. A timeout is recorded as unknown. An invalid
   endpoint disables only the matching subscription. Provider acceptance does
   not establish display on the device.
-- Providers must set the outgoing TTL to `PushPayload::TTL` (zero) and disable
-  internal retries. Clients must discard expired payloads and deduplicate by
-  event ID. Payload timestamps are Unix seconds. Reauthorize navigation on tap.
-  Verify offline behavior with each provider before enabling real delivery.
-- Before accepting registrations, protect endpoint credentials at rest,
-  validate outbound destinations, and implement authenticated rotation and
-  revocation for logout and account changes.
+- The sender sets TTL to zero. The service worker checks expiration in Unix
+  seconds and records event IDs in IndexedDB to suppress duplicates. A browser
+  that is offline when the provider attempts delivery should miss that push.
+  This depends on provider behavior and accurate device clocks.
+- Clicking an alert rechecks active membership and selects the car. Booking
+  events open the calendar, posts open the board, and invitations and price
+  changes open the members and groups page. Missing membership falls back to
+  the car overview.
+
+## Testing
+
+The Symfony test environment uses a recording transport. The Web Push scenario
+tests exercise the real encryption and signing code with a mock HTTP receiver.
+`npx playwright test tests/Playwright/push.spec.js` exercises the service worker
+in Chromium. Configure keys on the disposable Playwright server for the
+registration test. Both browser tests simulate provider interactions.
+
+For a live check, connect two browsers with the same account. From a different
+member account, post a message and verify one alert per connected browser.
+Take one browser offline, post again and reconnect it. Confirm the earlier
+alert does not appear and the next new post arrives. Repeat for each supported
+browser and check that clicking opens the correct car.
 
 ## Adding an event
 
