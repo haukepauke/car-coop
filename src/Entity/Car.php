@@ -153,6 +153,12 @@ class Car
         return $this->getName();
     }
 
+    #[Groups(['car:read'])]
+    public function getAvatar(): ?string
+    {
+        return $this->avatar;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

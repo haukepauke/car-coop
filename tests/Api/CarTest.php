@@ -2,6 +2,8 @@
 
 namespace App\Tests\Api;
 
+use App\Entity\Car;
+
 class CarTest extends ApiTestCase
 {
     public function testGetCollectionReturns200(): void
@@ -21,6 +23,30 @@ class CarTest extends ApiTestCase
 
         $ids = array_column($data['member'], 'id');
         $this->assertContains(static::$carId, $ids);
+        $car = $data['member'][array_search(static::$carId, $ids, true)];
+        self::assertContains($car['avatar'], Car::AVATARS);
+    }
+
+    public function testAndroidReceivesTheSelectedCarArtwork(): void
+    {
+        $client = static::authClient();
+        $options = ['headers' => ['Accept' => 'application/json']];
+        $car = static::em()->find(Car::class, static::$carId);
+        $car->setProfilePicturePath('test-van.jpg');
+        static::em()->flush();
+
+        $uploaded = $client->request('GET', static::carIri(), $options)->toArray();
+        self::assertSame('test-van.jpg', $uploaded['profilePicturePath']);
+        self::assertNull($uploaded['avatar'] ?? null);
+
+        $car = static::em()->find(Car::class, static::$carId);
+        $car->selectAvatar('cargo-bike');
+        static::em()->flush();
+
+        $cars = $client->request('GET', '/api/cars?page=1', $options)->toArray();
+        $selected = array_column($cars, null, 'id')[static::$carId];
+        self::assertSame('cargo-bike', $selected['avatar']);
+        self::assertNull($selected['profilePicturePath'] ?? null);
     }
 
     public function testGetItemReturns200(): void
