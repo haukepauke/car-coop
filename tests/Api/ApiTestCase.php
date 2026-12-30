@@ -19,6 +19,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 abstract class ApiTestCase extends BaseApiTestCase
 {
+    protected static ?bool $alwaysBootKernel = true;
+
     protected static int    $carId;
     protected static int    $otherCarId;
     protected static int    $otherUserId;

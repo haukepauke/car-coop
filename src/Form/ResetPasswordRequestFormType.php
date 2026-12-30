@@ -18,9 +18,7 @@ class ResetPasswordRequestFormType extends AbstractType
                 'label' => 'email',
                 'attr' => ['autocomplete' => 'email'],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'reset_password.form.email_not_blank',
-                    ]),
+                    new NotBlank(message: 'reset_password.form.email_not_blank'),
                 ],
             ])
             ->add('website', TextType::class, [

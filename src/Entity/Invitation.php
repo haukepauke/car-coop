@@ -25,7 +25,7 @@ class Invitation
     private $hash;
 
     #[ORM\Column(type: 'string', length: 10)]
-    #[Assert\Choice(Invitation::STATUS)]
+    #[Assert\Choice(choices: Invitation::STATUS)]
     private $status;
 
     #[ORM\Column(type: 'datetime_immutable')]

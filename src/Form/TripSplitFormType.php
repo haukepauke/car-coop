@@ -104,7 +104,7 @@ class TripSplitFormType extends AbstractType
                             ->join('u.userTypes', 'ut')
                             ->andWhere('ut.car = :car')
                             ->setParameter('car', $options['car'])
-                            ->orderBy('u.email', 'ASC');
+                            ->orderBy('u.email', \SortDirection::Ascending);
                     },
                     'multiple' => true,
                     'label' => 'user.users',

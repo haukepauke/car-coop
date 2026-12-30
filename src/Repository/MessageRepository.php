@@ -20,8 +20,8 @@ class MessageRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('m')
             ->andWhere('m.car = :car')
             ->setParameter('car', $car)
-            ->orderBy('m.isSticky', 'DESC')
-            ->addOrderBy('m.createdAt', 'DESC');
+            ->orderBy('m.isSticky', \SortDirection::Descending)
+            ->addOrderBy('m.createdAt', \SortDirection::Descending);
 
         if ($year !== null) {
             $qb->andWhere('m.createdAt >= :yearStart')

@@ -61,8 +61,8 @@ class BookingRepository extends ServiceEntityRepository
             ->andWhere('b.startDate >= :fromDate')
             ->setParameter('car', $car)
             ->setParameter('fromDate', $from)
-            ->orderBy('b.startDate', 'ASC')
-            ->addOrderBy('b.id', 'ASC')
+            ->orderBy('b.startDate', \SortDirection::Ascending)
+            ->addOrderBy('b.id', \SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
@@ -80,8 +80,8 @@ class BookingRepository extends ServiceEntityRepository
             ->setParameter('car', $car)
             ->setParameter('startDate', $startDate)
             ->setParameter('endDate', $endDate)
-            ->orderBy('b.startDate', 'ASC')
-            ->addOrderBy('b.id', 'ASC');
+            ->orderBy('b.startDate', \SortDirection::Ascending)
+            ->addOrderBy('b.id', \SortDirection::Ascending);
 
         if ($exclude?->getId() !== null) {
             $qb

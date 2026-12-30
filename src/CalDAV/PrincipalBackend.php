@@ -10,12 +10,12 @@ class PrincipalBackend extends AbstractBackend
 {
     public function __construct(private readonly UserRepository $userRepository) {}
 
-    public function getPrincipalsByPrefix($prefixPath)
+    public function getPrincipalsByPrefix($prefixPath): array
     {
         return [];
     }
 
-    public function getPrincipalByPath($path)
+    public function getPrincipalByPath($path): array|false
     {
         if (!str_starts_with($path, 'principals/')) {
             return false;
@@ -40,22 +40,22 @@ class PrincipalBackend extends AbstractBackend
         return 0;
     }
 
-    public function searchPrincipals($prefixPath, array $searchProperties, $test = 'allof')
+    public function searchPrincipals($prefixPath, array $searchProperties, $test = 'allof'): array
     {
         return [];
     }
 
-    public function findByUri($uri, $principalPrefix)
+    public function findByUri($uri, $principalPrefix): ?string
     {
         return null;
     }
 
-    public function getGroupMemberSet($principal)
+    public function getGroupMemberSet($principal): array
     {
         return [];
     }
 
-    public function getGroupMembership($principal)
+    public function getGroupMembership($principal): array
     {
         return [];
     }

@@ -31,7 +31,7 @@ class CarBlackoutRepository extends ServiceEntityRepository
             ->setParameter('car', $car)
             ->setParameter('start', $start)
             ->setParameter('end', $end)
-            ->orderBy('b.startDate', 'ASC')
+            ->orderBy('b.startDate', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
@@ -44,7 +44,7 @@ class CarBlackoutRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->andWhere('b.car = :car')
             ->setParameter('car', $car)
-            ->orderBy('b.startDate', 'ASC')
+            ->orderBy('b.startDate', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
@@ -61,7 +61,7 @@ class CarBlackoutRepository extends ServiceEntityRepository
             ->andWhere('b.endDate >= :today')
             ->setParameter('car', $car)
             ->setParameter('today', new \DateTimeImmutable('today'))
-            ->orderBy('b.startDate', 'ASC')
+            ->orderBy('b.startDate', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

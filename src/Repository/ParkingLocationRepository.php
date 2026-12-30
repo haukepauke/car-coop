@@ -19,7 +19,7 @@ class ParkingLocationRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('p')
             ->andWhere('p.car = :car')
             ->setParameter('car', $car)
-            ->orderBy('p.createdAt', 'DESC')
+            ->orderBy('p.createdAt', \SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();

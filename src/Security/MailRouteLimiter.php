@@ -3,7 +3,7 @@
 namespace App\Security;
 
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
  * Caps the routes that send mail to an address a stranger typed: sign-up, resend verification
@@ -22,8 +22,8 @@ final class MailRouteLimiter
     public const RESET = 'reset';
 
     public function __construct(
-        private readonly RateLimiterFactory $mailIpLimiter,
-        private readonly RateLimiterFactory $mailAddressLimiter,
+        private readonly RateLimiterFactoryInterface $mailIpLimiter,
+        private readonly RateLimiterFactoryInterface $mailAddressLimiter,
     ) {
     }
 

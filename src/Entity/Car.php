@@ -12,7 +12,7 @@ use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CarRepository::class)]
@@ -77,7 +77,7 @@ class Car
     private $userTypes;
 
     #[ORM\Column(type: 'string', length: 10)]
-    #[Assert\Choice(Car::MILEAGE_UNITS)]
+    #[Assert\Choice(choices: Car::MILEAGE_UNITS)]
     #[Groups(['car:read'])]
     private $milageUnit;
 
@@ -109,7 +109,7 @@ class Car
     private ?float $fuelConsumption100 = null;
 
     #[ORM\Column(type: 'string', length: 3)]
-    #[Assert\Choice(Car::CURRENCIES)]
+    #[Assert\Choice(choices: Car::CURRENCIES)]
     #[Groups(['car:read'])]
     private string $currency = 'EUR';
 

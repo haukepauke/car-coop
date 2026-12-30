@@ -18,7 +18,7 @@ use App\Validator\IsValidTripDate;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TripRepository::class)]
@@ -102,7 +102,7 @@ class Trip
     private ?array $costShares = null;
 
     #[ORM\Column(type: 'string', length: 30)]
-    #[Assert\Choice(Trip::TYPES)]
+    #[Assert\Choice(choices: Trip::TYPES)]
     #[Groups(['trip:read', 'trip:write'])]
     private $type;
 
