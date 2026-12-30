@@ -3,6 +3,7 @@
 namespace App\Tests\Api;
 
 use App\Entity\Car;
+use App\Entity\CarBlackout;
 
 class CarTest extends ApiTestCase
 {
@@ -47,6 +48,31 @@ class CarTest extends ApiTestCase
         $selected = array_column($cars, null, 'id')[static::$carId];
         self::assertSame('cargo-bike', $selected['avatar']);
         self::assertNull($selected['profilePicturePath'] ?? null);
+    }
+
+    public function testCarCalendarIncludesOnlyItsOwnBlackouts(): void
+    {
+        $client = static::authClient();
+        $em = static::em();
+        foreach ([static::$carId, static::$otherCarId] as $id) {
+            $period = (new CarBlackout())
+                ->setCar($em->find(Car::class, $id))
+                ->setStartDate(new \DateTime('2027-01-31'))
+                ->setEndDate(new \DateTime('2027-02-01'))
+                ->setReason('Service');
+            $em->persist($period);
+        }
+        $em->flush();
+        $em->clear();
+
+        $car = $client->request('GET', static::carIri(), [
+            'headers' => ['Accept' => 'application/json'],
+        ])->toArray();
+        self::assertSame([[
+            'startDate' => '2027-01-31',
+            'endDate' => '2027-02-01',
+            'reason' => 'Service',
+        ]], $car['calendarBlackouts']);
     }
 
     public function testGetItemReturns200(): void

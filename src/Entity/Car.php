@@ -19,7 +19,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new GetCollection(security: 'is_granted("ROLE_USER")'),
-        new Get(security: 'is_granted("ROLE_USER") and object.hasUser(user)'),
+        new Get(normalizationContext: ['groups' => ['car:read', 'user:read', 'car:calendar']], security: 'is_granted("ROLE_USER") and object.hasUser(user)'),
     ],
     normalizationContext: ['groups' => ['car:read', 'user:read']],
     order: ['name' => 'ASC'],
@@ -146,6 +146,17 @@ class Car
     public function getBlackouts(): Collection
     {
         return $this->blackouts;
+    }
+
+    /** @return list<array{startDate: string, endDate: string, reason: ?string}> */
+    #[Groups(['car:calendar'])]
+    public function getCalendarBlackouts(): array
+    {
+        return array_map(static fn (CarBlackout $period): array => [
+            'startDate' => $period->getStartDate()->format('Y-m-d'),
+            'endDate' => $period->getEndDate()->format('Y-m-d'),
+            'reason' => $period->getReason(),
+        ], $this->blackouts->getValues());
     }
 
     public function __toString(): string
