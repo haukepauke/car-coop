@@ -1,22 +1,36 @@
-# Car Coop v.1.6.0 — Symfony 7.4 LTS
+# Car Coop v.1.6.0 — Calendar blackouts, car icons and Symfony 7.4 LTS
 
-**Upgrading from v.1.5.0**
+Apps can now show when a car is unavailable and display the same vehicle icon you chose on the web. The car overview is easier to scan on a phone, invitation links expire after a year and Car Coop moves to Symfony 7.4 LTS.
 
-Car Coop moves to Symfony 7.4 LTS and API Platform 4.4.13. PHP 8.4 remains
-the minimum. The Docker image uses PHP 8.5. This release adds no database
-migrations or required environment variables.
+## 📅 Blackout dates and car icons in the API
 
-## What changes for users
+- Open a car with `GET /api/cars/{id}` to see its `calendarBlackouts`. Each period includes a start date, an end date and an optional reason. Dates use `YYYY-MM-DD` and include the last day. A one-day blackout has the same start and end date.
+- Blackout details appear only on the individual car. The car list stays compact.
+- Both the car list and the individual car now expose the selected vehicle icon as `avatar`. If you uploaded a photo, apps can use `profilePicturePath` instead. **Your existing pictures stay in place.**
 
-- Pending invitations expire one year after creation or the last resend.
-  Existing links older than a year stop working when you upgrade. Send a new
-  invitation if access is still needed.
-- Deleting a message through the API now requires current car membership.
-- The mobile car summary shows the license plate, mileage and fuel type when
-  available. The full summary remains available on larger screens.
-- The Paper theme uses a darker navigation title for better contrast.
+## 📱 A clearer car overview
 
-## Before updating
+On smaller screens, the car summary shows the licence plate, mileage and fuel type when available. The full breakdown, including annual spending and costs per kilometre or mile, remains available on larger screens. The Paper theme also uses a darker navigation title for better contrast.
+
+## 🔑 Invitations and message permissions
+
+**Invitation links expire one year after you send or resend them.** This also applies to existing invitations. Older links can no longer open registration or join a car. Expired invitations disappear from the pending list, so you can invite the same address again. Both invitation emails explain the time limit in all six languages.
+
+Former members can no longer delete their old messages through the API. Deleting a message now requires current membership of the car.
+
+## 🛠️ Framework, dependencies and tests
+
+Car Coop moves from Symfony 6.4 to **Symfony 7.4 LTS** and from API Platform 4.3 to **4.4.13**. The update also includes security fixes in CommonMark, EmailValidator, Masterminds HTML5 and Nette Utils.
+
+Regression tests cover invitation expiry, former members’ permissions, car icons, blackout dates, CalDAV and the MariaDB worker configuration. The handbook photo test now recognises relative and absolute links to the same image.
+
+On PHP 8.5, all 377 tests passed with MariaDB 10.4. SQLite passed 376 and skipped the MariaDB-specific collation check. All 11 Chromium tests passed, including accessibility checks across all four themes.
+
+## ⬆️ Upgrading from v.1.5.0
+
+**No new database migrations or required environment variables.** PHP 8.4 remains the minimum. The Docker image uses PHP 8.5.
+
+### Before updating
 
 1. Back up the database, environment configuration and uploaded files,
    including attachments under `var/uploads`. Keep the previous image or
@@ -30,27 +44,37 @@ migrations or required environment variables.
    already does this. A bare version makes Doctrine select MySQL locking
    syntax that can stop Messenger on MariaDB 10.4.
 
-## Update
+### Get the release
 
-Use the release tag in your existing checkout after preserving local configuration.
-Fork operators should deploy their reviewed merge of the tag on their own branch.
+From a clean deployment checkout, fetch the tag and switch to the release. If you maintain a fork, merge the tag into your deployment branch and review the result before deploying.
 
-For Docker, run the following in the existing Compose project with the same
-environment and volumes. The entrypoint runs migrations and prepares assets.
+```sh
+git fetch origin tag v.1.6.0
+git switch --detach v.1.6.0
+```
 
-```bash
+### Production Docker installations
+
+Rebuild the web app and Messenger together in your existing Compose project. Keep the same environment and volumes. Startup checks migrations and prepares assets.
+
+```sh
 docker compose -f docker-compose.prod.yml up -d --build --wait
 docker compose -f docker-compose.prod.yml exec -T app php bin/console doctrine:migrations:up-to-date
 docker compose -f docker-compose.prod.yml exec -T app php bin/console messenger:stats
 docker compose -f docker-compose.prod.yml logs --tail=30 messenger
 ```
 
-For manual installations with Supervisor, run
-`deploy/manual-deploy.sh --stop-workers-first --restart-worker`.
-Keep the shipped Composer lock file. The script installs dependencies, refreshes
-the cache and assets, runs any pending migrations and restarts the worker.
+### Manual installations
 
-## Verify and roll back
+For installations using Supervisor, run the deployment script from the project root.
+
+```sh
+deploy/manual-deploy.sh --stop-workers-first --restart-worker
+```
+
+The script installs the locked dependencies, refreshes the cache and assets, runs pending migrations and restarts the worker. If you manage workers another way, stop them before running `deploy/manual-deploy.sh` and start them again afterwards.
+
+### Verify and roll back
 
 Sign in, open an existing car, and confirm the calendar, expenses and balances.
 Create a test booking and check that its board notification appears once,
@@ -63,3 +87,7 @@ and review pending jobs before resuming processing. Upgrading from v.1.5.0
 requires no schema reversal. A rollback also restores the earlier invitation
 expiry behavior and older dependencies, so review outstanding invitations
 before reopening access.
+
+Thanks to @jphein for closing the message deletion loophole in [#119](https://github.com/haukepauke/car-coop/pull/119) and adding invitation expiry in [#120](https://github.com/haukepauke/car-coop/pull/120), along with regression tests for both.
+
+[Full changelog from v.1.5.0 to v.1.6.0](https://github.com/haukepauke/car-coop/compare/v.1.5.0...v.1.6.0)
