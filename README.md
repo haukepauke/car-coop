@@ -119,14 +119,14 @@ The mail limits count attempts, including password-reset requests for which the 
 
 ### Updating to a new version
 
-For the Symfony 7.4 upgrade, see the [v.1.6.0 deployment and rollback guide](docs/releases/v.1.6.0.md).
-
 ```bash
 git pull
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 The app applies pending migrations automatically at startup. Compose waits for Apache to start before launching the Messenger worker.
+
+See the release notes for the specific version you want to upgrade to for additional instructions. It should be fine to skip versions when upgrading as long as the major version does not change.
 
 ### Persistent data
 
