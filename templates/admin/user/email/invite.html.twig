@@ -8,7 +8,7 @@
 
 <p>
     {{ 'invitation.email.register'|trans }}<br><br>
-    <a href="{{ url('app_register_invited', {hash: invitation.hash}) }}">{{ 'invitation.email.register_link'|trans }}</a>
+    <a href="{{ public_url('app_register_invited', {hash: invitation.hash}) }}">{{ 'invitation.email.register_link'|trans }}</a>
 </p>
 
 <p>

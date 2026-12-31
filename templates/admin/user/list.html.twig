@@ -86,7 +86,7 @@
                             {# the link carries the invitation hash: for the inviter and the car's admins only #}
                             {% if invitation.authorized and (app.user.email == invitation.createdBy.email or car.isAdminUser(app.user)) %}
                                 <div class="input-group input-group-sm mb-1 invitation-link" data-controller="clipboard" data-clipboard-copied-value="{{ 'invitation.link.copied'|trans }}">
-                                    <input type="text" readonly class="form-control" value="{{ url('app_register_invited', {hash: invitation.hash}) }}" data-clipboard-target="source" aria-label="{{ 'invitation.link.label'|trans }}">
+                                    <input type="text" readonly class="form-control" value="{{ public_url('app_register_invited', {hash: invitation.hash}) }}" data-clipboard-target="source" aria-label="{{ 'invitation.link.label'|trans }}">
                                     <button type="button" class="btn btn-outline-secondary" data-clipboard-target="button" data-action="clipboard#copy" title="{{ 'invitation.link.copy'|trans }}" aria-label="{{ 'invitation.link.copy'|trans }}"><i class="fa-regular fa-copy"></i></button>
                                 </div>
                             {% endif %}

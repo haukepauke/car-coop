@@ -7,7 +7,6 @@ use App\Repository\UserRepository;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class InvitationMailerService
@@ -15,7 +14,7 @@ class InvitationMailerService
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly TranslatorInterface $translator,
-        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly PublicUrl $publicUrl,
         private readonly UserRepository $userRepository,
         private readonly string $mailerFromEmail,
         private readonly string $mailerFromName,
@@ -29,11 +28,8 @@ class InvitationMailerService
             ? 'admin/user/email/invite_existing.html.twig'
             : 'admin/user/email/invite.html.twig';
 
-        $acceptUrl = $this->urlGenerator->generate(
-            'app_invite_accept',
-            ['hash' => $invitation->getHash()],
-            UrlGeneratorInterface::ABSOLUTE_URL
-        );
+        // the invitee opens this later, from their mail: under APP_HOMEPAGE_URL, the app's public address
+        $acceptUrl = $this->publicUrl->generate('app_invite_accept', ['hash' => $invitation->getHash()]);
 
         $this->mailer->send(
             (new TemplatedEmail())
