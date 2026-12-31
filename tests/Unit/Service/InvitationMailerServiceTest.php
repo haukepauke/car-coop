@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Entity\UserType;
 use App\Repository\UserRepository;
 use App\Service\InvitationMailerService;
+use App\Service\PublicUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +35,7 @@ class InvitationMailerServiceTest extends TestCase
         $this->service = new InvitationMailerService(
             $this->mailer,
             $this->translator,
-            $this->urlGenerator,
+            new PublicUrl($this->urlGenerator, 'https://cars.example.org'),
             $this->userRepository,
             'noreply@test.local',
             'Car Coop'
@@ -62,9 +63,9 @@ class InvitationMailerServiceTest extends TestCase
             ->with(
                 'app_invite_accept',
                 ['hash' => 'invite-hash'],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                UrlGeneratorInterface::ABSOLUTE_PATH
             )
-            ->willReturn('https://example.test/invite/accept/invite-hash');
+            ->willReturn('/invite/accept/invite-hash');
 
         $this->mailer->expects($this->once())
             ->method('send')
@@ -78,7 +79,7 @@ class InvitationMailerServiceTest extends TestCase
         self::assertSame($expectedTemplate, $sentEmail->getHtmlTemplate());
         self::assertSame('invitee@test.local', $sentEmail->getTo()[0]->getAddress());
         self::assertSame('Translated subject', $sentEmail->getSubject());
-        self::assertSame('https://example.test/invite/accept/invite-hash', $sentEmail->getContext()['acceptUrl']);
+        self::assertSame('https://cars.example.org/invite/accept/invite-hash', $sentEmail->getContext()['acceptUrl'], 'the configured homepage');
         self::assertSame('Coop Car', $sentEmail->getContext()['car']->getName());
         self::assertSame('Inviter', $sentEmail->getContext()['inviter']->getName());
     }
