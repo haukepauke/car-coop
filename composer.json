@@ -7,7 +7,7 @@
         "php": "^8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "api-platform/core": "~4.4.13",
+        "api-platform/core": "~5.1.1",
         "babdev/pagerfanta-bundle": "^4.0",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^4.0",
